@@ -806,7 +806,7 @@
       throw new Error("ALL_ENDPOINTS_FAILED");
     }
 
-    async function scanRobloxAccount(customName) {
+        async function scanRobloxAccount(customName) {
       const input = document.getElementById("rbxUsername");
       const username = (customName || input.value).trim();
       if (customName) input.value = customName;
@@ -818,69 +818,49 @@
       resultBox.classList.remove("show");
       state.scannedRbx = null;
 
-      const lookupPayload = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
-      };
-
       try {
-        const data = await fetchJsonWithFallback([
-          "https://users.roproxy.com/v1/usernames/users",
-          "https://corsproxy.io/?https://users.roblox.com/v1/usernames/users"
-        ], lookupPayload);
-
-        const userObj = data?.data?.[0];
-        if (!userObj || !userObj.id) {
+        const res = await fetch(`/api/roblox?username=${encodeURIComponent(username)}`);
+        if (res.status === 404) {
           statusEl.innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy tài khoản Roblox "${username}".</span>`;
           return;
         }
+        if (!res.ok) {
+          throw new Error("API_ERROR");
+        }
 
-        const userId = userObj.id;
-        const [detailRes, thumbRes, folRes] = await Promise.all([
-          fetchJsonWithFallback([
-            `https://users.roproxy.com/v1/users/${userId}`,
-            `https://corsproxy.io/?https://users.roblox.com/v1/users/${userId}`
-          ]).catch(() => ({})),
-          fetchJsonWithFallback([
-            `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
-            `https://corsproxy.io/?https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`
-          ]).catch(() => ({})),
-          fetchJsonWithFallback([
-            `https://friends.roproxy.com/v1/users/${userId}/followers/count`,
-            `https://corsproxy.io/?https://friends.roblox.com/v1/users/${userId}/followers/count`
-          ]).catch(() => ({ count: 0 }))
-        ]);
-
-        const avatarUrl = thumbRes?.data?.[0]?.imageUrl || "";
-        const createdDate = detailRes?.created ? new Date(detailRes.created) : null;
-        const yearsOld = createdDate ? ((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1) : "0";
+        const data = await res.json();
+        const createdDate = data?.created ? new Date(data.created) : null;
+        const yearsOld = createdDate
+          ? ((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1)
+          : "0";
 
         state.scannedRbx = {
-          id: userId,
-          name: userObj.name,
-          displayName: userObj.displayName || userObj.name,
-          avatarUrl,
-          isBanned: Boolean(detailRes?.isBanned)
+          id: data.id,
+          name: data.name,
+          displayName: data.displayName || data.name,
+          avatarUrl: data.avatarUrl || "",
+          isBanned: Boolean(data.isBanned)
         };
 
-        document.getElementById("rbxAvatar").src = avatarUrl;
+        document.getElementById("rbxAvatar").src = state.scannedRbx.avatarUrl;
         document.getElementById("rbxDisplayName").textContent = state.scannedRbx.displayName;
         document.getElementById("rbxHandle").textContent = `@${state.scannedRbx.name}`;
-        document.getElementById("rbxUserId").textContent = userId;
-        document.getElementById("rbxProfileLink").href = `https://www.roblox.com/users/${userId}/profile`;
-        document.getElementById("rbxCreated").textContent = createdDate ? `${createdDate.toLocaleDateString("vi-VN")} (~${yearsOld} năm)` : "N/A";
-        document.getElementById("rbxFollowers").textContent = Number(folRes?.count || 0).toLocaleString("vi-VN");
+        document.getElementById("rbxUserId").textContent = state.scannedRbx.id;
+        document.getElementById("rbxProfileLink").href = `https://www.roblox.com/users/${state.scannedRbx.id}/profile`;
+        document.getElementById("rbxCreated").textContent = createdDate
+          ? `${createdDate.toLocaleDateString("vi-VN")} (~${yearsOld} năm)`
+          : "N/A";
+        document.getElementById("rbxFollowers").textContent = Number(data?.followers || 0).toLocaleString("vi-VN");
 
         const ageBadge = document.getElementById("rbxAgeCheckBadge");
-        ageBadge.innerHTML = detailRes?.isBanned
+        ageBadge.innerHTML = state.scannedRbx.isBanned
           ? `<span class="badge badge-err">⚠️ Tài khoản đang bị khóa (Banned)</span>`
           : `<span class="badge badge-ok">✓ Tài khoản hợp lệ • Sẵn sàng nhận Robux Plus</span>`;
 
         statusEl.textContent = "";
         resultBox.classList.add("show");
       } catch (err) {
-        statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ Máy chủ proxy đang chặn kết nối trên mạng hiện tại. Hãy thử bật/tắt 4G hoặc Wi-Fi rồi bấm Quét Acc lại!</span>`;
+        statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ Không kết nối được tới máy chủ quét Roblox. Vui lòng thử lại sau ít phút!</span>`;
       }
     }
 
