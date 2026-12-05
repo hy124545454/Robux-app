@@ -1128,16 +1128,23 @@
         list.textContent = "Tài khoản của bạn chưa có đơn hàng nào.";
         return;
       }
-      list.innerHTML = myOrders.map(o => `
-        <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${Number(o.robux).toLocaleString("vi-VN")} R$ (${o.service.toUpperCase()})</strong>
-            <span class="badge badge-ok">${o.status}</span>
+      list.innerHTML = myOrders.map(o => {
+        const code = o.orderCode || `KH-${String(o.id).slice(-6)}`;
+        return `
+          <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed var(--border);">
+              <span style="font-size:12px; color:var(--primary); font-weight:800;">Mã đơn: #${code}</span>
+              <button class="icon-btn" style="font-size:11px; padding:3px 8px;" data-copy-order="${code}">Copy mã</button>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${Number(o.robux).toLocaleString("vi-VN")} R$ (${o.service.toUpperCase()})</strong>
+              <span class="badge badge-ok">${o.status}</span>
+            </div>
+            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${o.rbxName}</strong> (ID: ${o.rbxId})</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)}</div>
           </div>
-          <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${o.rbxName}</strong> (ID: ${o.rbxId})</div>
-          <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function switchView(viewName) {
@@ -1217,6 +1224,14 @@
         document.getElementById("userDropdown").classList.remove("open");
       }
 
+      const copyOrderBtn = e.target.closest("[data-copy-order]");
+      if (copyOrderBtn) {
+        const code = copyOrderBtn.getAttribute("data-copy-order");
+        navigator.clipboard?.writeText(code);
+        showToast(`📋 Đã copy mã đơn: #${code}`);
+        return;
+      }
+
       const navBtn = e.target.closest("[data-nav]");
       if (navBtn) return switchView(navBtn.getAttribute("data-nav"));
 
@@ -1284,6 +1299,7 @@
 
     document.getElementById("btnScanRbx").addEventListener("click", () => scanRobloxAccount());
 
+    // ====== XỬ LÝ NÚT MUA NGAY (TẠO MÃ ĐƠN & TRỪ TIỀN QUA SUPABASE RPC) ======
     document.getElementById("btnBuyNow").addEventListener("click", async () => {
       const buyBtn = document.getElementById("btnBuyNow");
       if (buyBtn.disabled) return;
@@ -1324,7 +1340,9 @@
             p_username: state.currentUser.username,
             p_roblox_user: state.scannedRbx.name,
             p_robux: rbx,
-            p_price: totalPrice
+            p_price: totalPrice,
+            p_service: state.service,
+            p_rbx_id: String(state.scannedRbx.id)
           })
         });
 
@@ -1335,12 +1353,15 @@
             ? Number(rpcData.new_balance)
             : Math.max(0, currentBal - totalPrice);
 
+          const orderCode = rpcData.order_code || `KH-${Math.floor(100000 + Math.random() * 900000)}`;
+
           persistUserBalance(state.currentUser.username, updatedBalance);
           state.live.stockPublic = Math.max(0, Number(state.live.stockPublic) - rbx);
           renderLiveMetrics();
 
           const newOrder = {
             id: Date.now(),
+            orderCode,
             buyer: state.currentUser.username,
             rbxName: state.scannedRbx.name,
             rbxId: String(state.scannedRbx.id),
@@ -1354,7 +1375,7 @@
           orders.unshift(newOrder);
           saveOrdersStore(orders);
 
-          showToast("🎉 Đặt mua Robux thành công!");
+          showToast(`🎉 Đặt thành công! Mã đơn: #${orderCode}`);
           switchView("history");
           return;
         }
@@ -1364,7 +1385,10 @@
           return;
         }
 
+        // Dự phòng nếu chưa chạy SQL cập nhật hàm RPC place_robux_order
+        const fallbackCode = `KH-${Math.floor(100000 + Math.random() * 900000)}`;
         const ok = await syncSupabase("orders", {
+          order_code: fallbackCode,
           buyer: state.currentUser.username,
           rbx_name: state.scannedRbx.name,
           rbx_id: String(state.scannedRbx.id),
@@ -1379,6 +1403,7 @@
 
         const newOrder = {
           id: Date.now(),
+          orderCode: fallbackCode,
           buyer: state.currentUser.username,
           rbxName: state.scannedRbx.name,
           rbxId: String(state.scannedRbx.id),
@@ -1391,7 +1416,7 @@
         orders.unshift(newOrder);
         saveOrdersStore(orders);
 
-        showToast("🎉 Đặt mua Robux thành công!");
+        showToast(`🎉 Đặt thành công! Mã đơn: #${fallbackCode}`);
         switchView("history");
       } finally {
         buyBtn.disabled = false;
