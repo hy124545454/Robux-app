@@ -1,0 +1,27 @@
+name: Approve Topup By Code
+
+on:
+  workflow_dispatch:
+    inputs:
+      topup_codes:
+        description: "Dán mã đơn nạp đã hoàn thành (cách nhau bởi dấu phẩy hoặc cách)"
+        required: true
+
+jobs:
+  approve-topup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Approve Topup Orders
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          INPUT_TOPUP_CODES: ${{ github.event.inputs.topup_codes }}
+        run: node scripts/approve-topup-agent.mjs
