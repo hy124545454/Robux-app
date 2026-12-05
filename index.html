@@ -134,7 +134,6 @@
     .pkg-item { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; }
     .pkg-item.selected { border-color: var(--primary); background: rgba(59, 130, 246, 0.15); }
 
-    /* VietQR Box */
     .qr-box {
       background: #ffffff; color: #0f172a; border-radius: 16px; padding: 14px;
       text-align: center; margin: 14px 0; border: 2px solid var(--primary);
@@ -797,6 +796,16 @@
       }
     }
 
+    async function fetchJsonWithFallback(urls, options = {}) {
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return await res.json();
+        } catch (err) {}
+      }
+      throw new Error("ALL_ENDPOINTS_FAILED");
+    }
+
     async function scanRobloxAccount(customName) {
       const input = document.getElementById("rbxUsername");
       const username = (customName || input.value).trim();
@@ -805,19 +814,23 @@
 
       const statusEl = document.getElementById("rbxScanStatus");
       const resultBox = document.getElementById("rbxResultBox");
-      statusEl.textContent = "⏳ Đang truy vấn dữ liệu thật từ Roblox API...";
+      statusEl.textContent = "⏳ Đang truy vấn dữ liệu tài khoản Roblox...";
       resultBox.classList.remove("show");
       state.scannedRbx = null;
 
-      try {
-        const res = await fetch("https://users.roproxy.com/v1/usernames/users", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
-        });
-        const data = await res.json();
-        const userObj = data?.data?.[0];
+      const lookupPayload = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
+      };
 
+      try {
+        const data = await fetchJsonWithFallback([
+          "https://users.roproxy.com/v1/usernames/users",
+          "https://corsproxy.io/?https://users.roblox.com/v1/usernames/users"
+        ], lookupPayload);
+
+        const userObj = data?.data?.[0];
         if (!userObj || !userObj.id) {
           statusEl.innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy tài khoản Roblox "${username}".</span>`;
           return;
@@ -825,9 +838,18 @@
 
         const userId = userObj.id;
         const [detailRes, thumbRes, folRes] = await Promise.all([
-          fetch(`https://users.roproxy.com/v1/users/${userId}`).then(r => r.json()),
-          fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`).then(r => r.json()),
-          fetch(`https://friends.roproxy.com/v1/users/${userId}/followers/count`).then(r => r.json()).catch(() => ({ count: 0 }))
+          fetchJsonWithFallback([
+            `https://users.roproxy.com/v1/users/${userId}`,
+            `https://corsproxy.io/?https://users.roblox.com/v1/users/${userId}`
+          ]).catch(() => ({})),
+          fetchJsonWithFallback([
+            `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
+            `https://corsproxy.io/?https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`
+          ]).catch(() => ({})),
+          fetchJsonWithFallback([
+            `https://friends.roproxy.com/v1/users/${userId}/followers/count`,
+            `https://corsproxy.io/?https://friends.roblox.com/v1/users/${userId}/followers/count`
+          ]).catch(() => ({ count: 0 }))
         ]);
 
         const avatarUrl = thumbRes?.data?.[0]?.imageUrl || "";
@@ -858,7 +880,7 @@
         statusEl.textContent = "";
         resultBox.classList.add("show");
       } catch (err) {
-        statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ Lỗi kết nối tới máy chủ Roblox. Vui lòng thử lại!</span>`;
+        statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ Máy chủ proxy đang chặn kết nối trên mạng hiện tại. Hãy thử bật/tắt 4G hoặc Wi-Fi rồi bấm Quét Acc lại!</span>`;
       }
     }
 
