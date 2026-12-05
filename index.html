@@ -47,9 +47,9 @@
     button, input { font-family: inherit; touch-action: manipulation; }
 
     .topbar {
-      position: sticky; top: 0; z-index: 40;
+      position: sticky; top: 0; z-index: 50;
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; white-space: nowrap; }
@@ -58,9 +58,43 @@
     .icon-btn {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
       padding: 8px 11px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .icon-btn:active { transform: scale(0.97); }
+
+    /* Avatar & Dropdown Menu (Giống mẫu) */
+    .user-menu-wrap { position: relative; display: none; }
+    .user-menu-wrap.show { display: inline-block; }
+
+    .avatar-trigger {
+      width: 40px; height: 40px; border-radius: 12px; padding: 2px;
+      background: var(--surface-2); border: 2px solid var(--primary);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .avatar-circle {
+      width: 100%; height: 100%; border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: #fff; font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; text-transform: uppercase;
+    }
+
+    .user-dropdown {
+      position: absolute; top: 48px; right: 0; width: 210px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 6px; box-shadow: var(--shadow);
+      display: none; flex-direction: column; z-index: 80;
+    }
+    .user-dropdown.open { display: flex; }
+
+    .dd-item {
+      width: 100%; padding: 11px 12px; border: none; background: transparent;
+      color: var(--text); font-size: 14px; font-weight: 600; text-align: left;
+      border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    }
+    .dd-item:hover, .dd-item:active { background: var(--surface-2); color: var(--primary); }
+    .dd-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+    .dd-item.logout { color: var(--danger); }
 
     .btn-primary {
       background: var(--primary); color: #fff; border: none; padding: 11px 16px;
@@ -142,6 +176,12 @@
     .view-section { display: none; }
     .view-section.active { display: block; }
 
+    .info-row {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 999px;
@@ -162,15 +202,36 @@
         <span>Khang Hy Roblox</span>
       </div>
     </div>
-    <div style="display:flex; align-items:center; gap:6px;">
-      <button class="icon-btn" id="btnTheme">🌓</button>
+
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="icon-btn" id="btnTheme" title="Đổi giao diện Sáng/Tối">🌓</button>
+      <button class="icon-btn" data-nav="history" title="Đơn hàng">🛒</button>
+
+      <!-- Nút hiện khi CHƯA đăng nhập -->
       <button class="icon-btn" id="btnHeaderAuth" style="background:var(--primary); color:#fff; border:none; font-size:12px;">
-        Đăng nhập / Đăng ký
+        Đăng nhập
       </button>
+
+      <!-- Avatar & Menu thả xuống hiện khi ĐÃ đăng nhập (giống mẫu) -->
+      <div class="user-menu-wrap" id="userMenuWrap">
+        <button class="avatar-trigger" id="btnAvatarTrigger" aria-label="Tài khoản">
+          <div class="avatar-circle" id="avatarInitial">K</div>
+        </button>
+
+        <div class="user-dropdown" id="userDropdown">
+          <button class="dd-item" data-nav="security">🛡️ Bảo Mật</button>
+          <button class="dd-item" data-nav="topup">💳 Nạp Tiền</button>
+          <button class="dd-item" data-nav="profile">👤 Thông Tin</button>
+          <button class="dd-item" data-nav="rank">👑 Cấp Bậc</button>
+          <div class="dd-divider"></div>
+          <button class="dd-item logout" id="btnDropdownLogout">🚪 Đăng Xuất</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- VIEW 1: TRANG CHỦ MUA ROBUX -->
     <section id="view-home" class="view-section active">
       <div class="tabs">
         <button class="tab-pill active" data-service="plus">Robux Plus (16+)</button>
@@ -244,9 +305,10 @@
       </div>
     </section>
 
+    <!-- VIEW 2: NẠP TIỀN -->
     <section id="view-topup" class="view-section">
       <div class="card">
-        <div class="card-title">Nạp Tiền Vào Tài Khoản</div>
+        <div class="card-title">💳 Nạp Tiền Vào Tài Khoản</div>
         <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
           Số dư hiện tại: <strong style="color:var(--accent);" id="topupBalanceDisplay">0đ</strong>
         </p>
@@ -262,14 +324,56 @@
       </div>
     </section>
 
+    <!-- VIEW 3: LỊCH SỬ ĐƠN HÀNG -->
     <section id="view-history" class="view-section">
       <div class="card">
-        <div class="card-title">Lịch Sử Mua Robux Của Bạn</div>
+        <div class="card-title">🧾 Lịch Sử Mua Robux Của Bạn</div>
         <div id="orderHistoryList" style="font-size:13px; color:var(--muted);">Chưa có đơn hàng nào.</div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: THÔNG TIN TÀI KHOẢN -->
+    <section id="view-profile" class="view-section">
+      <div class="card">
+        <div class="card-title">👤 Thông Tin Tài Khoản</div>
+        <div class="info-row"><span>Tên tài khoản</span><strong id="profUsername">—</strong></div>
+        <div class="info-row"><span>Số dư hiện tại</span><strong style="color:var(--accent);" id="profBalance">0đ</strong></div>
+        <div class="info-row"><span>Cấp bậc thành viên</span><strong id="profRank">Thành Viên Mới</strong></div>
+        <div class="info-row"><span>Tổng đơn đã mua</span><strong id="profOrdersCount">0 đơn</strong></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: BẢO MẬT -->
+    <section id="view-security" class="view-section">
+      <div class="card">
+        <div class="card-title">🛡️ Bảo Mật & Đổi Mật Khẩu</div>
+        <form id="formChangePass">
+          <div class="form-group">
+            <label class="form-label">Mật khẩu hiện tại</label>
+            <input type="password" id="oldPass" class="form-input" placeholder="Nhập mật khẩu cũ..." required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mật khẩu mới (từ 6 ký tự)</label>
+            <input type="password" id="newPass" class="form-input" placeholder="Nhập mật khẩu mới..." minlength="6" required />
+          </div>
+          <button type="submit" class="btn-primary">Cập Nhật Mật Khẩu</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 6: CẤP BẬC -->
+    <section id="view-rank" class="view-section">
+      <div class="card">
+        <div class="card-title">👑 Cấp Bậc & Ưu Đãi Thành Viên</div>
+        <div class="info-row"><span>🥉 Thành Viên (0đ+)</span><span>Giá gốc hệ thống</span></div>
+        <div class="info-row"><span>🥈 Khách Thân Thiết (500.000đ+)</span><span style="color:var(--accent);">Giảm 2% mọi đơn</span></div>
+        <div class="info-row"><span>🥇 VIP Gold (2.000.000đ+)</span><span style="color:var(--accent);">Giảm 5% + Ưu tiên duyệt</span></div>
+        <div class="info-row"><span>💎 Đại Lý (5.000.000đ+)</span><span style="color:var(--accent);">Chiết khấu riêng</span></div>
       </div>
     </section>
   </main>
 
+  <!-- DRAWER MENU -->
   <div id="drawerOverlay" class="overlay-layer">
     <aside class="drawer">
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
@@ -284,11 +388,15 @@
       <button class="drawer-item active" data-nav="home">🏠 Trang Chủ & Mua Robux</button>
       <button class="drawer-item" data-nav="topup">💳 Nạp Tiền Tài Khoản</button>
       <button class="drawer-item" data-nav="history">🧾 Lịch Sử Mua Hàng</button>
+      <button class="drawer-item" data-nav="profile">👤 Thông Tin Cá Nhân</button>
+      <button class="drawer-item" data-nav="security">🛡️ Bảo Mật Tài Khoản</button>
+      <button class="drawer-item" data-nav="rank">👑 Cấp Bậc Thành Viên</button>
       <button class="drawer-item" id="btnDrawerAuth">🔐 Đăng Nhập / Đăng Ký</button>
       <button class="drawer-item" id="btnLogout" style="color:var(--danger); display:none;">🚪 Đăng Xuất</button>
     </aside>
   </div>
 
+  <!-- AUTH MODAL -->
   <div id="authOverlay" class="overlay-layer">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -331,6 +439,7 @@
     </div>
   </div>
 
+  <!-- BOTTOM BAR -->
   <nav class="bottom-bar">
     <button class="bottom-btn active" data-nav="home">
       <span>🏠</span>
@@ -478,6 +587,23 @@
       showToast(`👋 Xin chào ${found.username}!`);
     });
 
+    document.getElementById("formChangePass").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser) return showToast("Vui lòng đăng nhập trước!");
+      const oldPass = document.getElementById("oldPass").value;
+      const newPass = document.getElementById("newPass").value;
+      const oldHash = await sha256(oldPass);
+      const users = getUsersStore();
+      const idx = users.findIndex(u => u.username === state.currentUser.username);
+      if (idx === -1 || users[idx].passwordHash !== oldHash) {
+        return showToast("❌ Mật khẩu hiện tại không đúng!");
+      }
+      users[idx].passwordHash = await sha256(newPass);
+      saveUsersStore(users);
+      document.getElementById("formChangePass").reset();
+      showToast("✅ Đổi mật khẩu thành công!");
+    });
+
     function setLoggedInUser(user) {
       state.currentUser = user;
       if (user) {
@@ -485,13 +611,17 @@
       } else {
         localStorage.removeItem("khanghyroblox_session_user");
       }
+      document.getElementById("userDropdown").classList.remove("open");
       updateUserUI();
       renderOrders();
     }
 
     function updateUserUI() {
       const headerBtn = document.getElementById("btnHeaderAuth");
+      const userMenuWrap = document.getElementById("userMenuWrap");
+      const avatarInitial = document.getElementById("avatarInitial");
       const drawerCard = document.getElementById("drawerUserCard");
+      const drawerAuthBtn = document.getElementById("btnDrawerAuth");
       const logoutBtn = document.getElementById("btnLogout");
       const bottomBal = document.getElementById("bottomBalance");
       const topupBal = document.getElementById("topupBalanceDisplay");
@@ -499,14 +629,28 @@
       if (state.currentUser) {
         const dbUser = getUsersStore().find(u => u.username === state.currentUser.username) || state.currentUser;
         state.currentUser = dbUser;
-        headerBtn.textContent = `👤 ${dbUser.username}`;
+
+        // Ẩn nút Đăng nhập, hiện Avatar tròn như mẫu
+        headerBtn.style.display = "none";
+        userMenuWrap.classList.add("show");
+        avatarInitial.textContent = dbUser.username.charAt(0).toUpperCase();
+
         drawerCard.innerHTML = `<strong>${dbUser.username}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(dbUser.balance)}</span>`;
+        drawerAuthBtn.style.display = "none";
         logoutBtn.style.display = "flex";
         bottomBal.textContent = formatVND(dbUser.balance);
         topupBal.textContent = formatVND(dbUser.balance);
+
+        // Cập nhật trang Thông Tin
+        document.getElementById("profUsername").textContent = dbUser.username;
+        document.getElementById("profBalance").textContent = formatVND(dbUser.balance);
+        const myOrders = getOrdersStore().filter(o => o.buyer === dbUser.username);
+        document.getElementById("profOrdersCount").textContent = `${myOrders.length} đơn`;
       } else {
-        headerBtn.textContent = "Đăng nhập / Đăng ký";
+        headerBtn.style.display = "inline-flex";
+        userMenuWrap.classList.remove("show");
         drawerCard.textContent = "Chưa đăng nhập tài khoản";
+        drawerAuthBtn.style.display = "flex";
         logoutBtn.style.display = "none";
         bottomBal.textContent = "0đ";
         topupBal.textContent = "0đ";
@@ -613,6 +757,10 @@
     }
 
     function switchView(viewName) {
+      if (["profile", "security"].includes(viewName) && !state.currentUser) {
+        document.getElementById("authOverlay").classList.add("open");
+        return showToast("Vui lòng đăng nhập để xem mục này!");
+      }
       document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
       const target = document.getElementById(`view-${viewName}`);
       if (target) target.classList.add("active");
@@ -620,9 +768,21 @@
         btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
       });
       document.getElementById("drawerOverlay").classList.remove("open");
+      document.getElementById("userDropdown").classList.remove("open");
+      updateUserUI();
     }
 
+    // Bật/tắt menu thả xuống khi bấm Avatar
+    document.getElementById("btnAvatarTrigger").addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("userDropdown").classList.toggle("open");
+    });
+
     document.addEventListener("click", (e) => {
+      if (!e.target.closest("#userMenuWrap")) {
+        document.getElementById("userDropdown").classList.remove("open");
+      }
+
       const navBtn = e.target.closest("[data-nav]");
       if (navBtn) return switchView(navBtn.getAttribute("data-nav"));
 
@@ -680,11 +840,14 @@
     document.getElementById("tabLoginMode").addEventListener("click", () => switchAuthTab("login"));
     document.getElementById("tabRegisterMode").addEventListener("click", () => switchAuthTab("register"));
 
-    document.getElementById("btnLogout").addEventListener("click", () => {
+    function handleLogout() {
       setLoggedInUser(null);
       document.getElementById("drawerOverlay").classList.remove("open");
+      switchView("home");
       showToast("Đã đăng xuất!");
-    });
+    }
+    document.getElementById("btnLogout").addEventListener("click", handleLogout);
+    document.getElementById("btnDropdownLogout").addEventListener("click", handleLogout);
 
     document.getElementById("btnTheme").addEventListener("click", () => {
       const html = document.documentElement;
