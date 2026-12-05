@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KhangHyRBlx • Hệ Thống Bán Robux Plus Tự Động</title>
+  <title>LunarBlx • Hệ Thống Bán Robux Plus Tự Động</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -128,7 +128,6 @@
     .auth-tab { padding: 9px; border: none; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
     .auth-tab.active { background: var(--primary); color: #fff; }
 
-    /* Bottom Bar chỉ còn 3 mục dành cho khách (Đã ẩn hoàn toàn Database) */
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: var(--surface); border-top: 1px solid var(--border);
@@ -171,7 +170,6 @@
   </header>
 
   <main class="container">
-    <!-- VIEW 1: TRANG CHỦ MUA ROBUX -->
     <section id="view-home" class="view-section active">
       <div class="tabs">
         <button class="tab-pill active" data-service="plus">Robux Plus (16+)</button>
@@ -245,7 +243,6 @@
       </div>
     </section>
 
-    <!-- VIEW 2: NẠP TIỀN -->
     <section id="view-topup" class="view-section">
       <div class="card">
         <div class="card-title">Nạp Tiền Vào Tài Khoản</div>
@@ -264,7 +261,6 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LỊCH SỬ ĐƠN HÀNG CỦA TÀI KHOẢN ĐANG ĐĂNG NHẬP -->
     <section id="view-history" class="view-section">
       <div class="card">
         <div class="card-title">Lịch Sử Mua Robux Của Bạn</div>
@@ -273,7 +269,6 @@
     </section>
   </main>
 
-  <!-- Menu Drawer -->
   <div id="drawerOverlay" class="overlay-layer">
     <aside class="drawer">
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
@@ -293,7 +288,6 @@
     </aside>
   </div>
 
-  <!-- Auth Modal -->
   <div id="authOverlay" class="overlay-layer">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -336,7 +330,6 @@
     </div>
   </div>
 
-  <!-- Bottom Tab Bar -->
   <nav class="bottom-bar">
     <button class="bottom-btn active" data-nav="home">
       <span>🏠</span>
@@ -353,9 +346,8 @@
   </nav>
 
   <script>
-    // Dán URL và Anon Key từ Supabase của bạn vào đây để đồng bộ Database đám mây:
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
+    const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable__bmlNM4Sf6MKeob4N-TO52g_Jo6nrXPW";
 
     const PACKAGES = [
       { id: 1, robux: 100, price: 18000 },
@@ -592,7 +584,6 @@
         list.textContent = "Vui lòng đăng nhập để xem lịch sử đơn hàng của bạn.";
         return;
       }
-      // Chỉ hiển thị đơn hàng thuộc tài khoản đang đăng nhập
       const myOrders = getOrdersStore().filter(o => o.buyer === state.currentUser.username);
       if (!myOrders.length) {
         list.textContent = "Tài khoản của bạn chưa có đơn hàng nào.";
