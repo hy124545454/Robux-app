@@ -1,62 +1,50 @@
-import { chromium } from "playwright";
-
 const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const TARGET_URL = "https://lunarblx.com/robux-plus";
 
 if (!SERVICE_KEY) {
-  console.error("Thiếu SUPABASE_SERVICE_ROLE_KEY!");
+  console.error("Thiếu SUPABASE_SERVICE_ROLE_KEY trong GitHub Secrets!");
   process.exit(1);
 }
 
-async function scrapeSource() {
-  const browser = await chromium.launch({ headless: true });
-  try {
-    const page = await browser.newPage({
-      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    });
-
-    await page.goto(TARGET_URL, { waitUntil: "networkidle", timeout: 45000 });
-    // Chờ thêm 3 giây để các số liệu client-side tải xong
-    await page.waitForTimeout(3000);
-
-    const bodyText = await page.evaluate(() => document.body.innerText);
-
-    // Bóc tách theo nhãn chữ hiển thị trên giao diện
-    const stockMatch = bodyText.match(/Tổng Robux trong kho\s*([\d.,]+)\s*R\$/i);
-    const maxMatch = bodyText.match(/Robux tối đa mỗi giao dịch\s*([\d.,]+)\s*R\$/i);
-    const rateMatch = bodyText.match(/Rate đang chọn\s*([\d.,]+)/i);
-    const priceMatch = bodyText.match(/([\d.,]+)\s*đ\s*\/\s*R\$/i);
-
-    const toNum = (str) => (str ? Number(str.replace(/\./g, "").replace(",", ".")) : null);
-
-    return {
-      stockPublic: toNum(stockMatch?.[1]),
-      maxInstant: toNum(maxMatch?.[1]),
-      rateFactor: rateMatch ? Number(rateMatch[1].replace(",", ".")) : null,
-      pricePerRobux: toNum(priceMatch?.[1])
-    };
-  } finally {
-    await browser.close();
-  }
-}
-
 async function runAgent() {
-  const scraped = await scrapeSource();
-  console.log("Dữ liệu đọc được từ trang:", scraped);
+  // 1. Lấy dữ liệu hiện tại từ Supabase làm gốc (nếu bạn chỉ nhập 1 trong 2 ô thì ô kia tự giữ số cũ)
+  const getRes = await fetch(`${SUPABASE_URL}/rest/v1/store_config?id=eq.1&select=*`, {
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`
+    }
+  });
 
-  if (!scraped.stockPublic && !scraped.rateFactor) {
-    console.error("Không đọc được số liệu (có thể bị Cloudflare/chống bot chặn hoặc đổi giao diện).");
+  if (!getRes.ok) {
+    console.error("Lỗi đọc store_config:", await getRes.text());
     process.exit(1);
   }
 
-  const payload = { updated_at: new Date().toISOString() };
-  if (scraped.stockPublic !== null) payload.stock_public = Math.round(scraped.stockPublic);
-  if (scraped.maxInstant !== null) payload.max_instant = Math.round(scraped.maxInstant);
-  if (scraped.rateFactor !== null) payload.rate_factor = scraped.rateFactor;
-  if (scraped.pricePerRobux !== null) payload.price_per_robux = Math.round(scraped.pricePerRobux);
+  const rows = await getRes.json();
+  const current = rows?.[0] || {
+    stock_public: 8364,
+    max_instant: 3718,
+    rate_factor: 7.9,
+    price_per_robux: 262
+  };
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/store_config?id=eq.1`, {
+  // 2. Lấy 2 thông số bạn nhập
+  const stockPublic = process.env.INPUT_STOCK?.trim()
+    ? Number(process.env.INPUT_STOCK)
+    : Number(current.stock_public);
+
+  const rateFactor = process.env.INPUT_RATE?.trim()
+    ? Number(process.env.INPUT_RATE)
+    : Number(current.rate_factor);
+
+  // 3. Agent tự tính toán các thông số phụ:
+  // - Đơn giá VNĐ / 1 R$ quy đổi tự động theo rate (mức chuẩn: rate 7.9 -> ~262đ/R$)
+  const pricePerRobux = Math.round((1000 / rateFactor) * 2.07);
+  // - Giới hạn tối đa mỗi đơn tự động lấy bằng ~45% tổng kho (và không bao giờ vượt quá tổng kho)
+  const maxInstant = Math.min(stockPublic, Math.max(10, Math.round(stockPublic * 0.45)));
+
+  // 4. Ghi đè lên Supabase
+  const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/store_config?id=eq.1`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -64,15 +52,21 @@ async function runAgent() {
       Authorization: `Bearer ${SERVICE_KEY}`,
       Prefer: "return=representation"
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      stock_public: stockPublic,
+      max_instant: maxInstant,
+      rate_factor: rateFactor,
+      price_per_robux: pricePerRobux,
+      updated_at: new Date().toISOString()
+    })
   });
 
-  if (!res.ok) {
-    console.error("Lỗi ghi Supabase:", await res.text());
+  if (!patchRes.ok) {
+    console.error("Lỗi cập nhật Supabase:", await patchRes.text());
     process.exit(1);
   }
 
-  console.log("Đã đồng bộ thành công lên Supabase:", await res.json());
+  console.log("Agent đã cập nhật thành công:", await patchRes.json());
 }
 
 runAgent();
