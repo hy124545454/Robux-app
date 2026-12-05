@@ -61,8 +61,8 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.selected { border-color: var(--primary); background: rgba(59, 130, 246, 0.18); color: var(--primary); }
 
-    /* Avatar & Dropdown Menu (Giống mẫu) */
     .user-menu-wrap { position: relative; display: none; }
     .user-menu-wrap.show { display: inline-block; }
 
@@ -127,11 +127,28 @@
 
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--accent); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
     .badge-err { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
 
     .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .pkg-item { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; }
     .pkg-item.selected { border-color: var(--primary); background: rgba(59, 130, 246, 0.15); }
+
+    /* VietQR Box */
+    .qr-box {
+      background: #ffffff; color: #0f172a; border-radius: 16px; padding: 14px;
+      text-align: center; margin: 14px 0; border: 2px solid var(--primary);
+    }
+    .qr-img { width: 220px; max-width: 100%; height: auto; border-radius: 10px; display: block; margin: 0 auto 8px; }
+    .bank-detail-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-size: 13px; margin-bottom: 12px;
+    }
+    .bank-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .bank-row:last-child { border-bottom: none; }
 
     .overlay-layer {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 90;
@@ -207,12 +224,10 @@
       <button class="icon-btn" id="btnTheme" title="Đổi giao diện Sáng/Tối">🌓</button>
       <button class="icon-btn" data-nav="history" title="Đơn hàng">🛒</button>
 
-      <!-- Nút hiện khi CHƯA đăng nhập -->
       <button class="icon-btn" id="btnHeaderAuth" style="background:var(--primary); color:#fff; border:none; font-size:12px;">
         Đăng nhập
       </button>
 
-      <!-- Avatar & Menu thả xuống hiện khi ĐÃ đăng nhập (giống mẫu) -->
       <div class="user-menu-wrap" id="userMenuWrap">
         <button class="avatar-trigger" id="btnAvatarTrigger" aria-label="Tài khoản">
           <div class="avatar-circle" id="avatarInitial">K</div>
@@ -305,22 +320,67 @@
       </div>
     </section>
 
-    <!-- VIEW 2: NẠP TIỀN -->
+    <!-- VIEW 2: NẠP TIỀN QUA VIETQR -->
     <section id="view-topup" class="view-section">
       <div class="card">
-        <div class="card-title">💳 Nạp Tiền Vào Tài Khoản</div>
+        <div class="card-title">
+          <span>💳 Nạp Tiền Qua VietQR</span>
+          <button class="icon-btn" id="btnRefreshBalance" style="font-size:11px; padding:5px 9px;">↻ Cập nhật số dư</button>
+        </div>
         <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-          Số dư hiện tại: <strong style="color:var(--accent);" id="topupBalanceDisplay">0đ</strong>
+          Số dư hiện tại: <strong style="color:var(--accent); font-size:15px;" id="topupBalanceDisplay">0đ</strong>
         </p>
+
         <div class="form-group">
-          <label class="form-label">Chọn mệnh giá nạp nhanh</label>
-          <div class="pkg-grid">
-            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="50000">+ 50.000đ</button>
-            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="100000">+ 100.000đ</button>
-            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="200000">+ 200.000đ</button>
-            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="500000">+ 500.000đ</button>
+          <label class="form-label">1. Chọn hoặc nhập số tiền muốn nạp (VNĐ)</label>
+          <div class="pkg-grid" style="margin-bottom:8px;">
+            <button class="icon-btn selected" style="padding:11px;" data-qr-amount="20000">20.000đ</button>
+            <button class="icon-btn" style="padding:11px;" data-qr-amount="50000">50.000đ</button>
+            <button class="icon-btn" style="padding:11px;" data-qr-amount="100000">100.000đ</button>
+            <button class="icon-btn" style="padding:11px;" data-qr-amount="200000">200.000đ</button>
+          </div>
+          <input type="number" id="customQrAmount" class="form-input" value="20000" min="10000" step="1000" placeholder="Nhập số tiền khác (tối thiểu 10.000đ)..." />
+        </div>
+
+        <div class="qr-box">
+          <img id="vietqrImg" class="qr-img" src="" alt="Mã VietQR chuyển khoản" />
+          <div style="font-size:12px; font-weight:700; color:#1e293b;">Quét mã bằng App Ngân hàng bất kỳ</div>
+          <div style="font-size:11px; color:#64748b;">Tự động điền đúng số tiền & nội dung chuyển khoản</div>
+        </div>
+
+        <div class="bank-detail-box">
+          <div class="bank-row">
+            <span style="color:var(--muted);">Ngân hàng</span>
+            <strong id="dispBankId">MB</strong>
+          </div>
+          <div class="bank-row">
+            <span style="color:var(--muted);">Số tài khoản</span>
+            <div>
+              <strong id="dispBankAcc">04566002732468</strong>
+              <button class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyAcc">Copy</button>
+            </div>
+          </div>
+          <div class="bank-row">
+            <span style="color:var(--muted);">Chủ tài khoản</span>
+            <strong id="dispBankOwner">TRAN KHANG HY</strong>
+          </div>
+          <div class="bank-row">
+            <span style="color:var(--muted);">Nội dung CK</span>
+            <div>
+              <strong style="color:var(--warning);" id="dispTransferMemo">NAP KHACH</strong>
+              <button class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyMemo">Copy</button>
+            </div>
           </div>
         </div>
+
+        <button class="btn-primary" id="btnConfirmTransfer" style="background:var(--accent);">
+          ✅ Tôi Đã Chuyển Khoản (Gửi Duyệt)
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Lịch Sử Yêu Cầu Nạp Tiền</div>
+        <div id="topupHistoryList" style="font-size:13px; color:var(--muted);">Chưa có giao dịch nạp nào.</div>
       </div>
     </section>
 
@@ -386,7 +446,7 @@
       </div>
 
       <button class="drawer-item active" data-nav="home">🏠 Trang Chủ & Mua Robux</button>
-      <button class="drawer-item" data-nav="topup">💳 Nạp Tiền Tài Khoản</button>
+      <button class="drawer-item" data-nav="topup">💳 Nạp Tiền VietQR</button>
       <button class="drawer-item" data-nav="history">🧾 Lịch Sử Mua Hàng</button>
       <button class="drawer-item" data-nav="profile">👤 Thông Tin Cá Nhân</button>
       <button class="drawer-item" data-nav="security">🛡️ Bảo Mật Tài Khoản</button>
@@ -456,8 +516,14 @@
   </nav>
 
   <script>
+    // ====== 1. CẤU HÌNH SUPABASE ======
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
+
+    // ====== 2. THÔNG TIN NGÂN HÀNG NHẬN VIETQR ======
+    const BANK_ID = "MB";
+    const BANK_ACCOUNT = "04566002732468";
+    const BANK_OWNER = "TRAN KHANG HY";
 
     const PACKAGES = [
       { id: 1, robux: 100, price: 18000 },
@@ -472,7 +538,8 @@
       service: "plus",
       selectedPkg: PACKAGES[0],
       scannedRbx: null,
-      currentUser: null
+      currentUser: null,
+      qrAmount: 20000
     };
 
     function getUsersStore() {
@@ -512,6 +579,79 @@
         showToast("⚠️ Không kết nối được tới Supabase!");
         return false;
       }
+    }
+
+    async function syncFromCloud() {
+      if (!state.currentUser || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+      const uname = encodeURIComponent(state.currentUser.username);
+      const headers = {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+      };
+
+      try {
+        const [uRes, tRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/users?username=eq.${uname}&select=balance`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/topups?username=eq.${uname}&order=id.desc&limit=10`, { headers })
+        ]);
+
+        if (uRes.ok) {
+          const uRows = await uRes.json();
+          if (uRows && uRows[0] && typeof uRows[0].balance === "number") {
+            const users = getUsersStore();
+            const idx = users.findIndex(u => u.username === state.currentUser.username);
+            if (idx !== -1) {
+              users[idx].balance = uRows[0].balance;
+              saveUsersStore(users);
+            }
+            state.currentUser.balance = uRows[0].balance;
+            updateUserUI();
+          }
+        }
+
+        if (tRes.ok) {
+          const tRows = await tRes.json();
+          renderTopupHistory(tRows || []);
+        }
+      } catch (e) {}
+    }
+
+    function updateVietQR() {
+      const amount = Math.max(10000, Number(state.qrAmount) || 20000);
+      const uname = state.currentUser ? state.currentUser.username.toUpperCase() : "KHACH";
+      const memo = `NAP ${uname}`;
+
+      document.getElementById("dispBankId").textContent = BANK_ID;
+      document.getElementById("dispBankAcc").textContent = BANK_ACCOUNT;
+      document.getElementById("dispBankOwner").textContent = BANK_OWNER;
+      document.getElementById("dispTransferMemo").textContent = memo;
+
+      const qrUrl = `https://img.vietqr.io/image/${BANK_ID}-${BANK_ACCOUNT}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(BANK_OWNER)}`;
+      document.getElementById("vietqrImg").src = qrUrl;
+    }
+
+    function renderTopupHistory(list) {
+      const box = document.getElementById("topupHistoryList");
+      if (!state.currentUser) {
+        box.textContent = "Vui lòng đăng nhập để xem lịch sử nạp tiền.";
+        return;
+      }
+      if (!list || !list.length) {
+        box.textContent = "Chưa có yêu cầu nạp tiền nào.";
+        return;
+      }
+      box.innerHTML = list.map(item => {
+        const isDone = item.status === "Thành công";
+        return `
+          <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>+${formatVND(item.amount)} (VietQR)</strong>
+              <span class="badge ${isDone ? "badge-ok" : "badge-warn"}">${item.status}</span>
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Nội dung: ${item.detail}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     async function sha256(str) {
@@ -613,7 +753,9 @@
       }
       document.getElementById("userDropdown").classList.remove("open");
       updateUserUI();
+      updateVietQR();
       renderOrders();
+      if (user) syncFromCloud();
     }
 
     function updateUserUI() {
@@ -630,7 +772,6 @@
         const dbUser = getUsersStore().find(u => u.username === state.currentUser.username) || state.currentUser;
         state.currentUser = dbUser;
 
-        // Ẩn nút Đăng nhập, hiện Avatar tròn như mẫu
         headerBtn.style.display = "none";
         userMenuWrap.classList.add("show");
         avatarInitial.textContent = dbUser.username.charAt(0).toUpperCase();
@@ -641,7 +782,6 @@
         bottomBal.textContent = formatVND(dbUser.balance);
         topupBal.textContent = formatVND(dbUser.balance);
 
-        // Cập nhật trang Thông Tin
         document.getElementById("profUsername").textContent = dbUser.username;
         document.getElementById("profBalance").textContent = formatVND(dbUser.balance);
         const myOrders = getOrdersStore().filter(o => o.buyer === dbUser.username);
@@ -770,12 +910,60 @@
       document.getElementById("drawerOverlay").classList.remove("open");
       document.getElementById("userDropdown").classList.remove("open");
       updateUserUI();
+      if (viewName === "topup") {
+        updateVietQR();
+        syncFromCloud();
+      }
     }
 
-    // Bật/tắt menu thả xuống khi bấm Avatar
     document.getElementById("btnAvatarTrigger").addEventListener("click", (e) => {
       e.stopPropagation();
       document.getElementById("userDropdown").classList.toggle("open");
+    });
+
+    document.getElementById("customQrAmount").addEventListener("input", (e) => {
+      state.qrAmount = Number(e.target.value) || 10000;
+      document.querySelectorAll("[data-qr-amount]").forEach(b => b.classList.remove("selected"));
+      updateVietQR();
+    });
+
+    document.getElementById("btnCopyAcc").addEventListener("click", () => {
+      navigator.clipboard?.writeText(BANK_ACCOUNT);
+      showToast(`📋 Đã copy STK: ${BANK_ACCOUNT}`);
+    });
+
+    document.getElementById("btnCopyMemo").addEventListener("click", () => {
+      const memo = document.getElementById("dispTransferMemo").textContent;
+      navigator.clipboard?.writeText(memo);
+      showToast(`📋 Đã copy nội dung: ${memo}`);
+    });
+
+    document.getElementById("btnRefreshBalance").addEventListener("click", async () => {
+      if (!state.currentUser) return showToast("Vui lòng đăng nhập trước!");
+      await syncFromCloud();
+      showToast("✅ Đã đồng bộ số dư mới nhất!");
+    });
+
+    document.getElementById("btnConfirmTransfer").addEventListener("click", async () => {
+      if (!state.currentUser) {
+        document.getElementById("authOverlay").classList.add("open");
+        return showToast("Vui lòng đăng nhập trước khi gửi yêu cầu nạp!");
+      }
+      const amount = Number(state.qrAmount);
+      if (!amount || amount < 10000) {
+        return showToast("Số tiền nạp tối thiểu là 10.000đ!");
+      }
+      const memo = document.getElementById("dispTransferMemo").textContent;
+      const ok = await syncSupabase("topups", {
+        username: state.currentUser.username,
+        method: "vietqr",
+        amount,
+        detail: `${BANK_ID} - ${memo}`,
+        status: "Chờ duyệt"
+      });
+      if (!ok) return;
+      showToast("✅ Đã gửi yêu cầu nạp! Admin sẽ cộng tiền sau 1-3 phút.");
+      syncFromCloud();
     });
 
     document.addEventListener("click", (e) => {
@@ -807,21 +995,14 @@
       const quickBtn = e.target.closest("[data-quickuser]");
       if (quickBtn) return scanRobloxAccount(quickBtn.getAttribute("data-quickuser"));
 
-      const topupBtn = e.target.closest("[data-topup]");
-      if (topupBtn) {
-        if (!state.currentUser) {
-          document.getElementById("authOverlay").classList.add("open");
-          return showToast("Vui lòng đăng nhập hoặc đăng ký trước khi nạp tiền!");
-        }
-        const amount = Number(topupBtn.getAttribute("data-topup"));
-        const users = getUsersStore();
-        const idx = users.findIndex(u => u.username === state.currentUser.username);
-        if (idx !== -1) {
-          users[idx].balance += amount;
-          saveUsersStore(users);
-          updateUserUI();
-          showToast(`✅ Đã nạp thành công +${formatVND(amount)}!`);
-        }
+      const qrAmtBtn = e.target.closest("[data-qr-amount]");
+      if (qrAmtBtn) {
+        const amt = Number(qrAmtBtn.getAttribute("data-qr-amount"));
+        state.qrAmount = amt;
+        document.getElementById("customQrAmount").value = amt;
+        document.querySelectorAll("[data-qr-amount]").forEach(b => b.classList.remove("selected"));
+        qrAmtBtn.classList.add("selected");
+        updateVietQR();
       }
     });
 
@@ -908,6 +1089,7 @@
 
     (function init() {
       renderPackages();
+      updateVietQR();
       const savedUsername = localStorage.getItem("khanghyroblox_session_user");
       if (savedUsername) {
         const found = getUsersStore().find(u => u.username === savedUsername);
