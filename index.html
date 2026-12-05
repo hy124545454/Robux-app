@@ -836,33 +836,38 @@
 
     async function syncFromCloud() {
       if (!state.currentUser || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
-      const uname = encodeURIComponent(state.currentUser.username);
       const headers = {
+        "Content-Type": "application/json",
         "apikey": SUPABASE_ANON_KEY,
         "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
       };
 
       try {
         const [uRes, tRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/users?username=eq.${uname}&select=balance`, { headers, cache: "no-store" }),
-          fetch(`${SUPABASE_URL}/rest/v1/topups?username=eq.${uname}&order=id.desc&limit=10`, { headers, cache: "no-store" })
+          fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_balance`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ p_username: state.currentUser.username }),
+            cache: "no-store"
+          }),
+          fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_topups`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ p_username: state.currentUser.username }),
+            cache: "no-store"
+          })
         ]);
 
         if (uRes.ok) {
-          const uRows = await uRes.json();
-          if (uRows && uRows[0] && typeof uRows[0].balance === "number") {
-            const cloudBal = Number(uRows[0].balance);
-            const localBal = Number(state.currentUser.balance || 0);
-            // Chỉ đồng bộ từ cloud nếu cloud lớn hơn hoặc bằng số dư đang giữ trên máy (tránh ghi đè số vừa trừ khi RPC chưa kịp trả)
-            if (cloudBal >= localBal || localBal === 0) {
-              persistUserBalance(state.currentUser.username, cloudBal);
-            }
+          const cloudBal = await uRes.json();
+          if (typeof cloudBal === "number") {
+            persistUserBalance(state.currentUser.username, cloudBal);
           }
         }
 
         if (tRes.ok) {
           const tRows = await tRes.json();
-          renderTopupHistory(tRows || []);
+          renderTopupHistory(Array.isArray(tRows) ? tRows : []);
         }
       } catch (e) {}
     }
@@ -1359,7 +1364,6 @@
           return;
         }
 
-        // Dự phòng nếu chưa tạo RPC place_robux_order trên Supabase: vẫn ghi đơn & cập nhật số dư local đồng bộ
         const ok = await syncSupabase("orders", {
           buyer: state.currentUser.username,
           rbx_name: state.scannedRbx.name,
