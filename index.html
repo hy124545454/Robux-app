@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KhangHyRblx • Hệ Thống Bán Robux Plus Tự Động</title>
+  <title>KhangHyRBlx • Hệ Thống Bán Robux Plus Tự Động</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -146,6 +146,7 @@
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 999px;
       font-size: 13px; font-weight: 600; z-index: 120; box-shadow: var(--shadow); display: none;
+      max-width: 92vw; text-align: center;
     }
   </style>
 </head>
@@ -379,14 +380,13 @@
       renderOrders();
     }
 
-        async function syncSupabase(table, payload) {
+    async function syncSupabase(table, payload) {
       if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return false;
       const headers = {
         "Content-Type": "application/json",
         "apikey": SUPABASE_ANON_KEY,
         "Prefer": "return=minimal"
       };
-      // Chỉ thêm Bearer nếu key là dạng JWT cũ (eyJ...)
       if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
         headers["Authorization"] = `Bearer ${SUPABASE_ANON_KEY}`;
       }
@@ -418,7 +418,7 @@
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
     }
 
     function formatVND(num) {
@@ -446,20 +446,21 @@
 
       const users = getUsersStore();
       if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        return showToast("❌ Tên tài khoản đã tồn tại!");
+        return showToast("❌ Tên tài khoản đã tồn tại trên máy này!");
       }
 
       const passwordHash = await sha256(password);
       const newUser = { username, passwordHash, balance: 0, createdAt: new Date().toISOString() };
 
+      const ok = await syncSupabase("users", { username, password_hash: passwordHash, balance: 0 });
+      if (!ok) return;
+
       users.push(newUser);
       saveUsersStore(users);
-      await syncSupabase("users", { username, password_hash: passwordHash, balance: 0 });
-
       setLoggedInUser(newUser);
       document.getElementById("formRegister").reset();
       document.getElementById("authOverlay").classList.remove("open");
-      showToast("✅ Đăng ký tài khoản thành công!");
+      showToast("✅ Đăng ký & lưu Supabase thành công!");
     });
 
     document.getElementById("formLogin").addEventListener("submit", async (e) => {
@@ -711,10 +712,6 @@
         return showToast("❌ Số dư không đủ! Hãy vào mục Nạp Tiền.");
       }
 
-      users[idx].balance -= state.selectedPkg.price;
-      saveUsersStore(users);
-      updateUserUI();
-
       const newOrder = {
         id: Date.now(),
         buyer: state.currentUser.username,
@@ -726,11 +723,7 @@
         status: "Đang xử lý"
       };
 
-      const orders = getOrdersStore();
-      orders.unshift(newOrder);
-      saveOrdersStore(orders);
-
-      await syncSupabase("orders", {
+      const ok = await syncSupabase("orders", {
         buyer: newOrder.buyer,
         rbx_name: newOrder.rbxName,
         rbx_id: newOrder.rbxId,
@@ -739,6 +732,15 @@
         service: newOrder.service,
         status: newOrder.status
       });
+      if (!ok) return;
+
+      users[idx].balance -= state.selectedPkg.price;
+      saveUsersStore(users);
+      updateUserUI();
+
+      const orders = getOrdersStore();
+      orders.unshift(newOrder);
+      saveOrdersStore(orders);
 
       showToast("🎉 Đặt mua Robux thành công!");
       switchView("history");
