@@ -1,9 +1,14 @@
 name: Store Stock & Rate Agent
 
 on:
-  schedule:
-    - cron: "*/15 * * * *" # Chạy định kỳ mỗi 15 phút
   workflow_dispatch:
+    inputs:
+      rate_factor:
+        description: "Tỷ giá / Rate (VD: 7.9)"
+        required: false
+      stock_public:
+        description: "Tổng Robux trong kho (VD: 8500)"
+        required: false
 
 jobs:
   sync-store:
@@ -17,13 +22,9 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install Playwright & Chromium
-        run: |
-          npm init -y
-          npm install playwright
-          npx playwright install chromium
-
       - name: Run Store Agent
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          INPUT_RATE: ${{ github.event.inputs.rate_factor }}
+          INPUT_STOCK: ${{ github.event.inputs.stock_public }}
         run: node scripts/update-store-agent.mjs
