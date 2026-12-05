@@ -742,7 +742,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderMatchedGamepassUI(passPrice) {
+        function renderMatchedGamepassUI(passPrice) {
       const statusBox = document.getElementById("autoGamepassStatus");
       const urlInput = document.getElementById("gamepassUrlInput");
       if (!statusBox || state.service !== "120h") return;
@@ -750,11 +750,43 @@
       if (!state.scannedRbx) {
         statusBox.innerHTML = `
           <div class="gp-detected-card missing">
-            ⚠️ Hãy nhập Username và bấm <strong>Quét Acc</strong> ở khung phía trên để hệ thống tự tìm Gamepass của bạn.
+            ⚠️ Hãy nhập Username và bấm <strong>Quét Acc</strong> ở trên để lấy danh sách Gamepass của bạn.
           </div>
         `;
         return;
       }
+
+      const passes = Array.isArray(state.scannedRbx.gamepasses) ? state.scannedRbx.gamepasses : [];
+
+      if (!passes.length) {
+        statusBox.innerHTML = `
+          <div class="gp-detected-card missing">
+            ❌ Không tìm thấy Gamepass công khai nào trên acc <strong>${escapeHtml(state.scannedRbx.name)}</strong> (hãy chắc chắn Game chứa pass đang bật <strong>Public</strong>) hoặc dán link Gamepass trực tiếp vào ô bên dưới.
+          </div>
+        `;
+        return;
+      }
+
+      // Tự chọn pass đầu tiên nếu ô link đang trống
+      if (!urlInput.value.trim()) {
+        urlInput.value = passes[0].url;
+      }
+
+      statusBox.innerHTML = `
+        <div class="gp-detected-card matched">
+          ✅ <strong>Tìm thấy ${passes.length} Gamepass trên acc ${escapeHtml(state.scannedRbx.name)}</strong> (bấm chọn 1 pass bên dưới):
+          <div class="gp-chip-list">
+            ${passes.map((gp) => {
+              const isSelected = urlInput.value.trim() === gp.url;
+              const priceLabel = gp.price !== null ? `${gp.price} R$` : "Chưa đặt giá";
+              return `<button type="button" class="gp-chip ${isSelected ? "active" : ""}" data-select-gp-url="${escapeHtml(gp.url)}">
+                🎟️ ${escapeHtml(gp.name)} (${priceLabel})
+              </button>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
 
       const passes = Array.isArray(state.scannedRbx.gamepasses) ? state.scannedRbx.gamepasses : [];
       const exactMatch = passes.find((gp) => Number(gp.price) === Number(passPrice));
@@ -1417,14 +1449,12 @@
         document.getElementById("userDropdown").classList.remove("open");
       }
 
-      const selectGpBtn = e.target.closest("[data-select-gp-url]");
+            const selectGpBtn = e.target.closest("[data-select-gp-url]");
       if (selectGpBtn) {
         const gpUrl = selectGpBtn.getAttribute("data-select-gp-url");
-        const netVal = Number(selectGpBtn.getAttribute("data-select-gp-net")) || 10;
-        document.getElementById("customRobuxInput").value = Math.max(state.live.minOrder, netVal);
         document.getElementById("gamepassUrlInput").value = gpUrl;
         recalcCheckout();
-        showToast("✅ Đã chọn Gamepass có sẵn!");
+        showToast("✅ Đã chọn Gamepass!");
         return;
       }
 
