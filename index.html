@@ -208,12 +208,12 @@
       display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
     }
     .gp-chip {
-      padding: 5px 9px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      padding: 6px 10px; border-radius: 9px; font-size: 11px; font-weight: 700;
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
       cursor: pointer;
     }
     .gp-chip.active {
-      border-color: var(--accent); background: rgba(16, 185, 129, 0.2); color: var(--accent);
+      border-color: var(--accent); background: rgba(16, 185, 129, 0.22); color: var(--accent);
     }
 
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
@@ -461,19 +461,17 @@
           </div>
         </div>
 
-        <!-- KHUNG RIÊNG CHO ROBUX 120H (TỰ TÌM GAMEPASS + THUẾ 30%) -->
         <div id="gamepassSection" class="tax-guide-box">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <span style="font-size:12px; font-weight:700; color:var(--warning);">⚡ Giá Gamepass cần có (đã gồm 30% thuế):</span>
+            <span style="font-size:12px; font-weight:700; color:var(--warning);">⚡ Giá Gamepass gợi ý (gồm 30% thuế):</span>
             <button type="button" class="icon-btn" id="btnCopyPassPrice" style="font-size:11px; padding:4px 9px; border-color:var(--warning); color:var(--warning);">
               Copy: <strong id="passPriceBadge">143</strong> R$
             </button>
           </div>
           <div style="font-size:12px; color:var(--text); line-height:1.45; margin-bottom:10px;">
-            Để nhận đủ <strong id="netRobuxPreview">100 R$</strong> sau thuế 30%, cần Gamepass giá <strong style="color:var(--warning); font-size:14px;" id="grossPassPreview">143 R$</strong>.
+            Để nhận đủ <strong id="netRobuxPreview">100 R$</strong> sau thuế 30%, giá Gamepass tương ứng là <strong style="color:var(--warning); font-size:14px;" id="grossPassPreview">143 R$</strong>.
           </div>
 
-          <!-- Khu vực hiển thị Gamepass tự tìm được từ acc Roblox -->
           <div id="autoGamepassStatus"></div>
 
           <div style="display:flex; gap:8px; margin-bottom:10px;">
@@ -482,7 +480,7 @@
           </div>
 
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" style="color:var(--text);">Link Gamepass (tự điền khi tìm thấy hoặc dán tay) *</label>
+            <label class="form-label" style="color:var(--text);">Link Gamepass (chọn thẻ ở trên hoặc dán link trực tiếp) *</label>
             <input type="url" id="gamepassUrlInput" class="form-input" placeholder="VD: https://www.roblox.com/game-pass/123456789/..." />
           </div>
         </div>
@@ -742,7 +740,7 @@
         .replace(/"/g, "&quot;");
     }
 
-        function renderMatchedGamepassUI(passPrice) {
+    function renderMatchedGamepassUI() {
       const statusBox = document.getElementById("autoGamepassStatus");
       const urlInput = document.getElementById("gamepassUrlInput");
       if (!statusBox || state.service !== "120h") return;
@@ -767,7 +765,6 @@
         return;
       }
 
-      // Tự chọn pass đầu tiên nếu ô link đang trống
       if (!urlInput.value.trim()) {
         urlInput.value = passes[0].url;
       }
@@ -779,47 +776,9 @@
             ${passes.map((gp) => {
               const isSelected = urlInput.value.trim() === gp.url;
               const priceLabel = gp.price !== null ? `${gp.price} R$` : "Chưa đặt giá";
-              return `<button type="button" class="gp-chip ${isSelected ? "active" : ""}" data-select-gp-url="${escapeHtml(gp.url)}">
-                🎟️ ${escapeHtml(gp.name)} (${priceLabel})
-              </button>`;
+              return `<button type="button" class="gp-chip ${isSelected ? "active" : ""}" data-select-gp-url="${escapeHtml(gp.url)}">🎟️ ${escapeHtml(gp.name)} (${priceLabel})</button>`;
             }).join("")}
           </div>
-        </div>
-      `;
-    }
-
-      const passes = Array.isArray(state.scannedRbx.gamepasses) ? state.scannedRbx.gamepasses : [];
-      const exactMatch = passes.find((gp) => Number(gp.price) === Number(passPrice));
-
-      if (exactMatch) {
-        urlInput.value = exactMatch.url;
-        statusBox.innerHTML = `
-          <div class="gp-detected-card matched">
-            ✅ <strong>Đã tự tìm thấy Gamepass khớp giá!</strong><br>
-            • Tên pass: <strong>${escapeHtml(exactMatch.name)}</strong> (Game: ${escapeHtml(exactMatch.gameName)})<br>
-            • Giá đang bán: <strong style="color:var(--accent);">${exactMatch.price} R$</strong> • Đã tự điền link bên dưới.
-          </div>
-        `;
-        return;
-      }
-
-      const chipsHtml = passes.length
-        ? `<div style="margin-top:6px; font-weight:600;">Gamepass hiện có trên acc (bấm để chọn nhanh mức Robux tương ứng):</div>
-           <div class="gp-chip-list">
-             ${passes.map((gp) => {
-               const netFromPass = Math.floor(Number(gp.price) * 0.7);
-               return `<button type="button" class="gp-chip" data-select-gp-url="${escapeHtml(gp.url)}" data-select-gp-net="${netFromPass}">
-                 ${escapeHtml(gp.name)} • ${gp.price} R$ (nhận ~${netFromPass} R$)
-               </button>`;
-             }).join("")}
-           </div>`
-        : `<div style="margin-top:4px; color:var(--muted);">Chưa quét thấy Gamepass công khai nào trên tài khoản <strong>${escapeHtml(state.scannedRbx.name)}</strong>.</div>`;
-
-      statusBox.innerHTML = `
-        <div class="gp-detected-card missing">
-          ❌ Chưa thấy Gamepass nào đặt đúng giá <strong>${passPrice} R$</strong> trên acc <strong>${escapeHtml(state.scannedRbx.name)}</strong>.<br>
-          Hãy tạo hoặc chỉnh giá Gamepass thành <strong>${passPrice} R$</strong> rồi bấm <strong>Quét lại Gamepass</strong> (hoặc dán link trực tiếp).
-          ${chipsHtml}
         </div>
       `;
     }
@@ -921,7 +880,7 @@
         document.getElementById("netRobuxPreview").textContent = `${rbx.toLocaleString("vi-VN")} R$`;
         document.getElementById("grossPassPreview").textContent = `${passPrice.toLocaleString("vi-VN")} R$`;
         document.getElementById("passPriceBadge").textContent = String(passPrice);
-        renderMatchedGamepassUI(passPrice);
+        renderMatchedGamepassUI();
       }
     }
 
@@ -1104,7 +1063,7 @@
               <strong>+${formatVND(item.amount)} (VietQR)</strong>
               <span class="badge ${isDone ? "badge-ok" : "badge-warn"}">${item.status}</span>
             </div>
-            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Nội dung: ${item.detail}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Nội dung: ${escapeHtml(item.detail)}</div>
           </div>
         `;
       }).join("");
@@ -1237,7 +1196,7 @@
         headerBtn.style.display = "none";
         userMenuWrap.classList.add("show");
 
-        drawerCard.innerHTML = `<strong>${state.currentUser.username}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(resolvedBalance)}</span>`;
+        drawerCard.innerHTML = `<strong>${escapeHtml(state.currentUser.username)}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(resolvedBalance)}</span>`;
         drawerAuthBtn.style.display = "none";
         logoutBtn.style.display = "flex";
         bottomBal.textContent = formatVND(resolvedBalance);
@@ -1272,6 +1231,7 @@
       statusEl.textContent = "⏳ Đang quét tài khoản & Gamepass trên Roblox...";
       resultBox.classList.remove("show");
       state.scannedRbx = null;
+      document.getElementById("gamepassUrlInput").value = "";
       recalcCheckout();
 
       try {
@@ -1337,19 +1297,19 @@
         const code = o.orderCode || `KH-${String(o.id).slice(-6)}`;
         const passPrice = o.service === "120h" ? calcGamepassPriceWithTax(o.robux) : 0;
         const passInfo = o.service === "120h"
-          ? `<div style="font-size:11px; color:var(--warning); margin-top:3px;">Gamepass đặt giá: <strong>${passPrice} R$</strong> (nhận ${o.robux} R$)</div>`
+          ? `<div style="font-size:11px; color:var(--warning); margin-top:3px;">Gamepass gợi ý: <strong>${passPrice} R$</strong> (nhận ${o.robux} R$)</div>`
           : "";
         return `
           <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed var(--border);">
-              <span style="font-size:12px; color:var(--primary); font-weight:800;">Mã đơn: #${code}</span>
-              <button class="icon-btn" style="font-size:11px; padding:3px 8px;" data-copy-order="${code}">Copy mã</button>
+              <span style="font-size:12px; color:var(--primary); font-weight:800;">Mã đơn: #${escapeHtml(code)}</span>
+              <button class="icon-btn" style="font-size:11px; padding:3px 8px;" data-copy-order="${escapeHtml(code)}">Copy mã</button>
             </div>
             <div style="display:flex; justify-content:space-between;">
               <strong>${Number(o.robux).toLocaleString("vi-VN")} R$ (${String(o.service).toUpperCase()})</strong>
-              <span class="badge ${o.status === "Hoàn thành" ? "badge-ok" : "badge-warn"}">${o.status}</span>
+              <span class="badge ${o.status === "Hoàn thành" ? "badge-ok" : "badge-warn"}">${escapeHtml(o.status)}</span>
             </div>
-            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong> (ID: ${o.rbxId})</div>
+            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong> (ID: ${escapeHtml(o.rbxId)})</div>
             ${passInfo}
             <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)}</div>
           </div>
@@ -1390,7 +1350,7 @@
     document.getElementById("btnCopyPassPrice").addEventListener("click", () => {
       const passPrice = calcGamepassPriceWithTax(state.robuxAmount);
       navigator.clipboard?.writeText(String(passPrice));
-      showToast(`📋 Đã copy giá Gamepass cần đặt: ${passPrice} R$`);
+      showToast(`📋 Đã copy giá Gamepass gợi ý: ${passPrice} R$`);
     });
 
     document.getElementById("btnRescanPass").addEventListener("click", () => {
@@ -1449,7 +1409,7 @@
         document.getElementById("userDropdown").classList.remove("open");
       }
 
-            const selectGpBtn = e.target.closest("[data-select-gp-url]");
+      const selectGpBtn = e.target.closest("[data-select-gp-url]");
       if (selectGpBtn) {
         const gpUrl = selectGpBtn.getAttribute("data-select-gp-url");
         document.getElementById("gamepassUrlInput").value = gpUrl;
@@ -1533,7 +1493,6 @@
 
     document.getElementById("btnScanRbx").addEventListener("click", () => scanRobloxAccount());
 
-    // ====== XỬ LÝ NÚT MUA NGAY ======
     document.getElementById("btnBuyNow").addEventListener("click", async () => {
       const buyBtn = document.getElementById("btnBuyNow");
       if (buyBtn.disabled) return;
@@ -1552,7 +1511,7 @@
       }
       if (is120h) {
         if (!gamepassUrl) {
-          return showToast("Vui lòng tạo Gamepass đúng giá và bấm Quét lại (hoặc dán Link Gamepass)!");
+          return showToast("Vui lòng chọn Gamepass hoặc dán Link Gamepass!");
         }
         if (!/^https?:\/\/(www\.)?roblox\.com\/(game-pass|catalog)\//i.test(gamepassUrl)) {
           return showToast("❌ Link Gamepass không đúng định dạng roblox.com/game-pass/...");
