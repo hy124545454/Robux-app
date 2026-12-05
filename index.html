@@ -3,41 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Khang Hy Roblox • Hệ Thống Bán Robux Plus Tự Động</title>
+  <title>Khang Hy Roblox • Hello Kitty Robux Store</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131824;
-      --surface-2: #1b2234;
-      --border: #263047;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --accent: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --bg: #160d14;
+      --surface: #231420;
+      --surface-2: #311c2d;
+      --border: #4d2b47;
+      --text: #fff5fa;
+      --muted: #d8a7c4;
+      --primary: #ff69b4;
+      --primary-2: #ff85c2;
+      --accent: #34d399;
+      --danger: #fb7185;
+      --warning: #fbbf24;
+      --shadow: 0 12px 30px rgba(255, 105, 180, 0.16);
     }
 
     [data-theme="light"] {
-      --bg: #f1f5f9;
+      --bg: #fff5f9;
       --surface: #ffffff;
-      --surface-2: #e2e8f0;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #2563eb;
+      --surface-2: #ffe4ef;
+      --border: #f9b8d3;
+      --text: #3b1228;
+      --muted: #8a4b6b;
+      --primary: #ec4899;
+      --primary-2: #f472b6;
       --accent: #059669;
-      --danger: #dc2626;
+      --danger: #e11d48;
       --warning: #d97706;
-      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --shadow: 0 10px 25px rgba(236, 72, 153, 0.12);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 105, 180, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(244, 114, 182, 0.12), transparent 38%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
@@ -52,32 +57,34 @@
       padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; white-space: nowrap; }
-    .brand-badge { background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; padding: 5px 8px; border-radius: 10px; font-size: 12px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+    .brand-avatar {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--primary); background: var(--surface-2);
+    }
+    .ribbon-tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255, 105, 180, 0.18); color: var(--primary-2); font-weight: 700;
+    }
 
     .icon-btn {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 11px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+      padding: 8px 11px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 13px;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .icon-btn:active { transform: scale(0.97); }
-    .icon-btn.selected { border-color: var(--primary); background: rgba(59, 130, 246, 0.18); color: var(--primary); }
+    .icon-btn.selected { border-color: var(--primary); background: rgba(236, 72, 153, 0.18); color: var(--primary); }
 
     .user-menu-wrap { position: relative; display: none; }
     .user-menu-wrap.show { display: inline-block; }
 
     .avatar-trigger {
-      width: 40px; height: 40px; border-radius: 12px; padding: 2px;
+      width: 40px; height: 40px; border-radius: 50%; padding: 2px;
       background: var(--surface-2); border: 2px solid var(--primary);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.22);
     }
-    .avatar-circle {
-      width: 100%; height: 100%; border-radius: 9px;
-      background: linear-gradient(135deg, #6366f1, #ec4899);
-      color: #fff; font-weight: 800; font-size: 15px;
-      display: flex; align-items: center; justify-content: center; text-transform: uppercase;
-    }
+    .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 
     .user-dropdown {
       position: absolute; top: 48px; right: 0; width: 210px;
@@ -97,18 +104,18 @@
     .dd-item.logout { color: var(--danger); }
 
     .btn-primary {
-      background: var(--primary); color: #fff; border: none; padding: 11px 16px;
-      border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
+      background: linear-gradient(135deg, var(--primary), #db2777); color: #fff; border: none;
+      padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
     }
 
     .container { max-width: 540px; margin: 0 auto; padding: 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
 
     .form-group { margin-bottom: 12px; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
     .form-input {
-      width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border);
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 14px; outline: none;
     }
     .form-input:focus { border-color: var(--primary); }
@@ -118,21 +125,21 @@
       padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface); color: var(--muted); font-weight: 700; font-size: 12px; text-align: center; cursor: pointer;
     }
-    .tab-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-pill.active { background: linear-gradient(135deg, var(--primary), #db2777); color: #fff; border-color: var(--primary); }
 
     .rbx-result { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display: none; }
     .rbx-result.show { display: block; }
     .rbx-header { display: flex; align-items: center; gap: 12px; }
-    .rbx-avatar { width: 58px; height: 58px; border-radius: 50%; background: #0f172a; border: 2px solid var(--primary); object-fit: cover; }
+    .rbx-avatar { width: 58px; height: 58px; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary); object-fit: cover; }
 
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--accent); }
-    .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
-    .badge-err { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+    .badge-warn { background: rgba(251, 191, 36, 0.18); color: var(--warning); }
+    .badge-err { background: rgba(251, 113, 133, 0.18); color: var(--danger); }
 
     .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .pkg-item { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; }
-    .pkg-item.selected { border-color: var(--primary); background: rgba(59, 130, 246, 0.15); }
+    .pkg-item.selected { border-color: var(--primary); background: rgba(236, 72, 153, 0.16); }
 
     .qr-box {
       background: #ffffff; color: #0f172a; border-radius: 16px; padding: 14px;
@@ -200,9 +207,9 @@
 
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; z-index: 120; box-shadow: var(--shadow); display: none;
-      max-width: 92vw; text-align: center;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--primary);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      z-index: 120; box-shadow: var(--shadow); display: none; max-width: 92vw; text-align: center;
     }
   </style>
 </head>
@@ -214,8 +221,9 @@
     <div style="display:flex; align-items:center; gap:8px;">
       <button class="icon-btn" id="btnOpenDrawer">☰</button>
       <div class="brand">
-        <span class="brand-badge">R+</span>
-        <span>Khang Hy Roblox</span>
+        <img id="brandAvatarImg" class="brand-avatar" alt="Khang Hy Roblox" />
+        <span>Khang Hy</span>
+        <span class="ribbon-tag">🎀 Kitty</span>
       </div>
     </div>
 
@@ -229,7 +237,7 @@
 
       <div class="user-menu-wrap" id="userMenuWrap">
         <button class="avatar-trigger" id="btnAvatarTrigger" aria-label="Tài khoản">
-          <div class="avatar-circle" id="avatarInitial">K</div>
+          <img id="userAvatarImg" class="avatar-img" alt="Avatar tài khoản" />
         </button>
 
         <div class="user-dropdown" id="userDropdown">
@@ -245,10 +253,9 @@
   </header>
 
   <main class="container">
-    <!-- VIEW 1: TRANG CHỦ MUA ROBUX -->
     <section id="view-home" class="view-section active">
       <div class="tabs">
-        <button class="tab-pill active" data-service="plus">Robux Plus (16+)</button>
+        <button class="tab-pill active" data-service="plus">🎀 Robux Plus (16+)</button>
         <button class="tab-pill" data-service="120h">Robux 120h</button>
         <button class="tab-pill" data-service="group">Robux Group</button>
       </div>
@@ -262,7 +269,7 @@
         <div class="form-group">
           <label class="form-label">Nhập Username Roblox chính xác</label>
           <div style="display:flex; gap:8px;">
-            <input type="text" id="rbxUsername" class="form-input" placeholder="VD: Builderman, Shedletsky..." />
+            <input type="text" id="rbxUsername" class="form-input" placeholder="VD: MiniKangKK2204..." />
             <button class="icon-btn" id="btnScanRbx" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
               Quét Acc
             </button>
@@ -319,11 +326,10 @@
       </div>
     </section>
 
-    <!-- VIEW 2: NẠP TIỀN QUA VIETQR -->
     <section id="view-topup" class="view-section">
       <div class="card">
         <div class="card-title">
-          <span>💳 Nạp Tiền Qua VietQR</span>
+          <span>🎀 Nạp Tiền Qua VietQR</span>
           <button class="icon-btn" id="btnRefreshBalance" style="font-size:11px; padding:5px 9px;">↻ Cập nhật số dư</button>
         </div>
         <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
@@ -383,7 +389,6 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LỊCH SỬ ĐƠN HÀNG -->
     <section id="view-history" class="view-section">
       <div class="card">
         <div class="card-title">🧾 Lịch Sử Mua Robux Của Bạn</div>
@@ -391,18 +396,16 @@
       </div>
     </section>
 
-    <!-- VIEW 4: THÔNG TIN TÀI KHOẢN -->
     <section id="view-profile" class="view-section">
       <div class="card">
         <div class="card-title">👤 Thông Tin Tài Khoản</div>
         <div class="info-row"><span>Tên tài khoản</span><strong id="profUsername">—</strong></div>
         <div class="info-row"><span>Số dư hiện tại</span><strong style="color:var(--accent);" id="profBalance">0đ</strong></div>
-        <div class="info-row"><span>Cấp bậc thành viên</span><strong id="profRank">Thành Viên Mới</strong></div>
+        <div class="info-row"><span>Cấp bậc thành viên</span><strong id="profRank">Hello Kitty Fan</strong></div>
         <div class="info-row"><span>Tổng đơn đã mua</span><strong id="profOrdersCount">0 đơn</strong></div>
       </div>
     </section>
 
-    <!-- VIEW 5: BẢO MẬT -->
     <section id="view-security" class="view-section">
       <div class="card">
         <div class="card-title">🛡️ Bảo Mật & Đổi Mật Khẩu</div>
@@ -420,23 +423,21 @@
       </div>
     </section>
 
-    <!-- VIEW 6: CẤP BẬC -->
     <section id="view-rank" class="view-section">
       <div class="card">
         <div class="card-title">👑 Cấp Bậc & Ưu Đãi Thành Viên</div>
-        <div class="info-row"><span>🥉 Thành Viên (0đ+)</span><span>Giá gốc hệ thống</span></div>
-        <div class="info-row"><span>🥈 Khách Thân Thiết (500.000đ+)</span><span style="color:var(--accent);">Giảm 2% mọi đơn</span></div>
-        <div class="info-row"><span>🥇 VIP Gold (2.000.000đ+)</span><span style="color:var(--accent);">Giảm 5% + Ưu tiên duyệt</span></div>
-        <div class="info-row"><span>💎 Đại Lý (5.000.000đ+)</span><span style="color:var(--accent);">Chiết khấu riêng</span></div>
+        <div class="info-row"><span>🎀 Kitty Member (0đ+)</span><span>Giá gốc hệ thống</span></div>
+        <div class="info-row"><span>💖 Pink Ribbon (500.000đ+)</span><span style="color:var(--accent);">Giảm 2% mọi đơn</span></div>
+        <div class="info-row"><span>👑 Hello Kitty VIP (2.000.000đ+)</span><span style="color:var(--accent);">Giảm 5% + Ưu tiên duyệt</span></div>
+        <div class="info-row"><span>💎 Diamond Store (5.000.000đ+)</span><span style="color:var(--accent);">Chiết khấu riêng</span></div>
       </div>
     </section>
   </main>
 
-  <!-- DRAWER MENU -->
   <div id="drawerOverlay" class="overlay-layer">
     <aside class="drawer">
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
-        <strong>Khang Hy Roblox</strong>
+        <strong>🎀 Khang Hy Roblox</strong>
         <button class="icon-btn" id="btnCloseDrawer">✕</button>
       </div>
 
@@ -455,7 +456,6 @@
     </aside>
   </div>
 
-  <!-- AUTH MODAL -->
   <div id="authOverlay" class="overlay-layer">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -498,10 +498,9 @@
     </div>
   </div>
 
-  <!-- BOTTOM BAR -->
   <nav class="bottom-bar">
     <button class="bottom-btn active" data-nav="home">
-      <span>🏠</span>
+      <span>🎀</span>
       <span>Trang chủ</span>
     </button>
     <button class="bottom-btn" data-nav="topup">
@@ -519,7 +518,10 @@
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
 
-    // ====== 2. THÔNG TIN NGÂN HÀNG NHẬN VIETQR ======
+    // ====== 2. ẢNH ĐẠI DIỆN WEB (UPLOAD ẢNH VÀO REPO RỒI ĐỔI THÀNH "./avatar.jpg") ======
+    const SITE_AVATAR_URL = "./avatar.jpg";
+
+    // ====== 3. THÔNG TIN NGÂN HÀNG NHẬN VIETQR ======
     const BANK_ID = "MB";
     const BANK_ACCOUNT = "04566002732468";
     const BANK_OWNER = "TRAN KHANG HY";
@@ -540,6 +542,17 @@
       currentUser: null,
       qrAmount: 20000
     };
+
+    function applySiteAvatar() {
+      const fallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#ff69b4"/><circle cx="40" cy="44" r="22" fill="#fff"/><circle cx="32" cy="42" r="3" fill="#231420"/><circle cx="48" cy="42" r="3" fill="#231420"/><ellipse cx="40" cy="47" rx="4" ry="2.5" fill="#fbbf24"/><circle cx="55" cy="24" r="7" fill="#ec4899"/><circle cx="65" cy="24" r="7" fill="#ec4899"/><circle cx="60" cy="24" r="4" fill="#fbcfe8"/></svg>'
+      );
+      [document.getElementById("brandAvatarImg"), document.getElementById("userAvatarImg")].forEach(img => {
+        if (!img) return;
+        img.src = SITE_AVATAR_URL || fallbackSvg;
+        img.onerror = () => { img.src = fallbackSvg; };
+      });
+    }
 
     function getUsersStore() {
       try { return JSON.parse(localStorage.getItem("khanghyroblox_users_store") || "[]"); } catch { return []; }
@@ -723,7 +736,7 @@
       setLoggedInUser(found);
       document.getElementById("formLogin").reset();
       document.getElementById("authOverlay").classList.remove("open");
-      showToast(`👋 Xin chào ${found.username}!`);
+      showToast(`🎀 Xin chào ${found.username}!`);
     });
 
     document.getElementById("formChangePass").addEventListener("submit", async (e) => {
@@ -760,7 +773,6 @@
     function updateUserUI() {
       const headerBtn = document.getElementById("btnHeaderAuth");
       const userMenuWrap = document.getElementById("userMenuWrap");
-      const avatarInitial = document.getElementById("avatarInitial");
       const drawerCard = document.getElementById("drawerUserCard");
       const drawerAuthBtn = document.getElementById("btnDrawerAuth");
       const logoutBtn = document.getElementById("btnLogout");
@@ -773,7 +785,6 @@
 
         headerBtn.style.display = "none";
         userMenuWrap.classList.add("show");
-        avatarInitial.textContent = dbUser.username.charAt(0).toUpperCase();
 
         drawerCard.innerHTML = `<strong>${dbUser.username}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(dbUser.balance)}</span>`;
         drawerAuthBtn.style.display = "none";
@@ -796,17 +807,7 @@
       }
     }
 
-    async function fetchJsonWithFallback(urls, options = {}) {
-      for (const url of urls) {
-        try {
-          const res = await fetch(url, options);
-          if (res.ok) return await res.json();
-        } catch (err) {}
-      }
-      throw new Error("ALL_ENDPOINTS_FAILED");
-    }
-
-        async function scanRobloxAccount(customName) {
+    async function scanRobloxAccount(customName) {
       const input = document.getElementById("rbxUsername");
       const username = (customName || input.value).trim();
       if (customName) input.value = customName;
@@ -824,9 +825,7 @@
           statusEl.innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy tài khoản Roblox "${username}".</span>`;
           return;
         }
-        if (!res.ok) {
-          throw new Error("API_ERROR");
-        }
+        if (!res.ok) throw new Error("API_ERROR");
 
         const data = await res.json();
         const createdDate = data?.created ? new Date(data.created) : null;
@@ -868,7 +867,7 @@
       const grid = document.getElementById("pkgGrid");
       grid.innerHTML = PACKAGES.map(pkg => `
         <div class="pkg-item ${state.selectedPkg.id === pkg.id ? "selected" : ""}" data-pkgid="${pkg.id}">
-          <div style="font-weight:800; font-size:15px;">💎 ${pkg.robux} Robux</div>
+          <div style="font-weight:800; font-size:15px;">🎀 ${pkg.robux} Robux</div>
           <div style="color:var(--accent); font-weight:700; font-size:13px; margin-top:4px;">${formatVND(pkg.price)}</div>
         </div>
       `).join("");
@@ -1090,6 +1089,7 @@
     });
 
     (function init() {
+      applySiteAvatar();
       renderPackages();
       updateVietQR();
       const savedUsername = localStorage.getItem("khanghyroblox_session_user");
