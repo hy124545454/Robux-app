@@ -1,0 +1,40 @@
+name: Store Stock & Rate Agent
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # Tự động chạy định kỳ mỗi 10 phút
+  workflow_dispatch:
+    inputs:
+      stock_public:
+        description: "Tổng Robux trong kho (để trống nếu giữ nguyên)"
+        required: false
+      max_instant:
+        description: "Robux tối đa mỗi giao dịch"
+        required: false
+      rate_factor:
+        description: "Hệ số Rate (VD: 7.9)"
+        required: false
+      price_per_robux:
+        description: "Đơn giá VNĐ / 1 R$ (VD: 262)"
+        required: false
+
+jobs:
+  sync-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run Store Agent
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          INPUT_STOCK: ${{ github.event.inputs.stock_public }}
+          INPUT_MAX: ${{ github.event.inputs.max_instant }}
+          INPUT_RATE: ${{ github.event.inputs.rate_factor }}
+          INPUT_PRICE: ${{ github.event.inputs.price_per_robux }}
+        run: node scripts/update-store-agent.mjs
