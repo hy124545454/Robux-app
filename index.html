@@ -189,10 +189,32 @@
 
     .tax-guide-box {
       margin-top: 12px; padding: 12px; border-radius: 14px;
-      background: rgba(251, 191, 36, 0.12); border: 1px dashed var(--warning);
+      background: rgba(251, 191, 36, 0.1); border: 1px dashed var(--warning);
       display: none;
     }
     .tax-guide-box.show { display: block; }
+
+    .gp-detected-card {
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
+      font-size: 12px; line-height: 1.45;
+    }
+    .gp-detected-card.matched {
+      background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent);
+    }
+    .gp-detected-card.missing {
+      background: rgba(251, 113, 133, 0.12); border: 1px solid var(--danger);
+    }
+    .gp-chip-list {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    }
+    .gp-chip {
+      padding: 5px 9px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer;
+    }
+    .gp-chip.active {
+      border-color: var(--accent); background: rgba(16, 185, 129, 0.2); color: var(--accent);
+    }
 
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--accent); }
@@ -374,7 +396,7 @@
           <span class="section-dot"></span>
           <span>Nhập Username</span>
         </div>
-        <div class="section-sub">Xác minh tài khoản Roblox nhận hàng</div>
+        <div class="section-sub">Tự động quét thông tin & danh sách Gamepass của tài khoản</div>
 
         <div class="form-group">
           <label class="form-label">Username Roblox</label>
@@ -439,19 +461,28 @@
           </div>
         </div>
 
-        <!-- KHUNG RIÊNG CHO ROBUX 120H (GAMEPASS + THUẾ 30%) -->
+        <!-- KHUNG RIÊNG CHO ROBUX 120H (TỰ TÌM GAMEPASS + THUẾ 30%) -->
         <div id="gamepassSection" class="tax-guide-box">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <span style="font-size:12px; font-weight:700; color:var(--warning);">⚡ Giá Gamepass cần tạo (đã gồm 30% thuế):</span>
+            <span style="font-size:12px; font-weight:700; color:var(--warning);">⚡ Giá Gamepass cần có (đã gồm 30% thuế):</span>
             <button type="button" class="icon-btn" id="btnCopyPassPrice" style="font-size:11px; padding:4px 9px; border-color:var(--warning); color:var(--warning);">
               Copy: <strong id="passPriceBadge">143</strong> R$
             </button>
           </div>
           <div style="font-size:12px; color:var(--text); line-height:1.45; margin-bottom:10px;">
-            Roblox sẽ trừ <strong>30% thuế</strong> khi mua Gamepass. Để nhận đủ <strong id="netRobuxPreview">100 R$</strong>, bạn hãy đặt giá Gamepass đúng <strong style="color:var(--warning); font-size:14px;" id="grossPassPreview">143 R$</strong> và dán link Gamepass vào ô dưới:
+            Để nhận đủ <strong id="netRobuxPreview">100 R$</strong> sau thuế 30%, cần Gamepass giá <strong style="color:var(--warning); font-size:14px;" id="grossPassPreview">143 R$</strong>.
           </div>
+
+          <!-- Khu vực hiển thị Gamepass tự tìm được từ acc Roblox -->
+          <div id="autoGamepassStatus"></div>
+
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button type="button" class="icon-btn" id="btnRescanPass" style="flex:1; font-size:12px;">🔄 Quét lại Gamepass</button>
+            <a href="https://create.roblox.com/dashboard/creations" target="_blank" class="icon-btn" style="flex:1; font-size:12px; text-decoration:none;">➕ Tạo Pass Roblox ↗</a>
+          </div>
+
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" style="color:var(--text);">Link Gamepass của bạn *</label>
+            <label class="form-label" style="color:var(--text);">Link Gamepass (tự điền khi tìm thấy hoặc dán tay) *</label>
             <input type="url" id="gamepassUrlInput" class="form-input" placeholder="VD: https://www.roblox.com/game-pass/123456789/..." />
           </div>
         </div>
@@ -655,14 +686,11 @@
     const AVATAR_IMG_URL = "./IMG_3693.png";
     const KITTY_THEME_IMG_URL = "./IMG_3696.png";
 
-    // ====== 2. NGUỒN CẬP NHẬT KHO & TỶ GIÁ ======
-    const LIVE_STOCK_API_URL = "";
-
-    // ====== 3. CẤU HÌNH SUPABASE ======
+    // ====== 2. CẤU HÌNH SUPABASE ======
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
 
-    // ====== 4. THÔNG TIN NGÂN HÀNG NHẬN VIETQR ======
+    // ====== 3. THÔNG TIN NGÂN HÀNG NHẬN VIETQR ======
     const BANK_ID = "MB";
     const BANK_ACCOUNT = "04566002732468";
     const BANK_OWNER = "TRAN KHANG HY";
@@ -704,6 +732,64 @@
         price: state.live.pricePerRobux,
         note: "Bắn thẳng • Không trừ thuế"
       };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMatchedGamepassUI(passPrice) {
+      const statusBox = document.getElementById("autoGamepassStatus");
+      const urlInput = document.getElementById("gamepassUrlInput");
+      if (!statusBox || state.service !== "120h") return;
+
+      if (!state.scannedRbx) {
+        statusBox.innerHTML = `
+          <div class="gp-detected-card missing">
+            ⚠️ Hãy nhập Username và bấm <strong>Quét Acc</strong> ở khung phía trên để hệ thống tự tìm Gamepass của bạn.
+          </div>
+        `;
+        return;
+      }
+
+      const passes = Array.isArray(state.scannedRbx.gamepasses) ? state.scannedRbx.gamepasses : [];
+      const exactMatch = passes.find((gp) => Number(gp.price) === Number(passPrice));
+
+      if (exactMatch) {
+        urlInput.value = exactMatch.url;
+        statusBox.innerHTML = `
+          <div class="gp-detected-card matched">
+            ✅ <strong>Đã tự tìm thấy Gamepass khớp giá!</strong><br>
+            • Tên pass: <strong>${escapeHtml(exactMatch.name)}</strong> (Game: ${escapeHtml(exactMatch.gameName)})<br>
+            • Giá đang bán: <strong style="color:var(--accent);">${exactMatch.price} R$</strong> • Đã tự điền link bên dưới.
+          </div>
+        `;
+        return;
+      }
+
+      const chipsHtml = passes.length
+        ? `<div style="margin-top:6px; font-weight:600;">Gamepass hiện có trên acc (bấm để chọn nhanh mức Robux tương ứng):</div>
+           <div class="gp-chip-list">
+             ${passes.map((gp) => {
+               const netFromPass = Math.floor(Number(gp.price) * 0.7);
+               return `<button type="button" class="gp-chip" data-select-gp-url="${escapeHtml(gp.url)}" data-select-gp-net="${netFromPass}">
+                 ${escapeHtml(gp.name)} • ${gp.price} R$ (nhận ~${netFromPass} R$)
+               </button>`;
+             }).join("")}
+           </div>`
+        : `<div style="margin-top:4px; color:var(--muted);">Chưa quét thấy Gamepass công khai nào trên tài khoản <strong>${escapeHtml(state.scannedRbx.name)}</strong>.</div>`;
+
+      statusBox.innerHTML = `
+        <div class="gp-detected-card missing">
+          ❌ Chưa thấy Gamepass nào đặt đúng giá <strong>${passPrice} R$</strong> trên acc <strong>${escapeHtml(state.scannedRbx.name)}</strong>.<br>
+          Hãy tạo hoặc chỉnh giá Gamepass thành <strong>${passPrice} R$</strong> rồi bấm <strong>Quét lại Gamepass</strong> (hoặc dán link trực tiếp).
+          ${chipsHtml}
+        </div>
+      `;
     }
 
     function getFallbackKittySvg() {
@@ -803,6 +889,7 @@
         document.getElementById("netRobuxPreview").textContent = `${rbx.toLocaleString("vi-VN")} R$`;
         document.getElementById("grossPassPreview").textContent = `${passPrice.toLocaleString("vi-VN")} R$`;
         document.getElementById("passPriceBadge").textContent = String(passPrice);
+        renderMatchedGamepassUI(passPrice);
       }
     }
 
@@ -1150,14 +1237,15 @@
 
       const statusEl = document.getElementById("rbxScanStatus");
       const resultBox = document.getElementById("rbxResultBox");
-      statusEl.textContent = "⏳ Đang truy vấn dữ liệu tài khoản Roblox...";
+      statusEl.textContent = "⏳ Đang quét tài khoản & Gamepass trên Roblox...";
       resultBox.classList.remove("show");
       state.scannedRbx = null;
+      recalcCheckout();
 
       try {
         const res = await fetch(`/api/roblox?username=${encodeURIComponent(username)}`);
         if (res.status === 404) {
-          statusEl.innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy tài khoản Roblox "${username}".</span>`;
+          statusEl.innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy tài khoản Roblox "${escapeHtml(username)}".</span>`;
           return;
         }
         if (!res.ok) throw new Error("API_ERROR");
@@ -1168,12 +1256,15 @@
           ? ((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1)
           : "0";
 
+        const gamepasses = Array.isArray(data.gamepasses) ? data.gamepasses : [];
+
         state.scannedRbx = {
           id: data.id,
           name: data.name,
           displayName: data.displayName || data.name,
           avatarUrl: data.avatarUrl || "",
-          isBanned: Boolean(data.isBanned)
+          isBanned: Boolean(data.isBanned),
+          gamepasses
         };
 
         document.getElementById("rbxAvatar").src = state.scannedRbx.avatarUrl;
@@ -1189,10 +1280,11 @@
         const ageBadge = document.getElementById("rbxAgeCheckBadge");
         ageBadge.innerHTML = state.scannedRbx.isBanned
           ? `<span class="badge badge-err">⚠️ Tài khoản đang bị khóa (Banned)</span>`
-          : `<span class="badge badge-ok">✓ Tài khoản hợp lệ • Sẵn sàng nhận hàng</span>`;
+          : `<span class="badge badge-ok">✓ Hợp lệ • Tìm thấy ${gamepasses.length} Gamepass trên acc</span>`;
 
         statusEl.textContent = "";
         resultBox.classList.add("show");
+        recalcCheckout();
       } catch (err) {
         statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ Không kết nối được tới máy chủ quét Roblox. Vui lòng thử lại sau ít phút!</span>`;
       }
@@ -1225,7 +1317,7 @@
               <strong>${Number(o.robux).toLocaleString("vi-VN")} R$ (${String(o.service).toUpperCase()})</strong>
               <span class="badge ${o.status === "Hoàn thành" ? "badge-ok" : "badge-warn"}">${o.status}</span>
             </div>
-            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${o.rbxName}</strong> (ID: ${o.rbxId})</div>
+            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong> (ID: ${o.rbxId})</div>
             ${passInfo}
             <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)}</div>
           </div>
@@ -1267,6 +1359,12 @@
       const passPrice = calcGamepassPriceWithTax(state.robuxAmount);
       navigator.clipboard?.writeText(String(passPrice));
       showToast(`📋 Đã copy giá Gamepass cần đặt: ${passPrice} R$`);
+    });
+
+    document.getElementById("btnRescanPass").addEventListener("click", () => {
+      const currentName = state.scannedRbx?.name || document.getElementById("rbxUsername").value.trim();
+      if (!currentName) return showToast("Vui lòng nhập Username Roblox trước!");
+      scanRobloxAccount(currentName);
     });
 
     document.getElementById("customQrAmount").addEventListener("input", (e) => {
@@ -1317,6 +1415,17 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#userMenuWrap")) {
         document.getElementById("userDropdown").classList.remove("open");
+      }
+
+      const selectGpBtn = e.target.closest("[data-select-gp-url]");
+      if (selectGpBtn) {
+        const gpUrl = selectGpBtn.getAttribute("data-select-gp-url");
+        const netVal = Number(selectGpBtn.getAttribute("data-select-gp-net")) || 10;
+        document.getElementById("customRobuxInput").value = Math.max(state.live.minOrder, netVal);
+        document.getElementById("gamepassUrlInput").value = gpUrl;
+        recalcCheckout();
+        showToast("✅ Đã chọn Gamepass có sẵn!");
+        return;
       }
 
       const copyOrderBtn = e.target.closest("[data-copy-order]");
@@ -1394,7 +1503,7 @@
 
     document.getElementById("btnScanRbx").addEventListener("click", () => scanRobloxAccount());
 
-    // ====== XỬ LÝ NÚT MUA NGAY (HỖ TRỢ ROBUX PLUS & ROBUX 120H GAMEPASS) ======
+    // ====== XỬ LÝ NÚT MUA NGAY ======
     document.getElementById("btnBuyNow").addEventListener("click", async () => {
       const buyBtn = document.getElementById("btnBuyNow");
       if (buyBtn.disabled) return;
@@ -1413,7 +1522,7 @@
       }
       if (is120h) {
         if (!gamepassUrl) {
-          return showToast("Vui lòng dán Link Gamepass của bạn!");
+          return showToast("Vui lòng tạo Gamepass đúng giá và bấm Quét lại (hoặc dán Link Gamepass)!");
         }
         if (!/^https?:\/\/(www\.)?roblox\.com\/(game-pass|catalog)\//i.test(gamepassUrl)) {
           return showToast("❌ Link Gamepass không đúng định dạng roblox.com/game-pass/...");
