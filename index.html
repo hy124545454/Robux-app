@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KhangHyRBlx • Hệ Thống Bán Robux Plus Tự Động</title>
+  <title>Khang Hy Roblox • Hệ Thống Bán Robux Plus Tự Động</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -52,12 +52,12 @@
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
-    .brand-badge { background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; padding: 5px 9px; border-radius: 10px; font-size: 13px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+    .brand-badge { background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; padding: 5px 8px; border-radius: 10px; font-size: 12px; }
 
     .icon-btn {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+      padding: 8px 11px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
       display: inline-flex; align-items: center; gap: 6px;
     }
     .icon-btn:active { transform: scale(0.97); }
@@ -155,16 +155,16 @@
   <div id="toast" class="toast"></div>
 
   <header class="topbar">
-    <div style="display:flex; align-items:center; gap:10px;">
+    <div style="display:flex; align-items:center; gap:8px;">
       <button class="icon-btn" id="btnOpenDrawer">☰</button>
       <div class="brand">
         <span class="brand-badge">R+</span>
-        <span>KhangHyRblx</span>
+        <span>Khang Hy Roblox</span>
       </div>
     </div>
-    <div style="display:flex; align-items:center; gap:8px;">
+    <div style="display:flex; align-items:center; gap:6px;">
       <button class="icon-btn" id="btnTheme">🌓</button>
-      <button class="icon-btn" id="btnHeaderAuth" style="background:var(--primary); color:#fff; border:none;">
+      <button class="icon-btn" id="btnHeaderAuth" style="background:var(--primary); color:#fff; border:none; font-size:12px;">
         Đăng nhập / Đăng ký
       </button>
     </div>
@@ -273,7 +273,7 @@
   <div id="drawerOverlay" class="overlay-layer">
     <aside class="drawer">
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
-        <strong>Menu Tính Năng</strong>
+        <strong>Khang Hy Roblox</strong>
         <button class="icon-btn" id="btnCloseDrawer">✕</button>
       </div>
 
@@ -348,7 +348,7 @@
 
   <script>
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable__bmlNM4Sf6MKeob4N-TO52g_Jo6nrXPW";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
 
     const PACKAGES = [
       { id: 1, robux: 100, price: 18000 },
@@ -367,33 +367,30 @@
     };
 
     function getUsersStore() {
-      try { return JSON.parse(localStorage.getItem("lunarblx_users_store") || "[]"); } catch { return []; }
+      try { return JSON.parse(localStorage.getItem("khanghyroblox_users_store") || "[]"); } catch { return []; }
     }
     function saveUsersStore(users) {
-      localStorage.setItem("lunarblx_users_store", JSON.stringify(users));
+      localStorage.setItem("khanghyroblox_users_store", JSON.stringify(users));
     }
     function getOrdersStore() {
-      try { return JSON.parse(localStorage.getItem("lunarblx_orders_store") || "[]"); } catch { return []; }
+      try { return JSON.parse(localStorage.getItem("khanghyroblox_orders_store") || "[]"); } catch { return []; }
     }
     function saveOrdersStore(orders) {
-      localStorage.setItem("lunarblx_orders_store", JSON.stringify(orders));
+      localStorage.setItem("khanghyroblox_orders_store", JSON.stringify(orders));
       renderOrders();
     }
 
     async function syncSupabase(table, payload) {
       if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return false;
-      const headers = {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY,
-        "Prefer": "return=minimal"
-      };
-      if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
-        headers["Authorization"] = `Bearer ${SUPABASE_ANON_KEY}`;
-      }
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
           method: "POST",
-          headers,
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Prefer": "return=minimal"
+          },
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
@@ -484,9 +481,9 @@
     function setLoggedInUser(user) {
       state.currentUser = user;
       if (user) {
-        localStorage.setItem("lunarblx_session_user", user.username);
+        localStorage.setItem("khanghyroblox_session_user", user.username);
       } else {
-        localStorage.removeItem("lunarblx_session_user");
+        localStorage.removeItem("khanghyroblox_session_user");
       }
       updateUserUI();
       renderOrders();
@@ -748,7 +745,7 @@
 
     (function init() {
       renderPackages();
-      const savedUsername = localStorage.getItem("lunarblx_session_user");
+      const savedUsername = localStorage.getItem("khanghyroblox_session_user");
       if (savedUsername) {
         const found = getUsersStore().find(u => u.username === savedUsername);
         if (found) setLoggedInUser(found);
