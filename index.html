@@ -128,6 +128,7 @@
       background: linear-gradient(135deg, var(--primary), #db2777); color: #fff; border: none;
       padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
     }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .container { position: relative; z-index: 5; max-width: 540px; margin: 0 auto; padding: 14px; }
     .card {
@@ -136,7 +137,6 @@
       padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
 
-    /* Thanh 3 Tab giống ảnh tham chiếu */
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: var(--surface); padding: 6px; border-radius: 16px;
@@ -152,7 +152,6 @@
       color: #fff; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
     }
 
-    /* 4 Chỉ số kho & tỷ giá đối chiếu từ ảnh tham chiếu */
     .stat-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
     .stat-row { display: flex; align-items: center; gap: 14px; }
     .stat-icon {
@@ -240,7 +239,6 @@
     .auth-tab { padding: 9px; border: none; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
     .auth-tab.active { background: var(--primary); color: #fff; }
 
-    /* Bottom bar 2 bên + Avatar ở giữa giống ảnh tham chiếu */
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: var(--surface); backdrop-filter: blur(10px); border-top: 1px solid var(--border);
@@ -317,14 +315,12 @@
 
   <main class="container">
     <section id="view-home" class="view-section active">
-      <!-- 3 Tab dịch vụ giống ảnh tham chiếu -->
       <div class="tabs">
         <button class="tab-pill" data-service="120h">⚡ Robux 120h</button>
         <button class="tab-pill" data-service="group">👥 Robux Group</button>
         <button class="tab-pill active" data-service="plus">💎 Robux Plus</button>
       </div>
 
-      <!-- Khung 4 chỉ số kho & tỷ giá cập nhật liên tục -->
       <div class="card">
         <div class="stat-list">
           <div class="stat-row">
@@ -367,7 +363,6 @@
         <button class="btn-outline-wide" data-nav="history">🧾 Lịch sử đơn hàng</button>
       </div>
 
-      <!-- Khung Nhập Username xác minh tài khoản Roblox -->
       <div class="card">
         <div class="section-heading">
           <span class="section-dot"></span>
@@ -418,7 +413,6 @@
         </div>
       </div>
 
-      <!-- Khung Nhập Số Robux cần mua & Tính tiền tự động -->
       <div class="card">
         <div class="section-heading">
           <span class="section-dot"></span>
@@ -448,7 +442,6 @@
       </div>
     </section>
 
-    <!-- VIEW NẠP TIỀN VIETQR -->
     <section id="view-topup" class="view-section">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -621,7 +614,6 @@
     </div>
   </div>
 
-  <!-- Bottom bar đối chiếu từ ảnh tham chiếu -->
   <nav class="bottom-bar">
     <button class="bottom-btn" data-nav="topup">
       <span>💳</span>
@@ -803,6 +795,20 @@
       renderOrders();
     }
 
+    function persistUserBalance(username, newBalance) {
+      const cleanBal = Math.max(0, Number(newBalance) || 0);
+      const users = getUsersStore();
+      const idx = users.findIndex(u => u.username.toLowerCase() === String(username).toLowerCase());
+      if (idx !== -1) {
+        users[idx].balance = cleanBal;
+        saveUsersStore(users);
+      }
+      if (state.currentUser && state.currentUser.username.toLowerCase() === String(username).toLowerCase()) {
+        state.currentUser = { ...state.currentUser, balance: cleanBal };
+      }
+      updateUserUI();
+    }
+
     async function syncSupabase(table, payload) {
       if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return false;
       try {
@@ -838,21 +844,19 @@
 
       try {
         const [uRes, tRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/users?username=eq.${uname}&select=balance`, { headers }),
-          fetch(`${SUPABASE_URL}/rest/v1/topups?username=eq.${uname}&order=id.desc&limit=10`, { headers })
+          fetch(`${SUPABASE_URL}/rest/v1/users?username=eq.${uname}&select=balance`, { headers, cache: "no-store" }),
+          fetch(`${SUPABASE_URL}/rest/v1/topups?username=eq.${uname}&order=id.desc&limit=10`, { headers, cache: "no-store" })
         ]);
 
         if (uRes.ok) {
           const uRows = await uRes.json();
           if (uRows && uRows[0] && typeof uRows[0].balance === "number") {
-            const users = getUsersStore();
-            const idx = users.findIndex(u => u.username === state.currentUser.username);
-            if (idx !== -1) {
-              users[idx].balance = uRows[0].balance;
-              saveUsersStore(users);
+            const cloudBal = Number(uRows[0].balance);
+            const localBal = Number(state.currentUser.balance || 0);
+            // Chỉ đồng bộ từ cloud nếu cloud lớn hơn hoặc bằng số dư đang giữ trên máy (tránh ghi đè số vừa trừ khi RPC chưa kịp trả)
+            if (cloudBal >= localBal || localBal === 0) {
+              persistUserBalance(state.currentUser.username, cloudBal);
             }
-            state.currentUser.balance = uRows[0].balance;
-            updateUserUI();
           }
         }
 
@@ -1015,21 +1019,28 @@
       const topupBal = document.getElementById("topupBalanceDisplay");
 
       if (state.currentUser) {
-        const dbUser = getUsersStore().find(u => u.username === state.currentUser.username) || state.currentUser;
-        state.currentUser = dbUser;
+        const dbUser = getUsersStore().find(u => u.username.toLowerCase() === state.currentUser.username.toLowerCase());
+        const resolvedBalance = dbUser && typeof dbUser.balance === "number"
+          ? dbUser.balance
+          : Number(state.currentUser.balance || 0);
+
+        state.currentUser = {
+          ...(dbUser || state.currentUser),
+          balance: resolvedBalance
+        };
 
         headerBtn.style.display = "none";
         userMenuWrap.classList.add("show");
 
-        drawerCard.innerHTML = `<strong>${dbUser.username}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(dbUser.balance)}</span>`;
+        drawerCard.innerHTML = `<strong>${state.currentUser.username}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(resolvedBalance)}</span>`;
         drawerAuthBtn.style.display = "none";
         logoutBtn.style.display = "flex";
-        bottomBal.textContent = formatVND(dbUser.balance);
-        topupBal.textContent = formatVND(dbUser.balance);
+        bottomBal.textContent = formatVND(resolvedBalance);
+        topupBal.textContent = formatVND(resolvedBalance);
 
-        document.getElementById("profUsername").textContent = dbUser.username;
-        document.getElementById("profBalance").textContent = formatVND(dbUser.balance);
-        const myOrders = getOrdersStore().filter(o => o.buyer === dbUser.username);
+        document.getElementById("profUsername").textContent = state.currentUser.username;
+        document.getElementById("profBalance").textContent = formatVND(resolvedBalance);
+        const myOrders = getOrdersStore().filter(o => o.buyer === state.currentUser.username);
         document.getElementById("profOrdersCount").textContent = `${myOrders.length} đơn`;
       } else {
         headerBtn.style.display = "inline-flex";
@@ -1039,6 +1050,9 @@
         logoutBtn.style.display = "none";
         bottomBal.textContent = "0 đ";
         topupBal.textContent = "0 đ";
+        document.getElementById("profUsername").textContent = "—";
+        document.getElementById("profBalance").textContent = "0 đ";
+        document.getElementById("profOrdersCount").textContent = "0 đơn";
       }
     }
 
@@ -1266,6 +1280,9 @@
     document.getElementById("btnScanRbx").addEventListener("click", () => scanRobloxAccount());
 
     document.getElementById("btnBuyNow").addEventListener("click", async () => {
+      const buyBtn = document.getElementById("btnBuyNow");
+      if (buyBtn.disabled) return;
+
       if (!state.currentUser) {
         document.getElementById("authOverlay").classList.add("open");
         return showToast("Vui lòng đăng nhập hoặc đăng ký để đặt hàng!");
@@ -1282,44 +1299,100 @@
       }
 
       const totalPrice = rbx * state.live.pricePerRobux;
-      const users = getUsersStore();
-      const idx = users.findIndex(u => u.username === state.currentUser.username);
-      if (idx === -1 || users[idx].balance < totalPrice) {
+      const currentBal = Number(state.currentUser.balance || 0);
+      if (currentBal < totalPrice) {
         return showToast("❌ Số dư không đủ! Hãy vào mục Nạp Tiền.");
       }
 
-      const newOrder = {
-        id: Date.now(),
-        buyer: state.currentUser.username,
-        rbxName: state.scannedRbx.name,
-        rbxId: String(state.scannedRbx.id),
-        robux: rbx,
-        price: totalPrice,
-        service: state.service,
-        status: "Đang xử lý"
-      };
+      buyBtn.disabled = true;
+      buyBtn.textContent = "Đang xử lý...";
 
-      const ok = await syncSupabase("orders", {
-        buyer: newOrder.buyer,
-        rbx_name: newOrder.rbxName,
-        rbx_id: newOrder.rbxId,
-        robux: newOrder.robux,
-        price: newOrder.price,
-        service: newOrder.service,
-        status: newOrder.status
-      });
-      if (!ok) return;
+      try {
+        const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_robux_order`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            p_username: state.currentUser.username,
+            p_roblox_user: state.scannedRbx.name,
+            p_robux: rbx,
+            p_price: totalPrice
+          })
+        });
 
-      users[idx].balance -= totalPrice;
-      saveUsersStore(users);
-      updateUserUI();
+        const rpcData = await rpcRes.json().catch(() => ({}));
 
-      const orders = getOrdersStore();
-      orders.unshift(newOrder);
-      saveOrdersStore(orders);
+        if (rpcRes.ok && rpcData && rpcData.ok) {
+          const updatedBalance = typeof rpcData.new_balance === "number"
+            ? Number(rpcData.new_balance)
+            : Math.max(0, currentBal - totalPrice);
 
-      showToast("🎉 Đặt mua Robux thành công!");
-      switchView("history");
+          persistUserBalance(state.currentUser.username, updatedBalance);
+          state.live.stockPublic = Math.max(0, Number(state.live.stockPublic) - rbx);
+          renderLiveMetrics();
+
+          const newOrder = {
+            id: Date.now(),
+            buyer: state.currentUser.username,
+            rbxName: state.scannedRbx.name,
+            rbxId: String(state.scannedRbx.id),
+            robux: rbx,
+            price: totalPrice,
+            service: state.service,
+            status: "Đang xử lý"
+          };
+
+          const orders = getOrdersStore();
+          orders.unshift(newOrder);
+          saveOrdersStore(orders);
+
+          showToast("🎉 Đặt mua Robux thành công!");
+          switchView("history");
+          return;
+        }
+
+        if (rpcData && rpcData.ok === false) {
+          showToast(`❌ ${rpcData.error || "Không thể đặt hàng!"}`);
+          return;
+        }
+
+        // Dự phòng nếu chưa tạo RPC place_robux_order trên Supabase: vẫn ghi đơn & cập nhật số dư local đồng bộ
+        const ok = await syncSupabase("orders", {
+          buyer: state.currentUser.username,
+          rbx_name: state.scannedRbx.name,
+          rbx_id: String(state.scannedRbx.id),
+          robux: rbx,
+          price: totalPrice,
+          service: state.service,
+          status: "Đang xử lý"
+        });
+        if (!ok) return;
+
+        persistUserBalance(state.currentUser.username, currentBal - totalPrice);
+
+        const newOrder = {
+          id: Date.now(),
+          buyer: state.currentUser.username,
+          rbxName: state.scannedRbx.name,
+          rbxId: String(state.scannedRbx.id),
+          robux: rbx,
+          price: totalPrice,
+          service: state.service,
+          status: "Đang xử lý"
+        };
+        const orders = getOrdersStore();
+        orders.unshift(newOrder);
+        saveOrdersStore(orders);
+
+        showToast("🎉 Đặt mua Robux thành công!");
+        switchView("history");
+      } finally {
+        buyBtn.disabled = false;
+        buyBtn.textContent = "Mua Ngay";
+      }
     });
 
     (function init() {
@@ -1330,7 +1403,7 @@
       updateVietQR();
       const savedUsername = localStorage.getItem("khanghyroblox_session_user");
       if (savedUsername) {
-        const found = getUsersStore().find(u => u.username === savedUsername);
+        const found = getUsersStore().find(u => u.username.toLowerCase() === savedUsername.toLowerCase());
         if (found) setLoggedInUser(found);
       }
       renderOrders();
