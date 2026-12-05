@@ -46,7 +46,33 @@
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
+      overflow-x: hidden;
       transition: background 0.2s, color 0.2s;
+    }
+
+    /* Lớp ảnh Hello Kitty trang trí nổi quanh nền trang */
+    .kitty-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .kitty-floater {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      opacity: 0.28;
+      filter: drop-shadow(0 4px 10px rgba(255, 105, 180, 0.3));
+      animation: kittyFloat 7s ease-in-out infinite;
+    }
+
+    @keyframes kittyFloat {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
     }
 
     button, input { font-family: inherit; touch-action: manipulation; }
@@ -76,7 +102,7 @@
       font-size: 12px;
     }
     .kitty-mini-face {
-      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
       background: #fff; border: 1.5px solid var(--primary); flex-shrink: 0;
     }
 
@@ -121,7 +147,7 @@
       padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
     }
 
-    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+    .container { position: relative; z-index: 5; max-width: 540px; margin: 0 auto; padding: 16px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
 
@@ -228,13 +254,14 @@
 </head>
 <body>
 
+  <div class="kitty-bg-layer" id="kittyBgLayer"></div>
   <div id="toast" class="toast"></div>
 
   <header class="topbar">
     <div style="display:flex; align-items:center; gap:8px;">
       <button class="icon-btn" id="btnOpenDrawer">☰</button>
       <div class="brand">
-        <img id="brandAvatarImg" class="brand-avatar" alt="Hello Kitty" />
+        <img id="brandAvatarImg" class="brand-avatar" alt="Avatar Shop" />
         <span>Khang Hy</span>
         <span class="kitty-pill">🎀 Hello Kitty</span>
       </div>
@@ -535,14 +562,13 @@
   </nav>
 
   <script>
-    // ====== 1. CẤU HÌNH SUPABASE ======
+    // ====== 1. DÁN 2 LINK ẢNH GITHUB CỦA BẠN VÀO ĐÂY ======
+    const AVATAR_IMG_URL = "https://raw.githubusercontent.com/hy124545454/shop-avatar/main/avatar.jpg";
+    const KITTY_THEME_IMG_URL = "https://raw.githubusercontent.com/hy124545454/hellokitty-theme/main/kitty.png";
+
+    // ====== 2. CẤU HÌNH SUPABASE ======
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
-
-    // ====== 2. ẢNH ĐẠI DIỆN WEB ======
-    // Đặt USE_CUSTOM_AVATAR = true nếu bạn đã upload file ./avatar.jpg lên repo
-    const USE_CUSTOM_AVATAR = false;
-    const CUSTOM_AVATAR_URL = "./avatar.jpg";
 
     // ====== 3. THÔNG TIN NGÂN HÀNG NHẬN VIETQR ======
     const BANK_ID = "MB";
@@ -566,8 +592,8 @@
       qrAmount: 20000
     };
 
-    function applySiteAvatar() {
-      const helloKittySvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+    function getFallbackKittySvg() {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
         '<rect width="120" height="120" rx="60" fill="#ffd6e8"/>' +
         '<ellipse cx="38" cy="40" rx="14" ry="22" transform="rotate(-18 38 40)" fill="#ffffff" stroke="#3b1128" stroke-width="3"/>' +
@@ -583,17 +609,43 @@
         '<circle cx="85" cy="44" r="5" fill="#ff85c2" stroke="#3b1128" stroke-width="2"/>' +
         '</svg>'
       );
+    }
 
-      const chosenUrl = USE_CUSTOM_AVATAR ? CUSTOM_AVATAR_URL : helloKittySvg;
-      [
-        document.getElementById("brandAvatarImg"),
-        document.getElementById("userAvatarImg"),
-        document.getElementById("bannerKittyImg")
-      ].forEach(img => {
+    function applyImages() {
+      const fallbackSvg = getFallbackKittySvg();
+
+      // 1. Gán ảnh Avatar đại diện cho logo topbar & nút avatar tài khoản
+      [document.getElementById("brandAvatarImg"), document.getElementById("userAvatarImg")].forEach(img => {
         if (!img) return;
-        img.src = chosenUrl;
-        img.onerror = () => { img.src = helloKittySvg; };
+        img.src = AVATAR_IMG_URL || fallbackSvg;
+        img.onerror = () => { img.src = fallbackSvg; };
       });
+
+      // 2. Gán ảnh Hello Kitty cho banner & các sticker bay quanh nền
+      const bannerImg = document.getElementById("bannerKittyImg");
+      if (bannerImg) {
+        bannerImg.src = KITTY_THEME_IMG_URL || fallbackSvg;
+        bannerImg.onerror = () => { bannerImg.src = fallbackSvg; };
+      }
+
+      const layer = document.getElementById("kittyBgLayer");
+      if (layer) {
+        const spots = [
+          { top: "10%", left: "4%", delay: "0s" },
+          { top: "16%", right: "4%", delay: "1.2s" },
+          { top: "38%", left: "2%", delay: "2.4s" },
+          { top: "44%", right: "3%", delay: "0.8s" },
+          { top: "68%", left: "5%", delay: "1.9s" },
+          { top: "74%", right: "4%", delay: "3.1s" }
+        ];
+        layer.innerHTML = spots.map(pos => {
+          const stylePos = Object.entries(pos)
+            .filter(([k]) => k !== "delay")
+            .map(([k, v]) => `${k}:${v};`)
+            .join("");
+          return `<img src="${KITTY_THEME_IMG_URL || fallbackSvg}" onerror="this.src='${fallbackSvg}'" class="kitty-floater" style="${stylePos} animation-delay:${pos.delay};" alt="" />`;
+        }).join("");
+      }
     }
 
     function getUsersStore() {
@@ -1131,7 +1183,7 @@
     });
 
     (function init() {
-      applySiteAvatar();
+      applyImages();
       renderPackages();
       updateVietQR();
       const savedUsername = localStorage.getItem("khanghyroblox_session_user");
