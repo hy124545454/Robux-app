@@ -834,7 +834,7 @@
       }
     }
 
-    async function syncFromCloud() {
+        async function syncFromCloud() {
       if (!state.currentUser || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
       const headers = {
         "Content-Type": "application/json",
@@ -843,7 +843,7 @@
       };
 
       try {
-        const [uRes, tRes] = await Promise.all([
+        const [uRes, tRes, oRes] = await Promise.all([
           fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_balance`, {
             method: "POST",
             headers,
@@ -851,6 +851,12 @@
             cache: "no-store"
           }),
           fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_topups`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ p_username: state.currentUser.username }),
+            cache: "no-store"
+          }),
+          fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_orders`, {
             method: "POST",
             headers,
             body: JSON.stringify({ p_username: state.currentUser.username }),
@@ -869,9 +875,26 @@
           const tRows = await tRes.json();
           renderTopupHistory(Array.isArray(tRows) ? tRows : []);
         }
+
+        if (oRes.ok) {
+          const oRows = await oRes.json();
+          if (Array.isArray(oRows) && oRows.length) {
+            const mapped = oRows.map(r => ({
+              id: r.id,
+              orderCode: r.order_code || `KH-${String(r.id).slice(-6)}`,
+              buyer: r.buyer,
+              rbxName: r.rbx_name,
+              rbxId: r.rbx_id || "",
+              robux: r.robux,
+              price: r.price,
+              service: r.service || "plus",
+              status: r.status || "Đang xử lý"
+            }));
+            saveOrdersStore(mapped);
+          }
+        }
       } catch (e) {}
     }
-
     function updateVietQR() {
       const amount = Math.max(10000, Number(state.qrAmount) || 20000);
       const uname = state.currentUser ? state.currentUser.username.toUpperCase() : "KHACH";
