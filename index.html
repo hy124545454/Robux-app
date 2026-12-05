@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #180c15;
-      --surface: #261322;
-      --surface-2: #351b30;
+      --surface: rgba(38, 19, 34, 0.9);
+      --surface-2: rgba(53, 27, 48, 0.92);
       --border: #562c4d;
       --text: #fff6fb;
       --muted: #e3b0cf;
@@ -17,13 +17,13 @@
       --accent: #34d399;
       --danger: #fb7185;
       --warning: #fbbf24;
-      --shadow: 0 12px 30px rgba(255, 105, 180, 0.18);
+      --shadow: 0 12px 30px rgba(255, 105, 180, 0.2);
     }
 
     [data-theme="light"] {
       --bg: #fff4f8;
-      --surface: #ffffff;
-      --surface-2: #ffe3ee;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-2: rgba(255, 227, 238, 0.94);
       --border: #f8b4d0;
       --text: #3b1128;
       --muted: #8f496c;
@@ -32,17 +32,14 @@
       --accent: #059669;
       --danger: #e11d48;
       --warning: #d97706;
-      --shadow: 0 10px 25px rgba(236, 72, 153, 0.12);
+      --shadow: 0 10px 25px rgba(236, 72, 153, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(255, 105, 180, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.13), transparent 38%),
-        var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
@@ -50,7 +47,17 @@
       transition: background 0.2s, color 0.2s;
     }
 
-    /* Lớp ảnh Hello Kitty trang trí nổi quanh nền trang */
+    /* Wallpaper nền Hello Kitty (IMG_3696.png) + các ảnh nổi xung quanh */
+    .kitty-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.22;
+    }
+
     .kitty-bg-layer {
       position: fixed;
       inset: 0;
@@ -65,7 +72,7 @@
       height: 50px;
       border-radius: 50%;
       object-fit: cover;
-      opacity: 0.28;
+      opacity: 0.3;
       filter: drop-shadow(0 4px 10px rgba(255, 105, 180, 0.3));
       animation: kittyFloat 7s ease-in-out infinite;
     }
@@ -79,7 +86,8 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 50;
-      background: var(--surface); border-bottom: 1px solid var(--border);
+      background: var(--surface); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
       padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
@@ -97,7 +105,7 @@
     .kitty-banner {
       display: flex; align-items: center; gap: 10px;
       padding: 10px 12px; border-radius: 14px; margin-bottom: 12px;
-      background: linear-gradient(135deg, rgba(255, 105, 180, 0.18), rgba(244, 114, 182, 0.08));
+      background: linear-gradient(135deg, rgba(255, 105, 180, 0.2), rgba(244, 114, 182, 0.08));
       border: 1px dashed var(--primary);
       font-size: 12px;
     }
@@ -148,7 +156,7 @@
     }
 
     .container { position: relative; z-index: 5; max-width: 540px; margin: 0 auto; padding: 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card { background: var(--surface); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
 
     .form-group { margin-bottom: 12px; }
@@ -226,7 +234,7 @@
 
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--surface); border-top: 1px solid var(--border);
+      background: var(--surface); backdrop-filter: blur(10px); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 6px;
     }
     .bottom-btn {
@@ -254,6 +262,7 @@
 </head>
 <body>
 
+  <div class="kitty-wallpaper" id="kittyWallpaper"></div>
   <div class="kitty-bg-layer" id="kittyBgLayer"></div>
   <div id="toast" class="toast"></div>
 
@@ -562,9 +571,9 @@
   </nav>
 
   <script>
-    // ====== 1. DÁN 2 LINK ẢNH GITHUB CỦA BẠN VÀO ĐÂY ======
-    const AVATAR_IMG_URL = "https://raw.githubusercontent.com/hy124545454/shop-avatar/main/avatar.jpg";
-    const KITTY_THEME_IMG_URL = "https://raw.githubusercontent.com/hy124545454/hellokitty-theme/main/kitty.png";
+    // ====== 1. ẢNH ĐẠI DIỆN & WALLPAPER THEME ======
+    const AVATAR_IMG_URL = "./IMG_3693.png";
+    const KITTY_THEME_IMG_URL = "./IMG_3696.png";
 
     // ====== 2. CẤU HÌNH SUPABASE ======
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
@@ -614,14 +623,19 @@
     function applyImages() {
       const fallbackSvg = getFallbackKittySvg();
 
-      // 1. Gán ảnh Avatar đại diện cho logo topbar & nút avatar tài khoản
+      // 1. Gán ảnh IMG_3693.png làm Avatar đại diện
       [document.getElementById("brandAvatarImg"), document.getElementById("userAvatarImg")].forEach(img => {
         if (!img) return;
         img.src = AVATAR_IMG_URL || fallbackSvg;
         img.onerror = () => { img.src = fallbackSvg; };
       });
 
-      // 2. Gán ảnh Hello Kitty cho banner & các sticker bay quanh nền
+      // 2. Gán ảnh IMG_3696.png làm wallpaper nền, banner & sticker nổi quanh trang
+      const wallpaperEl = document.getElementById("kittyWallpaper");
+      if (wallpaperEl && KITTY_THEME_IMG_URL) {
+        wallpaperEl.style.backgroundImage = `url("${KITTY_THEME_IMG_URL}")`;
+      }
+
       const bannerImg = document.getElementById("bannerKittyImg");
       if (bannerImg) {
         bannerImg.src = KITTY_THEME_IMG_URL || fallbackSvg;
