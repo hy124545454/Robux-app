@@ -1,14 +1,14 @@
-name: Approve Topup By Code
+name: Complete Robux Orders By Code
 
 on:
   workflow_dispatch:
     inputs:
-      topup_codes:
-        description: "Dán mã đơn nạp đã hoàn thành (cách nhau bởi dấu phẩy hoặc cách)"
+      order_codes:
+        description: "Dán mã đơn Robux đã hoàn thành (VD: KH-492815, KH-839201)"
         required: true
 
 jobs:
-  approve-topup:
+  complete-orders:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -19,9 +19,9 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Approve Topup Orders
+      - name: Complete Robux Orders
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          INPUT_TOPUP_CODES: ${{ github.event.inputs.topup_codes }}
-        run: node scripts/approve-topup-agent.mjs
+          INPUT_ORDER_CODES: ${{ github.event.inputs.order_codes }}
+        run: node scripts/complete-robux-orders.mjs
