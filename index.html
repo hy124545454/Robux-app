@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LunarBlx • Hệ Thống Bán Robux Plus Tự Động</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131824;
+      --surface-2: #1b2234;
+      --border: #263047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Service Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-pill {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .tab-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Roblox Profile Card */
+    .rbx-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .rbx-result.show { display: block; }
+
+    .rbx-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rbx-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--accent); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
+    .badge-err { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+
+    /* Packages Grid */
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pkg-item {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .pkg-item.selected {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    /* Overlay & Drawer (Safe pointer-events when hidden) */
+    .overlay-layer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .overlay-layer.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 95;
+    }
+
+    .overlay-layer.open .drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-item {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drawer-item:hover, .drawer-item.active {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-box {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: 92%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .auth-tab {
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+    }
+
+    .bottom-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .bottom-btn.active { color: var(--primary); }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .db-table th, .db-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+    }
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 120;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="icon-btn" id="btnOpenDrawer">☰</button>
+      <div class="brand">
+        <span class="brand-badge">R+</span>
+        <span>LunarBlx</span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="icon-btn" id="btnTheme">🌓</button>
+      <button class="icon-btn" id="btnHeaderAuth" style="background:var(--primary); color:#fff; border:none;">
+        Đăng nhập / Đăng ký
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- VIEW 1: HOME (MUA ROBUX PLUS) -->
+    <section id="view-home" class="view-section active">
+      <div class="tabs">
+        <button class="tab-pill active" data-service="plus">Robux Plus (16+)</button>
+        <button class="tab-pill" data-service="120h">Robux 120h</button>
+        <button class="tab-pill" data-service="group">Robux Group</button>
+      </div>
+
+      <!-- Quét tài khoản Roblox thật -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Quét Tài Khoản Roblox</span>
+          <span class="badge badge-ok" id="serviceBadge">Chuyển thẳng 16+</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nhập Username Roblox chính xác</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="rbxUsername" class="form-input" placeholder="VD: Builderman, Shedletsky..." />
+            <button class="icon-btn" id="btnScanRbx" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
+              Quét Acc
+            </button>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            <button class="icon-btn" style="font-size:11px; padding:4px 8px;" data-quickuser="Builderman">Thử: Builderman</button>
+            <button class="icon-btn" style="font-size:11px; padding:4px 8px;" data-quickuser="Shedletsky">Thử: Shedletsky</button>
+            <button class="icon-btn" style="font-size:11px; padding:4px 8px;" data-quickuser="Linkmon99">Thử: Linkmon99</button>
+          </div>
+        </div>
+
+        <div id="rbxScanStatus" style="font-size:12px; color:var(--muted);"></div>
+
+        <div id="rbxResultBox" class="rbx-result">
+          <div class="rbx-header">
+            <img id="rbxAvatar" class="rbx-avatar" src="" alt="Avatar" />
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:800; font-size:15px;" id="rbxDisplayName">—</div>
+              <div style="font-size:12px; color:var(--muted);" id="rbxHandle">@username</div>
+              <div style="font-size:12px; margin-top:3px;">
+                ID: <strong id="rbxUserId">—</strong>
+                <a id="rbxProfileLink" href="#" target="_blank" style="color:var(--primary); margin-left:6px; text-decoration:none;">Xem Profile ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div>Ngày tạo: <strong id="rbxCreated">—</strong></div>
+            <div>Followers: <strong id="rbxFollowers">—</strong></div>
+            <div style="grid-column:1/-1;" id="rbxAgeCheckBadge"></div>
+          </div>
+
+          <label id="confirm16Wrap" style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="chkVerify16" style="margin-top:2px;" />
+            <span>Tài khoản này đã xác minh độ tuổi <strong>trên 16 tuổi (16+)</strong> trên Roblox để nhận Robux Plus trực tiếp.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Chọn gói Robux -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Chọn Gói Robux</span>
+          <span style="font-size:12px; color:var(--muted);">Tỷ giá: 100 R$ = 18.000đ</span>
+        </div>
+        <div class="pkg-grid" id="pkgGrid"></div>
+
+        <div style="margin-top:14px; padding:12px; border-radius:12px; background:var(--surface-2); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:12px; color:var(--muted);">Thanh toán</div>
+            <div style="font-size:17px; font-weight:800; color:var(--accent);" id="checkoutTotal">18.000đ</div>
+          </div>
+          <button class="btn-primary" id="btnBuyNow" style="width:auto; padding:11px 20px;">Đặt Mua Ngay</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: NẠP TIỀN -->
+    <section id="view-topup" class="view-section">
+      <div class="card">
+        <div class="card-title">Nạp Tiền Vào Tài Khoản</div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          Số dư hiện tại: <strong style="color:var(--accent);" id="topupBalanceDisplay">0đ</strong>
+        </p>
+        <div class="form-group">
+          <label class="form-label">Chọn mệnh giá nạp nhanh (Mô phỏng cổng nạp)</label>
+          <div class="pkg-grid">
+            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="50000">+ 50.000đ</button>
+            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="100000">+ 100.000đ</button>
+            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="200000">+ 200.000đ</button>
+            <button class="icon-btn" style="justify-content:center; padding:12px;" data-topup="500000">+ 500.000đ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LỊCH SỬ ĐƠN HÀNG -->
+    <section id="view-history" class="view-section">
+      <div class="card">
+        <div class="card-title">Lịch Sử Mua Robux</div>
+        <div id="orderHistoryList" style="font-size:13px; color:var(--muted);">Chưa có đơn hàng nào.</div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CƠ SỞ DỮ LIỆU (DB INSPECTOR) -->
+    <section id="view-db" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span>Cơ Sở Dữ Liệu Tài Khoản (Database)</span>
+          <span class="badge badge-ok" id="dbModeBadge">Local DB + API Ready</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Dữ liệu người dùng đăng ký (Username, Password Hash SHA-256, Số dư) được lưu trữ bền vững trong bảng <code>users_db</code>.
+        </p>
+        <div style="overflow-x:auto;">
+          <table class="db-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tài khoản</th>
+                <th>Mật khẩu (SHA-256)</th>
+                <th>Số dư</th>
+              </tr>
+            </thead>
+            <tbody id="dbUsersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Menu Drawer -->
+  <div id="drawerOverlay" class="overlay-layer">
+    <aside class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        <strong>Menu Tính Năng</strong>
+        <button class="icon-btn" id="btnCloseDrawer">✕</button>
+      </div>
+
+      <div id="drawerUserCard" style="padding:10px; border-radius:12px; background:var(--surface-2); font-size:13px;">
+        Chưa đăng nhập
+      </div>
+
+      <button class="drawer-item active" data-nav="home">🏠 Trang Chủ & Mua Robux</button>
+      <button class="drawer-item" data-nav="topup">💳 Nạp Tiền Tài Khoản</button>
+      <button class="drawer-item" data-nav="history">🧾 Lịch Sử Mua Hàng</button>
+      <button class="drawer-item" data-nav="db">🗄️ Xem Cơ Sở Dữ Liệu (DB)</button>
+      <button class="drawer-item" id="btnDrawerAuth">🔐 Đăng Nhập / Đăng Ký</button>
+      <button class="drawer-item" id="btnLogout" style="color:var(--danger); display:none;">🚪 Đăng Xuất</button>
+    </aside>
+  </div>
+
+  <!-- Auth Modal (Đăng nhập & Đăng ký có xác nhận mật khẩu) -->
+  <div id="authOverlay" class="overlay-layer">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-size:16px;" id="authModalTitle">Đăng Nhập Hệ Thống</strong>
+        <button class="icon-btn" id="btnCloseAuth">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLoginMode">Đăng Nhập</button>
+        <button class="auth-tab" id="tabRegisterMode">Đăng Ký</button>
+      </div>
+
+      <!-- Form Đăng Nhập -->
+      <form id="formLogin">
+        <div class="form-group">
+          <label class="form-label">Tên tài khoản</label>
+          <input type="text" id="loginUser" class="form-input" placeholder="Nhập tên tài khoản..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu</label>
+          <input type="password" id="loginPass" class="form-input" placeholder="Nhập mật khẩu..." required />
+        </div>
+        <button type="submit" class="btn-primary">Đăng Nhập</button>
+      </form>
+
+      <!-- Form Đăng Ký -->
+      <form id="formRegister" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Tên tài khoản (từ 4 ký tự)</label>
+          <input type="text" id="regUser" class="form-input" placeholder="VD: khanghy2010" minlength="4" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu (từ 6 ký tự)</label>
+          <input type="password" id="regPass" class="form-input" placeholder="Nhập mật khẩu..." minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Xác nhận lại mật khẩu</label>
+          <input type="password" id="regConfirmPass" class="form-input" placeholder="Nhập lại mật khẩu giống ở trên..." minlength="6" required />
+        </div>
+        <button type="submit" class="btn-primary">Tạo Tài Khoản & Lưu Database</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-bar">
+    <button class="bottom-btn active" data-nav="home">
+      <span>🏠</span>
+      <span>Trang chủ</span>
+    </button>
+    <button class="bottom-btn" data-nav="topup">
+      <span>💰</span>
+      <span id="bottomBalance">0đ</span>
+    </button>
+    <button class="bottom-btn" data-nav="history">
+      <span>📦</span>
+      <span>Đơn hàng</span>
+    </button>
+    <button class="bottom-btn" data-nav="db">
+      <span>🗄️</span>
+      <span>Database</span>
+    </button>
+  </nav>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000"; // Tự động gọi backend Python nếu bật, hoặc lưu thẳng Local Database
+    const PACKAGES = [
+      { id: 1, robux: 100, price: 18000 },
+      { id: 2, robux: 250, price: 45000 },
+      { id: 3, robux: 500, price: 89000 },
+      { id: 4, robux: 1000, price: 175000 },
+      { id: 5, robux: 2000, price: 345000 },
+      { id: 6, robux: 5000, price: 850000 }
+    ];
+
+    const state = {
+      service: "plus",
+      selectedPkg: PACKAGES[0],
+      scannedRbx: null,
+      currentUser: null
+    };
+
+    // --- DATABASE LAYER (Lưu trữ bền vững + Mã hóa SHA-256) ---
+    function getUsersDB() {
+      try {
+        return JSON.parse(localStorage.getItem("lunarblx_users_db") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsersDB(users) {
+      localStorage.setItem("lunarblx_users_db", JSON.stringify(users));
+      renderDBTable();
+    }
+
+    function getOrdersDB() {
+      try {
+        return JSON.parse(localStorage.getItem("lunarblx_orders_db") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOrdersDB(orders) {
+      localStorage.setItem("lunarblx_orders_db", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
+    }
+
+    function formatVND(num) {
+      return Number(num || 0).toLocaleString("vi-VN") + "đ";
+    }
+
+    // --- AUTH (ĐĂNG KÝ & ĐĂNG NHẬP) ---
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("tabLoginMode").classList.toggle("active", isLogin);
+      document.getElementById("tabRegisterMode").classList.toggle("active", !isLogin);
+      document.getElementById("formLogin").style.display = isLogin ? "block" : "none";
+      document.getElementById("formRegister").style.display = isLogin ? "none" : "block";
+      document.getElementById("authModalTitle").textContent = isLogin ? "Đăng Nhập Hệ Thống" : "Đăng Ký Tài Khoản Mới";
+    }
+
+    document.getElementById("formRegister").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("regUser").value.trim();
+      const password = document.getElementById("regPass").value;
+      const confirmPassword = document.getElementById("regConfirmPass").value;
+
+      if (username.length < 4) return showToast("Tên tài khoản phải từ 4 ký tự!");
+      if (password.length < 6) return showToast("Mật khẩu phải từ 6 ký tự!");
+      if (password !== confirmPassword) {
+        return showToast("❌ Mật khẩu xác nhận không khớp!");
+      }
+
+      const users = getUsersDB();
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        return showToast("❌ Tên tài khoản đã tồn tại trong Database!");
+      }
+
+      const passwordHash = await sha256(password);
+      const newUser = {
+        id: users.length + 1,
+        username,
+        passwordHash,
+        balance: 0,
+        createdAt: new Date().toISOString()
+      };
+
+      // Đồng bộ thêm tới Backend Python nếu đang chạy
+      fetch(`${API_BASE}/api/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, confirm_password: confirmPassword })
+      }).catch(() => {});
+
+      users.push(newUser);
+      saveUsersDB(users);
+      setLoggedInUser(newUser);
+      document.getElementById("formRegister").reset();
+      document.getElementById("authOverlay").classList.remove("open");
+      showToast("✅ Đăng ký & lưu vào Database thành công!");
+    });
+
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const passwordHash = await sha256(password);
+
+      const users = getUsersDB();
+      const found = users.find(
+        u => u.username.toLowerCase() === username.toLowerCase() && u.passwordHash === passwordHash
+      );
+
+      if (!found) {
+        return showToast("❌ Sai tên tài khoản hoặc mật khẩu!");
+      }
+
+      setLoggedInUser(found);
+      document.getElementById("formLogin").reset();
+      document.getElementById("authOverlay").classList.remove("open");
+      showToast(`👋 Xin chào ${found.username}!`);
+    });
+
+    function setLoggedInUser(user) {
+      state.currentUser = user;
+      if (user) {
+        localStorage.setItem("lunarblx_session_user", user.username);
+      } else {
+        localStorage.removeItem("lunarblx_session_user");
+      }
+      updateUserUI();
+    }
+
+    function updateUserUI() {
+      const headerBtn = document.getElementById("btnHeaderAuth");
+      const drawerCard = document.getElementById("drawerUserCard");
+      const logoutBtn = document.getElementById("btnLogout");
+      const bottomBal = document.getElementById("bottomBalance");
+      const topupBal = document.getElementById("topupBalanceDisplay");
+
+      if (state.currentUser) {
+        // Lấy dữ liệu mới nhất từ DB
+        const dbUser = getUsersDB().find(u => u.username === state.currentUser.username) || state.currentUser;
+        state.currentUser = dbUser;
+        headerBtn.textContent = `👤 ${dbUser.username}`;
+        drawerCard.innerHTML = `<strong>${dbUser.username}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(dbUser.balance)}</span>`;
+        logoutBtn.style.display = "flex";
+        bottomBal.textContent = formatVND(dbUser.balance);
+        topupBal.textContent = formatVND(dbUser.balance);
+      } else {
+        headerBtn.textContent = "Đăng nhập / Đăng ký";
+        drawerCard.textContent = "Chưa đăng nhập tài khoản";
+        logoutBtn.style.display = "none";
+        bottomBal.textContent = "0đ";
+        topupBal.textContent = "0đ";
+      }
+    }
+
+    // --- QUÉT TÀI KHOẢN ROBLOX THẬT ---
+    async function scanRobloxAccount(customName) {
+      const input = document.getElementById("rbxUsername");
+      const username = (customName || input.value).trim();
+      if (customName) input.value = customName;
+      if (!username) return showToast("Vui lòng nhập Username Roblox!");
+
+      const statusEl = document.getElementById("rbxScanStatus");
+      const resultBox = document.getElementById("rbxResultBox");
+      statusEl.textContent = "⏳ Đang truy vấn dữ liệu thật từ Roblox API...";
+      resultBox.classList.remove("show");
+      state.scannedRbx = null;
+
+      try {
+        const res = await fetch("https://users.roproxy.com/v1/usernames/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
+        });
+        const data = await res.json();
+        const userObj = data?.data?.[0];
+
+        if (!userObj || !userObj.id) {
+          statusEl.innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy tài khoản Roblox "${username}".</span>`;
+          return;
+        }
+
+        const userId = userObj.id;
+        const [detailRes, thumbRes, folRes] = await Promise.all([
+          fetch(`https://users.roproxy.com/v1/users/${userId}`).then(r => r.json()),
+          fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`).then(r => r.json()),
+          fetch(`https://friends.roproxy.com/v1/users/${userId}/followers/count`).then(r => r.json()).catch(() => ({ count: 0 }))
+        ]);
+
+        const avatarUrl = thumbRes?.data?.[0]?.imageUrl || "";
+        const createdDate = detailRes?.created ? new Date(detailRes.created) : null;
+        const yearsOld = createdDate ? ((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1) : "0";
+
+        state.scannedRbx = {
+          id: userId,
+          name: userObj.name,
+          displayName: userObj.displayName || userObj.name,
+          avatarUrl,
+          isBanned: Boolean(detailRes?.isBanned)
+        };
+
+        document.getElementById("rbxAvatar").src = avatarUrl;
+        document.getElementById("rbxDisplayName").textContent = state.scannedRbx.displayName;
+        document.getElementById("rbxHandle").textContent = `@${state.scannedRbx.name}`;
+        document.getElementById("rbxUserId").textContent = userId;
+        document.getElementById("rbxProfileLink").href = `https://www.roblox.com/users/${userId}/profile`;
+        document.getElementById("rbxCreated").textContent = createdDate ? `${createdDate.toLocaleDateString("vi-VN")} (~${yearsOld} năm)` : "N/A";
+        document.getElementById("rbxFollowers").textContent = Number(folRes?.count || 0).toLocaleString("vi-VN");
+
+        const ageBadge = document.getElementById("rbxAgeCheckBadge");
+        if (detailRes?.isBanned) {
+          ageBadge.innerHTML = `<span class="badge badge-err">⚠️ Tài khoản đang bị khóa (Banned)</span>`;
+        } else {
+          ageBadge.innerHTML = `<span class="badge badge-ok">✓ Tài khoản hợp lệ • Sẵn sàng nhận Robux Plus</span>`;
+        }
+
+        statusEl.textContent = "";
+        resultBox.classList.add("show");
+      } catch (err) {
+        statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ Lỗi kết nối tới máy chủ Roblox. Vui lòng thử lại!</span>`;
+      }
+    }
+
+    // --- RENDER PACKAGES, ORDERS, DB TABLE ---
+    function renderPackages() {
+      const grid = document.getElementById("pkgGrid");
+      grid.innerHTML = PACKAGES.map(pkg => `
+        <div class="pkg-item ${state.selectedPkg.id === pkg.id ? "selected" : ""}" data-pkgid="${pkg.id}">
+          <div style="font-weight:800; font-size:15px;">💎 ${pkg.robux} Robux</div>
+          <div style="color:var(--accent); font-weight:700; font-size:13px; margin-top:4px;">${formatVND(pkg.price)}</div>
+        </div>
+      `).join("");
+      document.getElementById("checkoutTotal").textContent = formatVND(state.selectedPkg.price);
+    }
+
+    function renderDBTable() {
+      const users = getUsersDB();
+      const tbody = document.getElementById("dbUsersTbody");
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted); text-align:center;">Chưa có tài khoản nào trong Database. Hãy bấm Đăng ký!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td>#${u.id}</td>
+          <td><strong>${u.username}</strong></td>
+          <td style="font-family:monospace; font-size:11px;">${u.passwordHash.slice(0, 14)}...</td>
+          <td style="color:var(--accent); font-weight:700;">${formatVND(u.balance)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderOrders() {
+      const list = document.getElementById("orderHistoryList");
+      const orders = getOrdersDB();
+      if (!orders.length) {
+        list.textContent = "Chưa có đơn hàng nào.";
+        return;
+      }
+      list.innerHTML = orders.map(o => `
+        <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${o.robux} Robux (${o.service.toUpperCase()})</strong>
+            <span class="badge badge-ok">${o.status}</span>
+          </div>
+          <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${o.rbxName}</strong> (ID: ${o.rbxId})</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)} • Người đặt: ${o.buyer}</div>
+        </div>
+      `).join("");
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
+      });
+      document.getElementById("drawerOverlay").classList.remove("open");
+    }
+
+    // --- GLOBAL EVENT LISTENERS ---
+    document.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-nav]");
+      if (navBtn) {
+        switchView(navBtn.getAttribute("data-nav"));
+        return;
+      }
+
+      const pkgBtn = e.target.closest("[data-pkgid]");
+      if (pkgBtn) {
+        const id = Number(pkgBtn.getAttribute("data-pkgid"));
+        state.selectedPkg = PACKAGES.find(p => p.id === id) || PACKAGES[0];
+        renderPackages();
+        return;
+      }
+
+      const svcBtn = e.target.closest("[data-service]");
+      if (svcBtn) {
+        state.service = svcBtn.getAttribute("data-service");
+        document.querySelectorAll("[data-service]").forEach(b => b.classList.remove("active"));
+        svcBtn.classList.add("active");
+        const labels = { plus: "Chuyển thẳng 16+", "120h": "Gamepass 120h", group: "Group Payout" };
+        document.getElementById("serviceBadge").textContent = labels[state.service];
+        document.getElementById("confirm16Wrap").style.display = state.service === "plus" ? "flex" : "none";
+        return;
+      }
+
+      const quickBtn = e.target.closest("[data-quickuser]");
+      if (quickBtn) {
+        scanRobloxAccount(quickBtn.getAttribute("data-quickuser"));
+        return;
+      }
+
+      const topupBtn = e.target.closest("[data-topup]");
+      if (topupBtn) {
+        if (!state.currentUser) {
+          document.getElementById("authOverlay").classList.add("open");
+          return showToast("Vui lòng đăng nhập hoặc đăng ký trước khi nạp tiền!");
+        }
+        const amount = Number(topupBtn.getAttribute("data-topup"));
+        const users = getUsersDB();
+        const idx = users.findIndex(u => u.username === state.currentUser.username);
+        if (idx !== -1) {
+          users[idx].balance += amount;
+          saveUsersDB(users);
+          updateUserUI();
+          showToast(`✅ Đã nạp thành công +${formatVND(amount)} vào tài khoản!`);
+        }
+      }
+    });
+
+    document.getElementById("btnOpenDrawer").addEventListener("click", () => {
+      document.getElementById("drawerOverlay").classList.add("open");
+    });
+    document.getElementById("btnCloseDrawer").addEventListener("click", () => {
+      document.getElementById("drawerOverlay").classList.remove("open");
+    });
+    document.getElementById("drawerOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "drawerOverlay") e.target.classList.remove("open");
+    });
+
+    document.getElementById("btnHeaderAuth").addEventListener("click", () => {
+      document.getElementById("authOverlay").classList.add("open");
+    });
+    document.getElementById("btnDrawerAuth").addEventListener("click", () => {
+      document.getElementById("drawerOverlay").classList.remove("open");
+      document.getElementById("authOverlay").classList.add("open");
+    });
+    document.getElementById("btnCloseAuth").addEventListener("click", () => {
+      document.getElementById("authOverlay").classList.remove("open");
+    });
+    document.getElementById("authOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "authOverlay") e.target.classList.remove("open");
+    });
+
+    document.getElementById("tabLoginMode").addEventListener("click", () => switchAuthTab("login"));
+    document.getElementById("tabRegisterMode").addEventListener("click", () => switchAuthTab("register"));
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      setLoggedInUser(null);
+      document.getElementById("drawerOverlay").classList.remove("open");
+      showToast("Đã đăng xuất!");
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+    });
+
+    document.getElementById("btnScanRbx").addEventListener("click", () => scanRobloxAccount());
+
+    document.getElementById("btnBuyNow").addEventListener("click", () => {
+      if (!state.currentUser) {
+        document.getElementById("authOverlay").classList.add("open");
+        return showToast("Vui lòng đăng nhập hoặc đăng ký để đặt hàng!");
+      }
+      if (!state.scannedRbx) {
+        return showToast("Vui lòng quét tài khoản Roblox nhận hàng trước!");
+      }
+      if (state.service === "plus" && !document.getElementById("chkVerify16").checked) {
+        return showToast("Vui lòng xác nhận tài khoản đã bật 16+ trên Roblox!");
+      }
+
+      const users = getUsersDB();
+      const idx = users.findIndex(u => u.username === state.currentUser.username);
+      if (idx === -1 || users[idx].balance < state.selectedPkg.price) {
+        return showToast("❌ Số dư không đủ! Hãy vào mục Nạp Tiền.");
+      }
+
+      users[idx].balance -= state.selectedPkg.price;
+      saveUsersDB(users);
+      updateUserUI();
+
+      const orders = getOrdersDB();
+      orders.unshift({
+        id: Date.now(),
+        buyer: state.currentUser.username,
+        rbxName: state.scannedRbx.name,
+        rbxId: state.scannedRbx.id,
+        robux: state.selectedPkg.robux,
+        price: state.selectedPkg.price,
+        service: state.service,
+        status: "Đang xử lý"
+      });
+      saveOrdersDB(orders);
+      showToast("🎉 Đặt mua Robux thành công!");
+      switchView("history");
+    });
+
+    // --- INIT ---
+    (function init() {
+      renderPackages();
+      renderDBTable();
+      renderOrders();
+      const savedUsername = localStorage.getItem("lunarblx_session_user");
+      if (savedUsername) {
+        const found = getUsersDB().find(u => u.username === savedUsername);
+        if (found) setLoggedInUser(found);
+      }
+    })();
+  </script>
+</body>
+</html>
