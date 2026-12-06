@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
@@ -24,7 +24,6 @@ export default async function handler(req, res) {
   };
 
   try {
-    // 1. Lấy toàn bộ danh sách tin nhắn
     if (action === "list") {
       const sbRes = await fetch(
         `${supabaseUrl}/rest/v1/support_messages?select=*&order=created_at.asc`,
@@ -32,13 +31,12 @@ export default async function handler(req, res) {
       );
       if (!sbRes.ok) {
         const err = await sbRes.text().catch(() => "");
-        return res.status(sbRes.status).json({ ok: false, error: err });
+        return res.status(sbRes.status).json({ ok: false, error: `Supabase ${sbRes.status}: ${err}` });
       }
       const messages = await sbRes.json();
       return res.status(200).json({ ok: true, messages });
     }
 
-    // 2. Đánh dấu đã xem cho phòng chat
     if (action === "seen") {
       const cleanThread = String(threadId || "").trim();
       if (!cleanThread) return res.status(400).json({ ok: false, error: "Thiếu threadId" });
@@ -54,7 +52,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // 3. Gửi tin nhắn trả lời từ Admin
     if (action === "reply") {
       const cleanThread = String(threadId || "").trim();
       const cleanMsg = String(message || "").trim();
@@ -75,10 +72,9 @@ export default async function handler(req, res) {
 
       if (!sbRes.ok) {
         const err = await sbRes.text().catch(() => "");
-        return res.status(sbRes.status).json({ ok: false, error: err });
+        return res.status(sbRes.status).json({ ok: false, error: `Supabase ${sbRes.status}: ${err}` });
       }
 
-      // Tự động cập nhật seen_at cho tin nhắn trước đó của khách
       await fetch(
         `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(cleanThread)}&sender_role=eq.user&seen_at=is.null`,
         {
@@ -95,4 +91,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
-}
+};
