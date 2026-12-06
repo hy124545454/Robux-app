@@ -709,6 +709,7 @@
         <div class="user-dropdown" id="userDropdown">
           <button type="button" class="dd-item" data-nav="security">🛡️ Bảo Mật</button>
           <button type="button" class="dd-item" data-nav="topup">💳 Nạp Tiền</button>
+          <button type="button" class="dd-item" data-nav="balance-log">📊 Biến Động Số Dư</button>
           <button type="button" class="dd-item" data-nav="profile">👤 Thông Tin</button>
           <button type="button" class="dd-item" data-nav="rank">👑 Cấp Bậc</button>
           <button type="button" class="dd-item" data-nav="terms">📜 Chính Sách & Điều Khoản</button>
@@ -1216,6 +1217,26 @@
       </div>
     </section>
 
+    <section id="view-balance-log" class="view-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:16px;">📊 Biến Động Số Dư</strong>
+          <button type="button" class="icon-btn" id="btnRefreshBalanceLog" style="font-size:11px; padding:5px 9px;">↻ Làm mới</button>
+        </div>
+
+        <div style="padding:11px 12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:12px; font-size:12px; line-height:1.55;">
+          <div>Số dư hiện tại: <strong style="color:var(--accent);" id="balLogCurrent">0 đ</strong></div>
+          <div style="color:var(--muted); margin-top:2px;" id="balLogExpiryHint">
+            Quy định: Số dư sẽ tự động trừ sạch về 0 đ sau 1 tháng (30 ngày) nếu không phát sinh giao dịch mới.
+          </div>
+        </div>
+
+        <div id="balanceHistoryList" style="font-size:13px; color:var(--muted);">
+          Chưa có biến động số dư nào.
+        </div>
+      </div>
+    </section>
+
     <section id="view-history" class="view-section">
       <div id="ordersListContainer">
         <div class="card">
@@ -1279,7 +1300,7 @@
         <div style="font-weight:700; margin-bottom:10px;">👤 Thông Tin Tài Khoản</div>
         <div class="info-row"><span>Tên tài khoản</span><strong id="profUsername">—</strong></div>
         <div class="info-row"><span>Số dư hiện tại</span><strong style="color:var(--accent);" id="profBalance">0đ</strong></div>
-        <div class="info-row"><span>Cấp bậc thành viên</span><strong id="profRank">Hello Kitty Fan</strong></div>
+        <div class="info-row"><span>Cấp bậc thành viên</span><strong id="profRank">Kitty Member</strong></div>
         <div class="info-row"><span>Tổng đơn đã mua</span><strong id="profOrdersCount">0 đơn</strong></div>
       </div>
     </section>
@@ -1316,11 +1337,33 @@
 
     <section id="view-rank" class="view-section">
       <div class="card">
-        <div style="font-weight:700; margin-bottom:10px;">👑 Cấp Bậc & Ưu Đãi Thành Viên</div>
-        <div class="info-row"><span>🎀 Kitty Member (0đ+)</span><span>Giá gốc hệ thống</span></div>
-        <div class="info-row"><span>💖 Pink Ribbon (500.000đ+)</span><span style="color:var(--accent);">Giảm 2% mọi đơn</span></div>
-        <div class="info-row"><span>👑 Hello Kitty VIP (2.000.000đ+)</span><span style="color:var(--accent);">Giảm 5% + Ưu tiên duyệt</span></div>
-        <div class="info-row"><span>💎 Diamond Store (5.000.000đ+)</span><span style="color:var(--accent);">Chiết khấu riêng</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <strong style="font-size:16px;">👑 Cấp Bậc & Ưu Đãi Thành Viên</strong>
+          <span class="kitty-pill" id="rankCurrentBadge">🎀 Kitty Member</span>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          Cấp bậc tính theo <strong>tổng chi tiêu</strong> đơn hàng. Cấp từ <strong>500k trở xuống giữ 1 tháng</strong>, cấp trên <strong>2 triệu giữ 1 năm</strong>.
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
+            <span>Tổng chi tiêu của bạn:</span>
+            <strong style="color:var(--accent);" id="rankTotalSpent">0 đ</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
+            <span>Ưu đãi & thời hạn giữ:</span>
+            <strong style="color:var(--primary-2);" id="rankCurrentDiscount">Giảm 0% • Giữ 1 tháng</strong>
+          </div>
+          <div style="font-size:12px; color:var(--text); margin-bottom:8px;">
+            Quyền lợi mở khóa: <span style="color:var(--accent); font-weight:700;" id="rankCurrentPerks">Mua sắm & theo dõi đơn tiêu chuẩn</span>
+          </div>
+          <div style="width:100%; height:9px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; margin-bottom:6px;">
+            <div id="rankProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg, var(--primary), var(--accent)); transition:width 0.3s var(--morph-ease);"></div>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted);" id="rankNextHint">Chi tiêu thêm 200.000 đ để đạt 🌸 Sweet Kitty (Giảm 1% • Giữ 1 tháng).</div>
+        </div>
+
+        <div id="rankTiersList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </section>
 
@@ -1426,6 +1469,7 @@
 
       <button type="button" class="drawer-item active" data-nav="home">🏠 Danh Mục & Mua Robux</button>
       <button type="button" class="drawer-item" data-nav="topup">💳 Nạp Tiền VietQR & Card</button>
+      <button type="button" class="drawer-item" data-nav="balance-log">📊 Biến Động Số Dư</button>
       <button type="button" class="drawer-item" data-nav="history">🧾 Lịch Sử Mua Hàng</button>
       <button type="button" class="drawer-item" data-nav="profile">👤 Thông Tin Cá Nhân</button>
       <button type="button" class="drawer-item" data-nav="security">🛡️ Bảo Mật Tài Khoản</button>
@@ -1634,6 +1678,7 @@
     const BANK_OWNER = "TRAN KHANG HY";
     const REMEMBER_USER_KEY = "khanghyroblox_remembered_user";
     const REMEMBER_FLAG_KEY = "khanghyroblox_remember_flag";
+    const BALANCE_HOLD_MS = 30 * 24 * 60 * 60 * 1000;
 
     const CARD_RATES = {
       VIETTEL: 0.80,
@@ -1642,6 +1687,81 @@
       ZING: 0.82,
       GARENA: 0.80
     };
+
+    const RANK_TIERS = [
+      {
+        name: "Kitty Member",
+        icon: "🎀",
+        minSpent: 0,
+        discount: 0,
+        holdLabel: "Giữ 1 tháng",
+        tag: "Giá gốc (0%)",
+        perks: [
+          "Mua Robux Plus, 120h & Gift Gamepass tiêu chuẩn",
+          "Theo dõi tiến trình từng đơn trong Lịch sử"
+        ]
+      },
+      {
+        name: "Sweet Kitty",
+        icon: "🌸",
+        minSpent: 200000,
+        discount: 0.01,
+        holdLabel: "Giữ 1 tháng",
+        tag: "Giảm 1%",
+        perks: [
+          "Giảm 1% tự động mọi đơn hàng",
+          "Lưu nhanh danh sách tài khoản Roblox gần đây"
+        ]
+      },
+      {
+        name: "Pink Ribbon",
+        icon: "💖",
+        minSpent: 500000,
+        discount: 0.02,
+        holdLabel: "Giữ 1 tháng",
+        tag: "Giảm 2%",
+        perks: [
+          "Giảm 2% tự động mọi đơn hàng",
+          "Ưu tiên kiểm tra & phản hồi CSKH nhanh hơn"
+        ]
+      },
+      {
+        name: "Hello Kitty VIP",
+        icon: "👑",
+        minSpent: 2000000,
+        discount: 0.04,
+        holdLabel: "Giữ 1 năm",
+        tag: "Giảm 4%",
+        perks: [
+          "Giảm 4% tự động mọi đơn hàng",
+          "Ưu tiên duyệt đơn vào khung giờ cao điểm buổi tối"
+        ]
+      },
+      {
+        name: "Royal Star",
+        icon: "🌟",
+        minSpent: 3500000,
+        discount: 0.06,
+        holdLabel: "Giữ 1 năm",
+        tag: "Giảm 6%",
+        perks: [
+          "Giảm 6% tự động mọi đơn hàng",
+          "Ưu tiên xử lý Gift Gamepass & hỗ trợ đổi/kiểm tra đơn trực tiếp"
+        ]
+      },
+      {
+        name: "Hello Kitty Legend",
+        icon: "💎",
+        minSpent: 7000000,
+        discount: 0.08,
+        holdLabel: "Giữ 1 năm",
+        tag: "Giảm 8%",
+        perks: [
+          "Giảm 8% tự động mọi đơn hàng (mức cao nhất)",
+          "Hỗ trợ VIP riêng & ưu tiên hàng đầu mọi đơn hàng"
+        ]
+      }
+    ];
 
     const state = {
       viewMode: "catalog",
@@ -1778,6 +1898,224 @@
       };
     }
 
+    function getUserRankInfo(username) {
+      const orders = username
+        ? getOrdersStore().filter(o => String(o.buyer || "").toLowerCase() === String(username).toLowerCase() && o.status !== "Đã huỷ")
+        : [];
+      const totalSpent = orders.reduce((sum, o) => sum + Math.max(0, Number(o.price) || 0), 0);
+
+      let currentTier = RANK_TIERS[0];
+      let nextTier = null;
+      for (let i = 0; i < RANK_TIERS.length; i++) {
+        if (totalSpent >= RANK_TIERS[i].minSpent) {
+          currentTier = RANK_TIERS[i];
+          nextTier = RANK_TIERS[i + 1] || null;
+        }
+      }
+
+      let progressPct = 100;
+      let nextHint = "🎉 Bạn đã đạt cấp bậc cao nhất (💎 Hello Kitty Legend • Giảm 8% • Giữ 1 năm)!";
+      if (nextTier) {
+        const span = Math.max(1, nextTier.minSpent - currentTier.minSpent);
+        progressPct = Math.min(100, Math.max(0, Math.round(((totalSpent - currentTier.minSpent) / span) * 100)));
+        const remain = Math.max(0, nextTier.minSpent - totalSpent);
+        nextHint = `Chi tiêu thêm ${formatVND(remain)} để đạt ${nextTier.icon} ${nextTier.name} (${nextTier.tag} • ${nextTier.holdLabel}).`;
+      }
+
+      return { totalSpent, currentTier, nextTier, progressPct, nextHint };
+    }
+
+    function applyRankDiscount(rawVnd) {
+      const clean = Math.max(0, Math.round(Number(rawVnd) || 0));
+      if (!state.currentUser) return clean;
+      const { currentTier } = getUserRankInfo(state.currentUser.username);
+      if (!currentTier.discount) return clean;
+      return Math.max(0, Math.round(clean * (1 - currentTier.discount)));
+    }
+
+    function renderRankTab() {
+      const info = getUserRankInfo(state.currentUser?.username);
+      const pctDisc = Math.round(info.currentTier.discount * 100);
+      if ($("rankCurrentBadge")) $("rankCurrentBadge").textContent = `${info.currentTier.icon} ${info.currentTier.name}`;
+      if ($("rankTotalSpent")) $("rankTotalSpent").textContent = formatVND(info.totalSpent);
+      if ($("rankCurrentDiscount")) {
+        const discText = pctDisc > 0 ? `Giảm ${pctDisc}% mọi đơn` : "Giảm 0% (Giá gốc)";
+        $("rankCurrentDiscount").textContent = `${discText} • ${info.currentTier.holdLabel}`;
+      }
+      if ($("rankCurrentPerks")) {
+        $("rankCurrentPerks").textContent = info.currentTier.perks.join(" • ");
+      }
+      if ($("rankProgressBar")) $("rankProgressBar").style.width = `${info.progressPct}%`;
+      if ($("rankNextHint")) $("rankNextHint").textContent = info.nextHint;
+      if ($("profRank")) $("profRank").textContent = `${info.currentTier.icon} ${info.currentTier.name}`;
+
+      if ($("rankTiersList")) {
+        $("rankTiersList").innerHTML = RANK_TIERS.map(tier => {
+          const isCurrent = tier.name === info.currentTier.name;
+          const isUnlocked = info.totalSpent >= tier.minSpent;
+          return `
+            <div style="padding:11px 12px; border-radius:14px; background:var(--surface-2); border:1.5px solid ${isCurrent ? "var(--primary)" : "var(--border)"};">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+                <strong style="font-size:13.5px;">${tier.icon} ${escapeHtml(tier.name)} <span style="font-size:11px; color:var(--muted); font-weight:600;">(${formatVND(tier.minSpent)}+)</span></strong>
+                <span class="badge ${isCurrent ? "badge-ok" : (isUnlocked ? "badge-warn" : "")}" style="${!isCurrent && !isUnlocked ? "background:rgba(255,255,255,0.06); color:var(--muted);" : ""}">
+                  ${isCurrent ? `Đang đạt • ${tier.tag} • ${tier.holdLabel}` : `${tier.tag} • ${tier.holdLabel}`}
+                </span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); line-height:1.5;">
+                ${tier.perks.map(p => `• ${escapeHtml(p)}`).join("<br/>")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function getBalanceLogKey(username) {
+      const u = String(username || state.currentUser?.username || "guest").toLowerCase();
+      return `khanghyroblox_balance_logs_${u}`;
+    }
+
+    function getBalanceCycleKey(username) {
+      const u = String(username || state.currentUser?.username || "guest").toLowerCase();
+      return `khanghyroblox_balance_cycle_${u}`;
+    }
+
+    function getBalanceLogs(username) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getBalanceLogKey(username)) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBalanceLogs(username, list) {
+      localStorage.setItem(getBalanceLogKey(username), JSON.stringify((list || []).slice(0, 60)));
+      renderBalanceLogs();
+    }
+
+    function touchBalanceCycle(username, forceTime = Date.now()) {
+      if (!username) return;
+      localStorage.setItem(getBalanceCycleKey(username), String(forceTime));
+    }
+
+    function recordBalanceChange(username, opts = {}) {
+      if (!username) return;
+      const oldBalance = Number(opts.oldBalance ?? 0);
+      const newBalance = Number(opts.newBalance ?? 0);
+      const delta = newBalance - oldBalance;
+      const reason = String(opts.reason || (delta >= 0 ? "Cộng số dư" : "Trừ số dư"));
+      const note = String(opts.note || "");
+      const at = opts.at || new Date().toISOString();
+
+      if (delta === 0 && !opts.forceLog) {
+        renderBalanceLogs();
+        return;
+      }
+
+      const logs = getBalanceLogs(username);
+      logs.unshift({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        type: delta >= 0 ? "in" : "out",
+        delta,
+        oldBalance,
+        newBalance,
+        reason,
+        note,
+        at
+      });
+      saveBalanceLogs(username, logs);
+      touchBalanceCycle(username, new Date(at).getTime() || Date.now());
+    }
+
+    function checkAndExpireBalanceAfterOneMonth(username) {
+      if (!username) return false;
+      const users = getUsersStore();
+      const uIdx = users.findIndex(u => u.username.toLowerCase() === String(username).toLowerCase());
+      const currentBal = uIdx !== -1
+        ? Number(users[uIdx].balance || 0)
+        : Number(state.currentUser?.balance || 0);
+
+      const rawCycle = Number(localStorage.getItem(getBalanceCycleKey(username)) || 0);
+      const logs = getBalanceLogs(username);
+      const lastActivityTs = rawCycle > 0
+        ? rawCycle
+        : (logs[0]?.at ? new Date(logs[0].at).getTime() : 0);
+
+      if (!lastActivityTs) {
+        if (currentBal > 0) touchBalanceCycle(username, Date.now());
+        return false;
+      }
+
+      if (Date.now() - lastActivityTs >= BALANCE_HOLD_MS) {
+        if (currentBal > 0) {
+          persistUserBalance(username, 0);
+          recordBalanceChange(username, {
+            oldBalance: currentBal,
+            newBalance: 0,
+            reason: "Trừ sạch số dư sau 1 tháng",
+            note: "Số dư hết hạn lưu giữ 30 ngày"
+          });
+          showToast("⚠️ Số dư đã tự động trừ sạch về 0đ do quá 1 tháng!");
+          return true;
+        }
+        touchBalanceCycle(username, Date.now());
+      }
+      return false;
+    }
+
+    function renderBalanceLogs() {
+      const listEl = $("balanceHistoryList");
+      const curEl = $("balLogCurrent");
+      const hintEl = $("balLogExpiryHint");
+
+      if (!state.currentUser) {
+        if (curEl) curEl.textContent = "0 đ";
+        if (hintEl) hintEl.textContent = "Đăng nhập để xem biến động số dư và thời hạn 1 tháng.";
+        if (listEl) listEl.textContent = "Vui lòng đăng nhập để xem biến động số dư.";
+        return;
+      }
+
+      const bal = Number(state.currentUser.balance || 0);
+      if (curEl) curEl.textContent = formatVND(bal);
+
+      const rawCycle = Number(localStorage.getItem(getBalanceCycleKey(state.currentUser.username)) || Date.now());
+      const expireAt = new Date(rawCycle + BALANCE_HOLD_MS);
+      if (hintEl) {
+        hintEl.innerHTML = bal > 0
+          ? `Số dư hiện tại sẽ tự trừ sạch về <strong>0 đ</strong> vào lúc <strong>${escapeHtml(formatDateTimeVN(expireAt))}</strong> nếu không có giao dịch mới.`
+          : `Số dư hiện tại đang là <strong>0 đ</strong>. Chu kỳ 1 tháng (30 ngày) sẽ tính từ lần cộng/giao dịch tiếp theo.`;
+      }
+
+      if (!listEl) return;
+      const logs = getBalanceLogs(state.currentUser.username);
+      if (!logs.length) {
+        listEl.textContent = "Chưa có biến động số dư nào.";
+        return;
+      }
+
+      listEl.innerHTML = logs.map(item => {
+        const isIn = Number(item.delta) >= 0;
+        const sign = isIn ? "+" : "-";
+        const absAmt = Math.abs(Number(item.delta) || 0);
+        return `
+          <div class="order-item-card morph-sub-enter">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:13.5px;">${escapeHtml(item.reason)}</strong>
+              <span style="font-size:14px; font-weight:900; color:${isIn ? "var(--accent)" : "var(--danger)"};">
+                ${sign}${formatVND(absAmt)}
+              </span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+              Số dư sau biến động: <strong style="color:var(--text);">${formatVND(item.newBalance)}</strong>
+              • ${escapeHtml(formatDateTimeVN(item.at))}
+            </div>
+            ${item.note ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">${escapeHtml(item.note)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
     function openServiceDetail(svc) {
       state.service = svc || "plus";
       state.viewMode = "detail";
@@ -1894,7 +2232,7 @@
         const isSelected = urlInput.value.trim() === gp.url;
         const grossRobux = gp.price !== null ? Number(gp.price) : 0;
         const netRobux = grossRobux > 0 ? calcNetRobuxAfterTax(grossRobux) : Math.max(10, state.robuxAmount);
-        const vndAmount = netRobux * pricing.price;
+        const vndAmount = applyRankDiscount(netRobux * pricing.price);
         const badgeText = grossRobux > 0 ? `${grossRobux.toLocaleString("vi-VN")} R$` : "Chưa đặt giá";
         return `
           <div class="gp-item-card morph-sub-enter ${isSelected ? "active" : ""}" data-select-gp-url="${escapeHtml(gp.url)}" data-gp-net="${netRobux}">
@@ -1935,7 +2273,7 @@
       const qty = Math.max(1, Math.floor(Number($("giftCustomPassQty")?.value) || 1));
       const totalRobux = price * qty;
       const unitVnd = state.live.pricePerRobux || 262;
-      const totalVnd = totalRobux * unitVnd;
+      const totalVnd = applyRankDiscount(totalRobux * unitVnd);
 
       if ($("giftSummaryRobux")) $("giftSummaryRobux").textContent = `${totalRobux.toLocaleString("vi-VN")} R$`;
       if ($("giftSummaryQty")) $("giftSummaryQty").textContent = String(qty);
@@ -1961,7 +2299,7 @@
       box.innerHTML = filtered.map(gp => {
         const isAct = String(state.giftSelectedPassId) === String(gp.id);
         const passRobux = typeof gp.price === "number" && gp.price > 0 ? gp.price : 0;
-        const vndEst = passRobux * unitVnd;
+        const vndEst = applyRankDiscount(passRobux * unitVnd);
         const iconSrc = gp.iconUrl || fallbackIcon;
 
         return `
@@ -2125,7 +2463,7 @@
       const rbx = Math.max(0, Math.floor(Number(input?.value) || 0));
       state.robuxAmount = rbx;
       const pricing = getActivePricing();
-      if ($("checkoutTotal")) $("checkoutTotal").textContent = formatVND(rbx * pricing.price);
+      if ($("checkoutTotal")) $("checkoutTotal").textContent = formatVND(applyRankDiscount(rbx * pricing.price));
       if (state.service === "120h") renderGamepassCards();
     }
 
@@ -2210,6 +2548,7 @@
     function saveOrdersStore(o) {
       localStorage.setItem("khanghyroblox_orders_store", JSON.stringify(o));
       renderOrders();
+      renderRankTab();
     }
 
     function persistUserBalance(username, newBalance) {
@@ -2224,6 +2563,7 @@
         state.currentUser = { ...state.currentUser, balance: cleanBal };
       }
       updateUserUI();
+      renderBalanceLogs();
     }
 
     async function syncSupabase(table, payload) {
@@ -2275,6 +2615,14 @@
           if (typeof cloudBal === "number") {
             const prevBal = Number(state.currentUser.balance || 0);
             persistUserBalance(state.currentUser.username, cloudBal);
+            if (cloudBal !== prevBal) {
+              recordBalanceChange(state.currentUser.username, {
+                oldBalance: prevBal,
+                newBalance: cloudBal,
+                reason: cloudBal > prevBal ? "Nạp tiền / Cộng số dư" : "Cập nhật số dư hệ thống",
+                note: "Đồng bộ tự động từ hệ thống"
+              });
+            }
             if (cloudBal > prevBal) {
               const added = cloudBal - prevBal;
               if ($("popTopupUser")) $("popTopupUser").textContent = state.currentUser.username;
@@ -2284,6 +2632,8 @@
             }
           }
         }
+
+        checkAndExpireBalanceAfterOneMonth(state.currentUser.username);
 
         if (tRes.ok) {
           const tRows = await tRes.json();
@@ -2439,6 +2789,9 @@
         if ($("profBalance")) $("profBalance").textContent = "0 đ";
         if ($("profOrdersCount")) $("profOrdersCount").textContent = "0 đơn";
       }
+
+      renderRankTab();
+      renderLiveMetrics(false);
     }
 
     function setLoggedInUser(user, remember = state.rememberLogin) {
@@ -2455,6 +2808,7 @@
           localStorage.removeItem(REMEMBER_FLAG_KEY);
           localStorage.removeItem(REMEMBER_USER_KEY);
         }
+        checkAndExpireBalanceAfterOneMonth(user.username);
       } else {
         localStorage.removeItem("khanghyroblox_session_user");
         const remFlag = localStorage.getItem(REMEMBER_FLAG_KEY) === "1";
@@ -2468,6 +2822,7 @@
       updateVietQR();
       renderRecentRbxList();
       renderOrders();
+      renderBalanceLogs();
       if (user) syncFromCloud();
     }
 
@@ -2591,7 +2946,7 @@
     }
 
     function switchView(viewName) {
-      if (["profile", "security"].includes(viewName) && !state.currentUser) {
+      if (["profile", "security", "balance-log"].includes(viewName) && !state.currentUser) {
         $("authOverlay")?.classList.add("open");
         return showToast("Vui lòng đăng nhập để xem mục này!");
       }
@@ -2610,6 +2965,13 @@
       if (viewName === "history") {
         backToOrdersList();
         syncFromCloud();
+      }
+      if (viewName === "balance-log") {
+        checkAndExpireBalanceAfterOneMonth(state.currentUser?.username);
+        renderBalanceLogs();
+      }
+      if (viewName === "rank") {
+        renderRankTab();
       }
       $("drawerOverlay")?.classList.remove("open");
       $("userDropdown")?.classList.remove("open");
@@ -2724,12 +3086,19 @@
       }
       renderRecentRbxList();
       renderOrders();
+      renderRankTab();
+      renderBalanceLogs();
       updatePasswordRulesUI($("regPass")?.value || "", "reg");
       updatePasswordRulesUI($("newPass")?.value || "", "cp");
       updatePasswordRulesUI($("forgotNewPass")?.value || "", "fg");
 
       setInterval(fetchLiveMetrics, 10000);
-      setInterval(() => { if (state.currentUser) syncFromCloud(); }, 5000);
+      setInterval(() => {
+        if (state.currentUser) {
+          checkAndExpireBalanceAfterOneMonth(state.currentUser.username);
+          syncFromCloud();
+        }
+      }, 5000);
 
       document.querySelectorAll("[data-toggle-pwd]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2813,6 +3182,13 @@
         if (!state.currentUser) return showToast("Vui lòng đăng nhập trước!");
         await syncFromCloud();
         showToast("✅ Đã làm mới danh sách đơn hàng!");
+      });
+      $("btnRefreshBalanceLog")?.addEventListener("click", async () => {
+        if (!state.currentUser) return showToast("Vui lòng đăng nhập trước!");
+        await syncFromCloud();
+        checkAndExpireBalanceAfterOneMonth(state.currentUser.username);
+        renderBalanceLogs();
+        showToast("✅ Đã làm mới biến động số dư!");
       });
 
       $("btnAvatarTrigger")?.addEventListener("click", e => {
@@ -3056,7 +3432,7 @@
           return showToast("Vui lòng chọn Gamepass hoặc nhập Giá Robux lớn hơn 0!");
         }
 
-        const totalPrice = totalRobux * (state.live.pricePerRobux || 262);
+        const totalPrice = applyRankDiscount(totalRobux * (state.live.pricePerRobux || 262));
         const currentBal = Number(state.currentUser.balance || 0);
         if (currentBal < totalPrice) {
           return showToast("❌ Số dư không đủ! Hãy vào mục Nạp Tiền.");
@@ -3098,6 +3474,14 @@
             const nowIso = new Date().toISOString();
 
             persistUserBalance(state.currentUser.username, updatedBalance);
+            recordBalanceChange(state.currentUser.username, {
+              oldBalance: currentBal,
+              newBalance: updatedBalance,
+              reason: `Thanh toán đơn #${orderCode}`,
+              note: `${totalRobux.toLocaleString("vi-VN")} R$ • Gift ${state.giftMode === "online" ? "Online" : "Offline"}`,
+              at: nowIso
+            });
+
             const orders = getOrdersStore();
             orders.unshift({
               id: Date.now(),
@@ -3262,6 +3646,7 @@
           const newUser = { username, passwordHash, balance: 0 };
           users.push(newUser);
           saveUsersStore(users);
+          touchBalanceCycle(username, Date.now());
           setLoggedInUser(newUser, true);
           $("formRegister").reset();
           if ($("regUserStatus")) $("regUserStatus").innerHTML = "";
@@ -3338,7 +3723,7 @@
           return showToast(`❌ Số Robux phải từ ${state.live.minOrder} đến ${maxAllowed.toLocaleString("vi-VN")} R$!`);
         }
 
-        const totalPrice = rbx * getActivePricing().price;
+        const totalPrice = applyRankDiscount(rbx * getActivePricing().price);
         const currentBal = Number(state.currentUser.balance || 0);
         if (currentBal < totalPrice) return showToast("❌ Số dư không đủ! Hãy vào Nạp Tiền.");
 
@@ -3369,6 +3754,14 @@
             const nowIso = new Date().toISOString();
 
             persistUserBalance(state.currentUser.username, updatedBalance);
+            recordBalanceChange(state.currentUser.username, {
+              oldBalance: currentBal,
+              newBalance: updatedBalance,
+              reason: `Thanh toán đơn #${orderCode}`,
+              note: `${rbx.toLocaleString("vi-VN")} R$ • ${state.service}`,
+              at: nowIso
+            });
+
             state.live.stockPublic = Math.max(0, Number(state.live.stockPublic) - rbx);
             renderLiveMetrics(false);
 
