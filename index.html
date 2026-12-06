@@ -1110,7 +1110,7 @@
       if ($("giftSummaryVnd")) $("giftSummaryVnd").textContent = formatVND(totalVnd);
     }
 
-    function renderGiftPassesList() {
+        function renderGiftPassesList() {
       const box = $("giftPassesList");
       if (!box) return;
       const keyword = String($("giftPassFilter")?.value || "").trim().toLowerCase();
@@ -1124,18 +1124,25 @@
       }
 
       const unitVnd = state.live.pricePerRobux || 262;
+      const fallbackIcon = state.giftGame?.thumbnailUrl || getFallbackKittySvg();
+
       box.innerHTML = filtered.map(gp => {
         const isAct = String(state.giftSelectedPassId) === String(gp.id);
         const passRobux = typeof gp.price === "number" && gp.price > 0 ? gp.price : 0;
         const vndEst = passRobux * unitVnd;
+        const iconSrc = gp.iconUrl || fallbackIcon;
+
         return `
           <div class="gp-item-card ${isAct ? "active" : ""}" data-pick-gift-pass="${escapeHtml(gp.id)}" data-gp-name="${escapeHtml(gp.name)}" data-gp-price="${passRobux}">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div>
-                <div class="gp-item-title">${escapeHtml(gp.name)}</div>
-                <div style="font-size:11px; color:var(--muted);">ID: ${escapeHtml(gp.id)}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                <img src="${escapeHtml(iconSrc)}" onerror="this.src='${fallbackIcon}'" class="game-pick-thumb" alt="" />
+                <div style="min-width:0;">
+                  <div class="gp-item-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(gp.name)}</div>
+                  <div style="font-size:11px; color:var(--muted);">ID: ${escapeHtml(gp.id)}</div>
+                </div>
               </div>
-              <span class="gp-pass-pill">${passRobux > 0 ? `${passRobux.toLocaleString("vi-VN")} R$` : "Tùy chỉnh"}</span>
+              <span class="gp-pass-pill" style="flex-shrink:0;">${passRobux > 0 ? `${passRobux.toLocaleString("vi-VN")} R$` : "Tùy chỉnh"}</span>
             </div>
             <div class="gp-item-footer">
               <span class="gp-net-label">${gp.isForSale === false ? "Kiểm tra giá khi đặt" : "Đang mở bán"}</span>
