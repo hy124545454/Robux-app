@@ -112,6 +112,116 @@ export default async function handler(req, res) {
     return res.status(200).json({ type: 1 });
   }
 
+  // =========================================================
+  // XỬ LÝ SLASH COMMAND /rep (TRẢ LỜI KHÁCH HÀNG TRÊN WEB)
+  // =========================================================
+  if (interaction.type === 2 && interaction.data?.name === "rep") {
+    const adminDiscordId = String(process.env.DISCORD_ADMIN_USER_ID || "").trim();
+    const callerId = String(interaction.member?.user?.id || interaction.user?.id || "").trim();
+
+    if (adminDiscordId && callerId !== adminDiscordId) {
+      return res.status(200).json({
+        type: 4,
+        data: {
+          content: "❌ Bạn không có quyền sử dụng lệnh trả lời khách hàng.",
+          flags: 64
+        }
+      });
+    }
+
+    const options = Array.isArray(interaction.data.options) ? interaction.data.options : [];
+    const threadId = String(options.find(o => o.name === "thread")?.value || "").trim();
+    const replyText = String(options.find(o => o.name === "noidung")?.value || "").trim();
+
+    if (!threadId || !replyText) {
+      return res.status(200).json({
+        type: 4,
+        data: {
+          content: "⚠️ Thiếu mã phòng (`thread`) hoặc nội dung trả lời (`noidung`).",
+          flags: 64
+        }
+      });
+    }
+
+    const supabaseUrl = String(process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co").trim();
+    const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+
+    if (!serviceKey) {
+      return res.status(200).json({
+        type: 4,
+        data: {
+          content: "❌ Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel.",
+          flags: 64
+        }
+      });
+    }
+
+    try {
+      const nowIso = new Date().toISOString();
+
+      // 1. Lưu tin nhắn của Admin vào bảng support_messages
+      const insertRes = await fetch(`${supabaseUrl}/rest/v1/support_messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({
+          thread_id: threadId,
+          sender_role: "admin",
+          sender_name: "Admin Khang Hy",
+          message: replyText
+        })
+      });
+
+      if (!insertRes.ok) {
+        const errTxt = await insertRes.text().catch(() => "");
+        return res.status(200).json({
+          type: 4,
+          data: {
+            content: `❌ Lỗi gửi tin nhắn lên web (${insertRes.status}): ${errTxt}`,
+            flags: 64
+          }
+        });
+      }
+
+      // 2. Tự động cập nhật trạng thái "Đã xem" (seen_at) cho tin nhắn của khách
+      await fetch(
+        `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(threadId)}&sender_role=eq.user&seen_at=is.null`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({ seen_at: nowIso })
+        }
+      ).catch(() => {});
+
+      return res.status(200).json({
+        type: 4,
+        data: {
+          content: `✅ Đã gửi tới phòng \`${threadId}\`:\n> ${replyText}`
+        }
+      });
+    } catch (err) {
+      return res.status(200).json({
+        type: 4,
+        data: {
+          content: `❌ Lỗi kết nối: ${err.message || "Unknown error"}`,
+          flags: 64
+        }
+      });
+    }
+  }
+
+  // =========================================================
+  // XỬ LÝ NÚT BẤM DUYỆT ĐƠN HÀNG (GIỮ NGUYÊN)
+  // =========================================================
   if (interaction.type === 3) {
     const customId = String(interaction.data?.custom_id || "");
     const parts = customId.split(":");
