@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin CSKH • Khang Hy Roblox</title>
+  <style>
+    :root {
+      --bg: #140a12;
+      --surface: #241220;
+      --surface-2: #33192d;
+      --border: #562c4d;
+      --text: #fff6fb;
+      --muted: #d69ec0;
+      --primary: #ff69b4;
+      --accent: #34d399;
+      --danger: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+    .pin-gate {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-box {
+      width: 100%; max-width: 360px; background: var(--surface);
+      border: 1.5px solid var(--primary); border-radius: 20px; padding: 22px; text-align: center;
+    }
+    .layout {
+      display: grid; grid-template-columns: 300px 1fr; height: 100vh;
+    }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar.hidden-mobile { display: none; }
+      .chat-area.hidden-mobile { display: none; }
+    }
+    .sidebar {
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .sidebar-header {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800;
+    }
+    .thread-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .thread-item {
+      padding: 11px 12px; border-radius: 14px; background: var(--surface-2);
+      border: 1px solid var(--border); cursor: pointer; text-align: left; color: var(--text);
+    }
+    .thread-item.active { border-color: var(--primary); background: rgba(255, 105, 180, 0.18); }
+    .thread-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+    .thread-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-new {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: var(--primary); color: #fff; font-weight: 800;
+    }
+
+    .chat-area { display: flex; flex-direction: column; height: 100vh; background: var(--bg); }
+    .chat-header {
+      padding: 13px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .messages-box {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .msg-bubble {
+      max-width: 78%; padding: 10px 13px; border-radius: 15px; font-size: 13.5px; line-height: 1.45;
+      word-break: break-word;
+    }
+    .msg-user {
+      align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .msg-admin {
+      align-self: flex-end; background: rgba(255, 105, 180, 0.22); border: 1px solid var(--primary);
+    }
+    .msg-meta { font-size: 11px; font-weight: 700; margin-bottom: 3px; color: var(--muted); }
+    .reply-bar {
+      padding: 12px; background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+    input {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 14px; outline: none;
+    }
+    button {
+      padding: 10px 15px; border-radius: 12px; border: none; background: var(--primary);
+      color: #fff; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <div class="pin-gate" id="pinGate">
+    <div class="pin-box">
+      <div style="font-size:22px; margin-bottom:6px;">🔐</div>
+      <div style="font-size:16px; font-weight:800; margin-bottom:4px;">Khu Vực Admin CSKH</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Nhập mã PIN quản trị để mở danh sách chat riêng</div>
+      <form id="pinForm">
+        <input type="password" id="pinInput" placeholder="Nhập mã PIN..." style="margin-bottom:10px; text-align:center;" required />
+        <button type="submit" style="width:100%;">Mở Bảng Chat</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebarPanel">
+      <div class="sidebar-header">
+        <span>🎀 Phòng Chat Khách</span>
+        <button type="button" class="btn-ghost" id="btnRefreshAll" style="padding:6px 10px; font-size:12px;">↻ Làm mới</button>
+      </div>
+      <div class="thread-list" id="threadList">
+        <div style="padding:14px; font-size:13px; color:var(--muted);">Đang tải danh sách phòng chat...</div>
+      </div>
+    </aside>
+
+    <section class="chat-area hidden-mobile" id="chatAreaPanel">
+      <div class="chat-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn-ghost" id="btnMobileBack" style="padding:6px 10px;">←</button>
+          <div>
+            <div style="font-weight:800; font-size:14px;" id="activeThreadTitle">Chọn một khách hàng bên trái</div>
+            <div style="font-size:11px; color:var(--accent);" id="activeThreadId">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="messages-box" id="adminMessagesBox">
+        <div style="color:var(--muted); font-size:13px;">Chưa chọn cuộc trò chuyện nào.</div>
+      </div>
+
+      <form class="reply-bar" id="adminReplyForm">
+        <input type="text" id="adminReplyInput" placeholder="Nhập tin nhắn trả lời khách..." disabled required />
+        <button type="submit" id="btnSendReply" disabled>Gửi Trả Lời</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
+    const ADMIN_PIN = "220410"; // Đổi mã PIN Admin của bạn tại đây
+
+    let allMessages = [];
+    let selectedThreadId = null;
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const p = n => String(n).padStart(2, "0");
+      return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
+    }
+
+    async function fetchAllThreads() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/support_messages?select=*&order=created_at.asc`,
+          {
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+            cache: "no-store"
+          }
+        );
+        if (!res.ok) return;
+        allMessages = await res.json();
+        renderThreadSidebar();
+        if (selectedThreadId) renderActiveThread();
+      } catch {}
+    }
+
+    function renderThreadSidebar() {
+      const map = new Map();
+      for (const m of allMessages) {
+        if (!map.has(m.thread_id)) {
+          map.set(m.thread_id, {
+            thread_id: m.thread_id,
+            customerName: m.sender_role === "user" ? m.sender_name : m.thread_id,
+            lastMsg: m
+          });
+        } else {
+          const item = map.get(m.thread_id);
+          if (m.sender_role === "user" && m.sender_name) item.customerName = m.sender_name;
+          item.lastMsg = m;
+        }
+      }
+
+      const threads = Array.from(map.values()).sort(
+        (a, b) => new Date(b.lastMsg.created_at) - new Date(a.lastMsg.created_at)
+      );
+
+      if (!threads.length) {
+        $("threadList").innerHTML = `<div style="padding:14px; font-size:13px; color:var(--muted);">Chưa có khách nào nhắn tin.</div>`;
+        return;
+      }
+
+      $("threadList").innerHTML = threads.map(t => {
+        const isAct = t.thread_id === selectedThreadId;
+        const needReply = t.lastMsg.sender_role === "user";
+        return `
+          <button type="button" class="thread-item ${isAct ? "active" : ""}" data-thread="${esc(t.thread_id)}">
+            <div class="thread-top">
+              <span>👤 ${esc(t.customerName)}</span>
+              ${needReply ? `<span class="badge-new">Chờ rep</span>` : `<span style="font-size:11px; color:var(--muted);">${fmtTime(t.lastMsg.created_at)}</span>`}
+            </div>
+            <div class="thread-preview">${t.lastMsg.sender_role === "admin" ? "Bạn: " : ""}${esc(t.lastMsg.message)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderActiveThread() {
+      const msgs = allMessages.filter(m => m.thread_id === selectedThreadId);
+      const userObj = msgs.find(m => m.sender_role === "user");
+      $("activeThreadTitle").textContent = userObj ? `Khách: ${userObj.sender_name}` : selectedThreadId;
+      $("activeThreadId").textContent = `ID phòng: ${selectedThreadId}`;
+      $("adminReplyInput").disabled = false;
+      $("btnSendReply").disabled = false;
+
+      $("adminMessagesBox").innerHTML = msgs.map(m => {
+        const isAdmin = m.sender_role === "admin";
+        return `
+          <div class="msg-bubble ${isAdmin ? "msg-admin" : "msg-user"}">
+            <div class="msg-meta">${esc(m.sender_name)} • ${fmtTime(m.created_at)}</div>
+            <div>${esc(m.message)}</div>
+          </div>
+        `;
+      }).join("");
+      $("adminMessagesBox").scrollTop = $("adminMessagesBox").scrollHeight;
+    }
+
+    $("pinForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if ($("pinInput").value.trim() === ADMIN_PIN) {
+        $("pinGate").style.display = "none";
+        fetchAllThreads();
+        setInterval(fetchAllThreads, 3500);
+      } else {
+        alert("Sai mã PIN Admin!");
+      }
+    });
+
+    $("threadList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-thread]");
+      if (!btn) return;
+      selectedThreadId = btn.getAttribute("data-thread");
+      $("sidebarPanel").classList.add("hidden-mobile");
+      $("chatAreaPanel").classList.remove("hidden-mobile");
+      renderThreadSidebar();
+      renderActiveThread();
+    });
+
+    $("btnMobileBack").addEventListener("click", () => {
+      $("sidebarPanel").classList.remove("hidden-mobile");
+      $("chatAreaPanel").classList.add("hidden-mobile");
+    });
+
+    $("btnRefreshAll").addEventListener("click", fetchAllThreads);
+
+    $("adminReplyForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const text = $("adminReplyInput").value.trim();
+      if (!text || !selectedThreadId) return;
+
+      $("btnSendReply").disabled = true;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/support_messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({
+            thread_id: selectedThreadId,
+            sender_role: "admin",
+            sender_name: "Admin Khang Hy",
+            message: text
+          })
+        });
+        if (res.ok) {
+          $("adminReplyInput").value = "";
+          await fetchAllThreads();
+        }
+      } finally {
+        $("btnSendReply").disabled = false;
+        $("adminReplyInput").focus();
+      }
+    });
+  </script>
+</body>
+</html>
