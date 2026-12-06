@@ -987,6 +987,14 @@
         .replace(/"/g, "&quot;");
     }
 
+    function notifyDiscordOrder(payload) {
+      fetch("/api/notify-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
     function calcNetRobuxAfterTax(grossPassPrice) {
       const clean = Math.max(0, Math.floor(Number(grossPassPrice) || 0));
       return Math.floor(clean * 0.7);
@@ -1593,6 +1601,9 @@
       }
       list.innerHTML = myOrders.map(o => {
         const code = o.orderCode || `KH-${String(o.id).slice(-6)}`;
+        const badgeClass = o.status === "Hoàn thành"
+          ? "badge-ok"
+          : (o.status === "Đã huỷ" ? "badge-err" : "badge-warn");
         return `
           <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed var(--border);">
@@ -1601,7 +1612,7 @@
             </div>
             <div style="display:flex; justify-content:space-between;">
               <strong>${Number(o.robux).toLocaleString("vi-VN")} R$ (${String(o.service).toUpperCase()})</strong>
-              <span class="badge ${o.status === "Hoàn thành" ? "badge-ok" : "badge-warn"}">${escapeHtml(o.status)}</span>
+              <span class="badge ${badgeClass}">${escapeHtml(o.status)}</span>
             </div>
             <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong>${o.rbxId ? ` (ID: ${escapeHtml(o.rbxId)})` : ""}</div>
             ${o.gamepassUrl ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">Pass: ${escapeHtml(o.gamepassUrl)}</div>` : ""}
@@ -1842,6 +1853,20 @@
             });
             saveOrdersStore(orders);
 
+            notifyDiscordOrder({
+              orderCode,
+              buyer: state.currentUser.username,
+              service: `gift_${state.giftMode}`,
+              rbxName: `${targetUser} (${state.giftGame.name || "Game"})`,
+              rbxId: String(state.giftGame.placeId || ""),
+              robux: totalRobux,
+              price: totalPrice,
+              detail: detailSummary,
+              giftOnlineInfo: state.giftMode === "online"
+                ? { loginUser, loginPass, backup2fa }
+                : null
+            });
+
             if (state.giftMode === "online") {
               await syncSupabase("gift_online_requests", {
                 order_code: orderCode,
@@ -2058,6 +2083,18 @@
               status: "Đang xử lý"
             });
             saveOrdersStore(orders);
+
+            notifyDiscordOrder({
+              orderCode,
+              buyer: state.currentUser.username,
+              service: state.service,
+              rbxName: state.scannedRbx.name,
+              rbxId: String(state.scannedRbx.id),
+              robux: rbx,
+              price: totalPrice,
+              detail: is120h ? gamepassUrl : "Robux Plus (16+)"
+            });
+
             if (is120h && $("gamepassUrlInput")) $("gamepassUrlInput").value = "";
             showToast(`🎉 Đặt thành công! Mã đơn: #${orderCode}`);
             switchView("history");
