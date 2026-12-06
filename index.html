@@ -167,7 +167,6 @@
       transition: border-color 0.25s var(--morph-ease), box-shadow 0.25s var(--morph-ease);
     }
 
-    /* LƯỚI Ô DỊCH VỤ */
     .catalog-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -231,7 +230,6 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;
     }
 
-    /* THẺ ĐƠN HÀNG & CHI TIẾT ĐƠN HÀNG */
     .order-item-card {
       padding: 13px;
       border: 1px solid var(--border);
@@ -302,7 +300,6 @@
     .progress-step-title { font-size: 12px; font-weight: 800; }
     .progress-step-time { font-size: 11px; color: var(--muted); }
 
-    /* NÚT & KHUNG CHAT RIÊNG TƯ CSKH */
     .cskh-fab {
       position: fixed;
       right: 16px;
@@ -344,7 +341,6 @@
     }
     .cskh-panel.open { display: block; }
 
-    /* NÚT LIÊN HỆ DISCORD PHÍA DƯỚI CÙNG WEB */
     .footer-discord-wrap {
       max-width: 540px;
       margin: 6px auto 18px;
@@ -1581,7 +1577,6 @@
     </div>
   </div>
 
-  <!-- NÚT NỔI & KHUNG CHAT RIÊNG TƯ USER <-> ADMIN -->
   <button type="button" class="cskh-fab" id="btnToggleCskh" title="Chat riêng với Admin">💬</button>
 
   <div class="cskh-panel" id="cskhPanel">
@@ -1620,7 +1615,6 @@
     </button>
   </nav>
 
-  <!-- NÚT LIÊN HỆ DISCORD DƯỚI CÙNG -->
   <div class="footer-discord-wrap">
     <a href="https://discord.gg/UnZaj4EuNf" target="_blank" rel="noopener" class="footer-discord-btn">
       <span>💬</span>
@@ -3077,7 +3071,7 @@
         });
       });
 
-      /* ================= CHAT RIÊNG TƯ USER <-> ADMIN (DISCORD /rep) ================= */
+      /* ================= CHAT RIÊNG TƯ USER <-> ADMIN (RPC + DISCORD /rep) ================= */
       function getSupportThreadId() {
         if (state.currentUser?.username) {
           return `user_${String(state.currentUser.username).trim().toLowerCase()}`;
@@ -3138,13 +3132,16 @@
       async function loadSupportMessages() {
         const threadId = getSupportThreadId();
         try {
-          const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(threadId)}&order=created_at.asc`,
-            {
-              headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-              cache: "no-store"
-            }
-          );
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_support_thread`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify({ p_thread_id: threadId }),
+            cache: "no-store"
+          });
           if (!res.ok) return;
           const rows = await res.json();
           renderSupportMessages(rows);
@@ -3176,27 +3173,38 @@
           btn.textContent = "...";
         }
         try {
-          const ok = await syncSupabase("support_messages", {
-            thread_id: threadId,
-            sender_role: "user",
-            sender_name: senderName,
-            message: text
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/send_support_message`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify({
+              p_thread_id: threadId,
+              p_sender_name: senderName,
+              p_message: text
+            })
           });
-          if (ok && inp) {
-            const sentText = text;
-            inp.value = "";
-            await loadSupportMessages();
-
-            fetch("/api/cskh-chat", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                threadId,
-                senderName,
-                message: sentText
-              })
-            }).catch(() => {});
+          if (!res.ok) {
+            showToast(`⚠️ Lỗi gửi tin nhắn (${res.status})`);
+            return;
           }
+
+          inp.value = "";
+          await loadSupportMessages();
+
+          fetch("/api/cskh-chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              threadId,
+              senderName,
+              message: text
+            })
+          }).catch(() => {});
+        } catch {
+          showToast("⚠️ Không kết nối được máy chủ!");
         } finally {
           if (btn) {
             btn.disabled = false;
