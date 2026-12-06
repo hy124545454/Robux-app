@@ -108,7 +108,7 @@
       will-change: transform, opacity;
     }
 
-    button, input { font-family: inherit; touch-action: manipulation; }
+    button, input, select { font-family: inherit; touch-action: manipulation; }
 
     .topbar {
       position: sticky; top: 0; z-index: 50;
@@ -863,62 +863,120 @@
     <section id="view-topup" class="view-section">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong>🎀 Nạp Tiền Qua VietQR</strong>
+          <strong>🎀 Nạp Tiền Vào Tài Khoản</strong>
           <button type="button" class="icon-btn" id="btnRefreshBalance" style="font-size:11px; padding:5px 9px;">↻ Cập nhật số dư</button>
         </div>
         <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
           Số dư hiện tại: <strong style="color:var(--accent); font-size:15px;" id="topupBalanceDisplay">0đ</strong>
         </p>
 
-        <div class="form-group">
-          <label class="form-label">Chọn hoặc nhập số tiền muốn nạp (VNĐ)</label>
-          <div class="pkg-grid" style="margin-bottom:8px;">
-            <button type="button" class="icon-btn selected" style="padding:11px;" data-qr-amount="20000">20.000đ</button>
-            <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="50000">50.000đ</button>
-            <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="100000">100.000đ</button>
-            <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="200000">200.000đ</button>
-          </div>
-          <input type="number" id="customQrAmount" class="form-input" value="20000" min="10000" step="1000" placeholder="Nhập số tiền khác (tối thiểu 10.000đ)..." />
+        <div class="auth-tabs" style="margin-bottom:14px;">
+          <button type="button" class="auth-tab active" id="tabTopupBank">🏦 Chuyển Khoản (100%)</button>
+          <button type="button" class="auth-tab" id="tabTopupCard">💳 Nạp Thẻ Cào</button>
         </div>
 
-        <div class="qr-box">
-          <img id="vietqrImg" class="qr-img" src="" alt="Mã VietQR chuyển khoản" />
-          <div style="font-size:12px; font-weight:700; color:#1e293b;">Quét mã bằng App Ngân hàng bất kỳ</div>
-          <div style="font-size:11px; color:#64748b;">Tự động cộng tiền sau 5–15 giây khi chuyển đúng nội dung</div>
-        </div>
-
-        <div class="bank-detail-box">
-          <div class="bank-row">
-            <span style="color:var(--muted);">Ngân hàng</span>
-            <strong id="dispBankId">MB</strong>
+        <!-- PANEL 1: VIETQR -->
+        <div id="panelTopupBank" class="morph-sub-enter">
+          <div class="form-group">
+            <label class="form-label">Chọn hoặc nhập số tiền muốn nạp (VNĐ)</label>
+            <div class="pkg-grid" style="margin-bottom:8px;">
+              <button type="button" class="icon-btn selected" style="padding:11px;" data-qr-amount="20000">20.000đ</button>
+              <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="50000">50.000đ</button>
+              <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="100000">100.000đ</button>
+              <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="200000">200.000đ</button>
+            </div>
+            <input type="number" id="customQrAmount" class="form-input" value="20000" min="10000" step="1000" placeholder="Nhập số tiền khác (tối thiểu 10.000đ)..." />
           </div>
-          <div class="bank-row">
-            <span style="color:var(--muted);">Số tài khoản</span>
-            <div>
-              <strong id="dispBankAcc">04566002732468</strong>
-              <button type="button" class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyAcc">Copy</button>
+
+          <div class="qr-box">
+            <img id="vietqrImg" class="qr-img" src="" alt="Mã VietQR chuyển khoản" />
+            <div style="font-size:12px; font-weight:700; color:#1e293b;">Quét mã bằng App Ngân hàng bất kỳ</div>
+            <div style="font-size:11px; color:#64748b;">Tự động cộng tiền sau 5–15 giây khi chuyển đúng nội dung</div>
+          </div>
+
+          <div class="bank-detail-box">
+            <div class="bank-row">
+              <span style="color:var(--muted);">Ngân hàng</span>
+              <strong id="dispBankId">MB</strong>
+            </div>
+            <div class="bank-row">
+              <span style="color:var(--muted);">Số tài khoản</span>
+              <div>
+                <strong id="dispBankAcc">04566002732468</strong>
+                <button type="button" class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyAcc">Copy</button>
+              </div>
+            </div>
+            <div class="bank-row">
+              <span style="color:var(--muted);">Chủ tài khoản</span>
+              <strong id="dispBankOwner">TRAN KHANG HY</strong>
+            </div>
+            <div class="bank-row">
+              <span style="color:var(--muted);">Nội dung CK</span>
+              <div>
+                <strong style="color:var(--warning);" id="dispTransferMemo">NAP KHACH</strong>
+                <button type="button" class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyMemo">Copy</button>
+              </div>
             </div>
           </div>
-          <div class="bank-row">
-            <span style="color:var(--muted);">Chủ tài khoản</span>
-            <strong id="dispBankOwner">TRAN KHANG HY</strong>
-          </div>
-          <div class="bank-row">
-            <span style="color:var(--muted);">Nội dung CK</span>
-            <div>
-              <strong style="color:var(--warning);" id="dispTransferMemo">NAP KHACH</strong>
-              <button type="button" class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyMemo">Copy</button>
-            </div>
-          </div>
+
+          <button type="button" class="btn-primary" id="btnConfirmTransfer" style="background:var(--accent);">
+            🔄 Kiểm Tra Đã Nhận Tiền
+          </button>
         </div>
 
-        <button type="button" class="btn-primary" id="btnConfirmTransfer" style="background:var(--accent);">
-          🔄 Kiểm Tra Đã Nhận Tiền
-        </button>
+        <!-- PANEL 2: NẠP THẺ CÀO -->
+        <form id="panelTopupCard" style="display:none;" class="morph-sub-enter">
+          <div class="tax-notice-banner" style="margin-bottom:12px;">
+            <div>⚠️ <strong>Lưu ý quan trọng:</strong> Chọn <strong>sai mệnh giá</strong> sẽ bị mất thẻ (không hoàn tiền).</div>
+            <div>• Chiết khấu: Viettel / Garena nhận <strong>80%</strong> • Vina <strong>79%</strong> • Mobi <strong>78%</strong> • Zing <strong>82%</strong>.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Chọn loại thẻ</label>
+            <select id="cardTelco" class="form-input" required>
+              <option value="VIETTEL">Viettel (Nhận 80%)</option>
+              <option value="GARENA">Garena (Nhận 80%)</option>
+              <option value="ZING">Zing (Nhận 82%)</option>
+              <option value="VINAPHONE">Vinaphone (Nhận 79%)</option>
+              <option value="MOBIFONE">Mobifone (Nhận 78%)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Chọn mệnh giá thẻ *</label>
+            <select id="cardAmount" class="form-input" required>
+              <option value="10000">10.000đ</option>
+              <option value="20000" selected>20.000đ</option>
+              <option value="30000">30.000đ</option>
+              <option value="50000">50.000đ</option>
+              <option value="100000">100.000đ</option>
+              <option value="200000">200.000đ</option>
+              <option value="300000">300.000đ</option>
+              <option value="500000">500.000đ</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Số Seri thẻ *</label>
+            <input type="text" id="cardSerial" class="form-input" placeholder="Nhập số seri in trên thẻ..." required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mã thẻ cào *</label>
+            <input type="text" id="cardCode" class="form-input" placeholder="Nhập mã số nạp tiền..." required />
+          </div>
+
+          <div style="padding:11px 12px; border-radius:12px; background:var(--surface-2); border:1px dashed var(--border); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12.5px; color:var(--muted);">Số tiền thực nhận vào web:</span>
+            <strong style="font-size:16px; color:var(--accent);" id="cardNetReceive">16.000 đ</strong>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btnSubmitCard">Gửi Thẻ Nạp Ngay</button>
+        </form>
       </div>
 
       <div class="card">
-        <div style="font-weight:700; margin-bottom:10px;">Lịch Sử Nạp Tiền</div>
+        <div style="font-weight:700; margin-bottom:10px;">Lịch Sử Nạp Tiền (Ngân Hàng & Thẻ Cào)</div>
         <div id="topupHistoryList" style="font-size:13px; color:var(--muted);">Chưa có giao dịch nạp nào.</div>
       </div>
     </section>
@@ -987,7 +1045,7 @@
       </div>
 
       <button type="button" class="drawer-item active" data-nav="home">🏠 Trang Chủ & Mua Robux</button>
-      <button type="button" class="drawer-item" data-nav="topup">💳 Nạp Tiền VietQR</button>
+      <button type="button" class="drawer-item" data-nav="topup">💳 Nạp Tiền VietQR & Card</button>
       <button type="button" class="drawer-item" data-nav="history">🧾 Lịch Sử Mua Hàng</button>
       <button type="button" class="drawer-item" data-nav="profile">👤 Thông Tin Cá Nhân</button>
       <button type="button" class="drawer-item" data-nav="security">🛡️ Bảo Mật Tài Khoản</button>
@@ -1093,6 +1151,14 @@
     const BANK_OWNER = "TRAN KHANG HY";
     const REMEMBER_USER_KEY = "khanghyroblox_remembered_user";
     const REMEMBER_FLAG_KEY = "khanghyroblox_remember_flag";
+
+    const CARD_RATES = {
+      VIETTEL: 0.80,
+      MOBIFONE: 0.78,
+      VINAPHONE: 0.79,
+      ZING: 0.82,
+      GARENA: 0.80
+    };
 
     const state = {
       service: "plus",
@@ -1717,6 +1783,14 @@
       }
     }
 
+    function updateCardNetPreview() {
+      const telco = $("cardTelco")?.value || "VIETTEL";
+      const amt = Number($("cardAmount")?.value || 0);
+      const rate = CARD_RATES[telco] || 0.78;
+      const net = Math.floor(amt * rate);
+      if ($("cardNetReceive")) $("cardNetReceive").textContent = formatVND(net);
+    }
+
     function renderTopupHistory(list) {
       const box = $("topupHistoryList");
       if (!box) return;
@@ -1733,10 +1807,10 @@
         return `
           <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>+${formatVND(item.amount)} (VietQR)</strong>
+              <strong>+${formatVND(item.amount)}</strong>
               <span class="badge ${isDone ? "badge-ok" : "badge-warn"}">${escapeHtml(item.status)}</span>
             </div>
-            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Nội dung: ${escapeHtml(item.detail)}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Chi tiết: ${escapeHtml(item.detail)}</div>
           </div>
         `;
       }).join("");
@@ -1868,6 +1942,7 @@
       updateUserUI();
       if (viewName === "topup") {
         updateVietQR();
+        updateCardNetPreview();
         syncFromCloud();
       }
       if (viewName === "history") syncFromCloud();
@@ -1960,6 +2035,7 @@
       renderLiveMetrics(false);
       fetchLiveMetrics();
       updateVietQR();
+      updateCardNetPreview();
 
       const remFlag = localStorage.getItem(REMEMBER_FLAG_KEY) === "1";
       const remUser = localStorage.getItem(REMEMBER_USER_KEY) || "";
@@ -2003,6 +2079,75 @@
         } else if (state.currentUser?.username) {
           localStorage.setItem(REMEMBER_FLAG_KEY, "1");
           localStorage.setItem(REMEMBER_USER_KEY, state.currentUser.username);
+        }
+      });
+
+      $("tabTopupBank")?.addEventListener("click", () => {
+        $("tabTopupBank").classList.add("active");
+        $("tabTopupCard")?.classList.remove("active");
+        if ($("panelTopupBank")) {
+          $("panelTopupBank").style.display = "block";
+          triggerMorph($("panelTopupBank"), "morph-sub-enter");
+        }
+        if ($("panelTopupCard")) $("panelTopupCard").style.display = "none";
+      });
+
+      $("tabTopupCard")?.addEventListener("click", () => {
+        $("tabTopupCard").classList.add("active");
+        $("tabTopupBank")?.classList.remove("active");
+        if ($("panelTopupCard")) {
+          $("panelTopupCard").style.display = "block";
+          triggerMorph($("panelTopupCard"), "morph-sub-enter");
+        }
+        if ($("panelTopupBank")) $("panelTopupBank").style.display = "none";
+        updateCardNetPreview();
+      });
+
+      $("cardTelco")?.addEventListener("change", updateCardNetPreview);
+      $("cardAmount")?.addEventListener("change", updateCardNetPreview);
+
+      $("panelTopupCard")?.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!state.currentUser) {
+          $("authOverlay")?.classList.add("open");
+          return showToast("Vui lòng đăng nhập trước khi nạp thẻ!");
+        }
+
+        const btn = $("btnSubmitCard");
+        const telco = $("cardTelco").value;
+        const amount = Number($("cardAmount").value);
+        const serial = $("cardSerial").value.trim();
+        const code = $("cardCode").value.trim();
+
+        if (!serial || !code) return showToast("Vui lòng nhập đủ Số Seri và Mã thẻ!");
+
+        btn.disabled = true;
+        btn.textContent = "Đang gửi thẻ...";
+
+        try {
+          const res = await fetch("/api/card-topup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: state.currentUser.username,
+              telco,
+              amount,
+              serial,
+              code
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            return showToast(`❌ ${data.error || "Nạp thẻ thất bại!"}`);
+          }
+
+          $("panelTopupCard").reset();
+          updateCardNetPreview();
+          showToast(`✅ ${data.message}`);
+          await syncFromCloud();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Gửi Thẻ Nạp Ngay";
         }
       });
 
