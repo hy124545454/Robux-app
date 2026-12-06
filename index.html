@@ -3,2332 +3,1249 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Khang Hy Roblox • Hello Kitty Robux Store</title>
+  <title>Khang Hy Roblox • Hệ Thống Bán Robux & Gift Pass Tự Động</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #180c15;
-      --surface: rgba(38, 19, 34, 0.94);
-      --surface-2: rgba(53, 27, 48, 0.96);
-      --border: #562c4d;
+      --bg: #160b14;
+      --surface: rgba(36, 18, 32, 0.94);
+      --surface-2: rgba(52, 26, 46, 0.96);
+      --surface-3: rgba(68, 34, 60, 0.9);
+      --border: #592d4f;
       --text: #fff6fb;
       --muted: #e3b0cf;
       --primary: #ff69b4;
-      --primary-2: #ff8dc7;
+      --primary-2: #ff94ca;
       --accent: #34d399;
       --danger: #fb7185;
       --warning: #fbbf24;
-      --shadow: 0 12px 30px rgba(255, 105, 180, 0.2);
+      --shadow: 0 14px 34px rgba(255, 105, 180, 0.2);
       --morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    [data-theme="light"] {
-      --bg: #fff4f8;
-      --surface: rgba(255, 255, 255, 0.95);
-      --surface-2: rgba(255, 227, 238, 0.96);
-      --border: #f8b4d0;
-      --text: #3b1128;
-      --muted: #8f496c;
-      --primary: #ec4899;
-      --primary-2: #f472b6;
-      --accent: #059669;
-      --danger: #e11d48;
-      --warning: #d97706;
-      --shadow: 0 10px 25px rgba(236, 72, 153, 0.14);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 105, 180, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(219, 39, 119, 0.14), transparent 45%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 88px;
-      overflow-x: hidden;
-      transition: background 0.25s var(--morph-ease), color 0.25s var(--morph-ease);
+      padding-bottom: 84px;
     }
 
-    .kitty-wallpaper {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-size: cover; background-position: center; opacity: 0.22;
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
     }
 
-    .kitty-bg-layer {
-      position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
-    }
-
-    .kitty-floater {
-      position: absolute; width: 48px; height: 48px; border-radius: 50%;
-      object-fit: cover; opacity: 0.28;
-      filter: drop-shadow(0 4px 10px rgba(255, 105, 180, 0.3));
-      animation: kittyFloat 7s ease-in-out infinite;
-    }
-
-    @keyframes kittyFloat {
-      0%, 100% { transform: translateY(0px) rotate(-6deg); }
-      50% { transform: translateY(-10px) rotate(6deg); }
-    }
-
-    /* MORPH TRANSITIONS */
-    @keyframes morphPanelIn {
-      0% {
-        opacity: 0;
-        transform: translateY(14px) scale(0.972);
-        filter: blur(4px);
-      }
-      65% {
-        opacity: 1;
-        filter: blur(0px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0px);
-      }
-    }
-
-    @keyframes morphCardPop {
-      0% {
-        opacity: 0;
-        transform: translateY(10px) scale(0.965);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .morph-enter {
-      animation: morphPanelIn 0.34s var(--morph-ease) both;
-      will-change: transform, opacity, filter;
-    }
-
-    .morph-sub-enter {
-      animation: morphCardPop 0.26s var(--morph-ease) both;
-      will-change: transform, opacity;
-    }
-
-    button, input { font-family: inherit; touch-action: manipulation; }
-
+    /* TOPBAR */
     .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--surface); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
     }
 
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; white-space: nowrap; }
-    .brand-avatar {
-      width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--primary); background: #fff;
-    }
-    .kitty-pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; padding: 3px 8px; border-radius: 999px;
-      background: rgba(255, 105, 180, 0.2); color: var(--primary-2); font-weight: 800;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .icon-btn {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 11px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 13px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.2s var(--morph-ease), border-color 0.2s var(--morph-ease), background 0.2s var(--morph-ease), box-shadow 0.2s var(--morph-ease);
-    }
-    .icon-btn:active { transform: scale(0.95); }
-    .icon-btn.selected {
-      border-color: var(--primary);
-      background: rgba(236, 72, 153, 0.18);
-      color: var(--primary);
-      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.2);
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #db2777);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: 0 6px 16px rgba(255, 105, 180, 0.35);
     }
 
-    .user-menu-wrap { position: relative; display: none; }
-    .user-menu-wrap.show { display: inline-block; }
-
-    .avatar-trigger {
-      width: 40px; height: 40px; border-radius: 50%; padding: 2px;
-      background: #fff; border: 2px solid var(--primary);
-      cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;
-      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.22);
-      transition: transform 0.22s var(--morph-ease);
-    }
-    .avatar-trigger:active { transform: scale(0.93); }
-    .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-
-    .user-dropdown {
-      position: absolute; top: 48px; right: 0; width: 210px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 6px; box-shadow: var(--shadow);
-      display: none; flex-direction: column; z-index: 80;
-      transform-origin: top right;
-      animation: morphCardPop 0.2s var(--morph-ease) both;
-    }
-    .user-dropdown.open { display: flex; }
-
-    .dd-item {
-      width: 100%; padding: 11px 12px; border: none; background: transparent;
-      color: var(--text); font-size: 14px; font-weight: 600; text-align: left;
-      border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px;
-      transition: background 0.18s var(--morph-ease), color 0.18s var(--morph-ease), transform 0.18s var(--morph-ease);
-    }
-    .dd-item:hover, .dd-item:active { background: var(--surface-2); color: var(--primary); transform: translateX(2px); }
-    .dd-divider { height: 1px; background: var(--border); margin: 4px 6px; }
-    .dd-item.logout { color: var(--danger); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #db2777); color: #fff; border: none;
-      padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
-      transition: transform 0.2s var(--morph-ease), box-shadow 0.2s var(--morph-ease), filter 0.2s var(--morph-ease);
-      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.28);
-    }
-    .btn-primary:active { transform: scale(0.97); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
-
-    .container { position: relative; z-index: 5; max-width: 540px; margin: 0 auto; padding: 14px; }
-    .card {
-      background: var(--surface); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 20px;
-      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
-      transition: border-color 0.25s var(--morph-ease), box-shadow 0.25s var(--morph-ease);
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
 
-    .tabs {
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s var(--morph-ease), border-color 0.2s;
+    }
+
+    .user-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* LIVE METRICS BANNER */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 10px;
+      text-align: center;
+      transition: transform 0.25s var(--morph-ease), border-color 0.25s;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-val.green { color: var(--accent); }
+    .metric-val.pink { color: var(--primary-2); }
+
+    /* MORPH VIEW CONTAINER */
+    .view-panel {
+      display: none;
+      animation: morphSlideIn 0.32s var(--morph-ease) both;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes morphSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+        filter: blur(2px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* SERVICE TABS WITH MORPH PILL */
+    .service-tabs {
       position: relative;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--surface); padding: 6px; border-radius: 18px;
-      border: 1px solid var(--border); margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+
+    .service-tab-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: color 0.25s var(--morph-ease), transform 0.2s var(--morph-ease);
+    }
+
+    .service-tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), #db2777);
+      box-shadow: 0 6px 16px rgba(255, 105, 180, 0.32);
+    }
+
+    .service-tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* CARDS & FORMS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
-    .tab-pill {
-      position: relative;
-      padding: 10px 6px; border-radius: 13px; border: none;
-      background: transparent; color: var(--muted); font-weight: 700; font-size: 12px;
-      text-align: center; cursor: pointer; white-space: nowrap;
-      transition: transform 0.28s var(--morph-ease), color 0.22s var(--morph-ease), background 0.28s var(--morph-ease), box-shadow 0.28s var(--morph-ease);
-    }
-    .tab-pill:active { transform: scale(0.94); }
-    .tab-pill.active {
-      background: linear-gradient(135deg, var(--primary), #db2777);
-      color: #fff;
-      transform: scale(1.02);
-      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.4);
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
 
-    .stat-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
-    .stat-row { display: flex; align-items: center; gap: 14px; }
-    .stat-icon {
-      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
-      background: var(--surface-2); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-      transition: transform 0.25s var(--morph-ease);
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
     }
-    .stat-row:hover .stat-icon { transform: scale(1.06) rotate(-3deg); }
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .stat-value { font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
-    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    .btn-outline-wide {
-      width: 100%; padding: 11px; border-radius: 14px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.2s var(--morph-ease), border-color 0.2s var(--morph-ease);
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 105, 180, 0.16);
+      color: var(--primary-2);
+      border: 1px solid rgba(255, 105, 180, 0.35);
     }
-    .btn-outline-wide:active { transform: scale(0.98); }
 
-    .section-heading { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .section-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: inline-block; }
-    .section-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .badge.ok {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
 
-    .form-group { margin-bottom: 12px; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
     .form-input {
-      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 14px; outline: none;
-      transition: border-color 0.2s var(--morph-ease), box-shadow 0.2s var(--morph-ease);
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+
     .form-input:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.16);
+      box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.18);
     }
 
-    .rbx-result { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); display: none; }
-    .rbx-result.show { display: block; animation: morphCardPop 0.28s var(--morph-ease) both; }
-    .rbx-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .rbx-avatar { width: 58px; height: 58px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); object-fit: cover; flex-shrink: 0; }
-    .rbx-check-circle {
-      width: 26px; height: 26px; border-radius: 50%;
-      background: rgba(52, 211, 153, 0.2); border: 1px solid var(--accent);
-      color: var(--accent); display: inline-flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; flex-shrink: 0;
+    /* QUICK ROBUX PRESETS */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
     }
 
-    .rbx-meta-list {
-      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 8px; font-size: 12px;
-    }
-    .rbx-meta-key { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; color: var(--muted); text-transform: uppercase; }
-    .rbx-meta-val { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 1px; }
-
-    .recent-rbx-wrap { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .recent-rbx-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .recent-rbx-chip {
-      padding: 5px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-      transition: transform 0.2s var(--morph-ease), border-color 0.2s var(--morph-ease), background 0.2s var(--morph-ease);
-    }
-    .recent-rbx-chip:active { transform: scale(0.95); }
-    .recent-rbx-chip:hover, .recent-rbx-chip.active {
-      border-color: var(--primary); color: var(--primary-2); background: rgba(255, 105, 180, 0.14);
-    }
-
-    .tax-guide-box {
-      margin-top: 12px; padding: 12px; border-radius: 16px;
-      background: var(--surface-2); border: 1px solid var(--border); display: none;
-    }
-    .tax-guide-box.show { display: block; animation: morphCardPop 0.28s var(--morph-ease) both; }
-
-    .tax-notice-banner {
-      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
-      background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45);
-      font-size: 12px; line-height: 1.5; color: var(--text);
-    }
-
-    .gp-card-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-    .gp-item-card {
-      padding: 12px 13px; border-radius: 14px; width: 100%; text-align: left;
-      background: var(--surface); border: 1.5px solid var(--border); color: var(--text);
+    .preset-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.22s var(--morph-ease), transform 0.22s var(--morph-ease), background 0.22s var(--morph-ease), box-shadow 0.22s var(--morph-ease);
+      transition: all 0.2s var(--morph-ease);
     }
-    .gp-item-card:active { transform: scale(0.975); }
-    .gp-item-card.active {
+
+    .preset-btn:hover,
+    .preset-btn.selected {
       border-color: var(--primary);
-      background: rgba(255, 105, 180, 0.15);
-      transform: translateY(-1px) scale(1.01);
-      box-shadow: 0 6px 18px rgba(255, 105, 180, 0.24);
-    }
-    .gp-item-title { font-size: 14px; font-weight: 800; color: var(--text); }
-    .gp-pass-pill {
-      display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 8px;
-      background: rgba(255, 105, 180, 0.2); border: 1px solid var(--primary);
-      color: var(--text); font-size: 12px; font-weight: 800;
-    }
-    .gp-item-footer {
-      margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px;
-    }
-    .gp-net-label { color: var(--muted); font-weight: 600; }
-    .gp-vnd-price { font-weight: 800; color: var(--text); font-size: 13px; }
-
-    .game-pick-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 14px; background: var(--surface-2);
-      border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
-      transition: transform 0.2s var(--morph-ease), border-color 0.2s var(--morph-ease);
-    }
-    .game-pick-card:active { transform: scale(0.98); }
-    .game-pick-card:hover { border-color: var(--primary); }
-    .game-pick-thumb {
-      width: 48px; height: 48px; border-radius: 10px; object-fit: cover;
-      background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
+      background: rgba(255, 105, 180, 0.2);
+      color: #fff;
     }
 
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--accent); }
-    .badge-warn { background: rgba(251, 191, 36, 0.18); color: var(--warning); }
-    .badge-err { background: rgba(251, 113, 133, 0.18); color: var(--danger); }
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
 
-    .quick-robux-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
+    .summary-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-2);
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #db2777);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 105, 180, 0.3);
+      transition: transform 0.2s var(--morph-ease), opacity 0.2s;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--primary-2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* AUTH SUB-TABS */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* LIST ITEMS (ORDERS / TOPUPS) */
+    .list-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+
+    .list-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .list-item-meta {
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    /* QR BOX */
     .qr-box {
-      background: #ffffff; color: #0f172a; border-radius: 16px; padding: 14px;
-      text-align: center; margin: 14px 0; border: 2px solid var(--primary);
-    }
-    .qr-img { width: 220px; max-width: 100%; height: auto; border-radius: 10px; display: block; margin: 0 auto 8px; }
-    .bank-detail-box {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; font-size: 13px; margin-bottom: 12px;
-    }
-    .bank-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 7px 0; border-bottom: 1px solid var(--border); gap: 8px;
-    }
-    .bank-row:last-child { border-bottom: none; }
-
-    .overlay-layer {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 90;
-      opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.24s var(--morph-ease), visibility 0.24s var(--morph-ease);
-    }
-    .overlay-layer.open { opacity: 1; visibility: visible; pointer-events: auto; }
-
-    .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 82vw;
-      background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
-      transform: translateX(-100%); transition: transform 0.28s var(--morph-ease);
-      display: flex; flex-direction: column; gap: 8px; z-index: 95;
-    }
-    .overlay-layer.open .drawer { transform: translateX(0); }
-
-    .drawer-item {
-      padding: 11px 12px; border-radius: 10px; background: transparent; border: none; color: var(--text);
-      text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
-      transition: background 0.2s var(--morph-ease), color 0.2s var(--morph-ease), transform 0.2s var(--morph-ease);
-    }
-    .drawer-item:hover, .drawer-item.active { background: var(--surface-2); color: var(--primary); transform: translateX(3px); }
-
-    .modal-box {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95);
-      width: 92%; max-width: 410px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px; z-index: 100; box-shadow: var(--shadow);
-      opacity: 0; transition: transform 0.28s var(--morph-ease), opacity 0.24s var(--morph-ease);
-    }
-    .overlay-layer.open .modal-box {
-      transform: translate(-50%, -50%) scale(1);
-      opacity: 1;
+      text-align: center;
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      margin: 12px auto;
+      max-width: 240px;
     }
 
-    .topup-success-modal {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
-      width: 90%; max-width: 360px; background: var(--surface);
-      border: 2px solid var(--accent); border-radius: 22px;
-      padding: 22px 18px; text-align: center; z-index: 130;
-      box-shadow: 0 18px 40px rgba(52, 211, 153, 0.28);
-      opacity: 0; transition: transform 0.3s var(--morph-ease), opacity 0.24s var(--morph-ease);
-    }
-    .overlay-layer.open .topup-success-modal {
-      transform: translate(-50%, -50%) scale(1);
-      opacity: 1;
-    }
-    .topup-success-icon {
-      width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 12px;
-      background: rgba(52, 211, 153, 0.18); border: 2px solid var(--accent);
-      color: var(--accent); font-size: 30px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
-    .auth-tab { padding: 9px; border: none; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; transition: all 0.22s var(--morph-ease); }
-    .auth-tab.active { background: var(--primary); color: #fff; }
-
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--surface); backdrop-filter: blur(10px); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 12px;
-    }
-    .bottom-btn {
-      background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
-      transition: color 0.2s var(--morph-ease), transform 0.2s var(--morph-ease);
-    }
-    .bottom-btn:active { transform: scale(0.95); }
-    .bottom-btn.active { color: var(--primary); }
-    .bottom-center-avatar {
-      width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--primary);
-      background: #fff; object-fit: cover; margin-top: -16px;
-      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35); cursor: pointer;
-      transition: transform 0.24s var(--morph-ease);
-    }
-    .bottom-center-avatar:active { transform: scale(0.92); }
-
-    .view-section { display: none; }
-    .view-section.active {
+    .qr-box img {
+      width: 100%;
+      height: auto;
       display: block;
-      animation: morphPanelIn 0.34s var(--morph-ease) both;
+      border-radius: 8px;
     }
 
-    .info-row {
-      display: flex; justify-content: space-between; padding: 10px 0;
-      border-bottom: 1px solid var(--border); font-size: 13px;
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(28, 13, 25, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
     }
-    .info-row:last-child { border-bottom: none; }
 
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 2px;
+      cursor: pointer;
+      transition: color 0.2s, transform 0.2s var(--morph-ease);
+    }
+
+    .nav-btn.active {
+      color: var(--primary-2);
+      transform: translateY(-1px);
+    }
+
+    .nav-icon {
+      font-size: 17px;
+    }
+
+    /* TOAST */
     .toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--primary);
-      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      z-index: 120; box-shadow: var(--shadow); display: none; max-width: 92vw; text-align: center;
-      animation: morphCardPop 0.24s var(--morph-ease) both;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--surface-3);
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s var(--morph-ease);
+      z-index: 100;
+      max-width: 92vw;
+      text-align: center;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-
-  <div class="kitty-wallpaper" id="kittyWallpaper"></div>
-  <div class="kitty-bg-layer" id="kittyBgLayer"></div>
   <div id="toast" class="toast"></div>
 
-  <header class="topbar">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button type="button" class="icon-btn" id="btnOpenDrawer">☰</button>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
       <div class="brand">
-        <img id="brandAvatarImg" class="brand-avatar" alt="Avatar Shop" />
-        <span>Khang Hy</span>
-        <span class="kitty-pill">🎀 Kitty</span>
+        <div class="brand-logo">🎀</div>
+        <div>
+          <div class="brand-title">Khang Hy Roblox</div>
+          <div class="brand-sub">Tự động • Uy tín • 24/7</div>
+        </div>
       </div>
-    </div>
-
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button type="button" class="icon-btn" id="btnTheme" title="Đổi giao diện Sáng/Tối">🌓</button>
-      <button type="button" class="icon-btn" data-nav="history" title="Đơn hàng">🛒</button>
-
-      <button type="button" class="icon-btn" id="btnHeaderAuth" style="background:var(--primary); color:#fff; border:none; font-size:12px;">
-        Đăng nhập
+      <button type="button" class="user-pill" id="headerUserPill">
+        <span id="headerUserLabel">Đăng nhập</span>
       </button>
+    </header>
 
-      <div class="user-menu-wrap" id="userMenuWrap">
-        <button type="button" class="avatar-trigger" id="btnAvatarTrigger" aria-label="Tài khoản">
-          <img id="userAvatarImg" class="avatar-img" alt="Avatar tài khoản" />
-        </button>
-
-        <div class="user-dropdown" id="userDropdown">
-          <button type="button" class="dd-item" data-nav="security">🛡️ Bảo Mật</button>
-          <button type="button" class="dd-item" data-nav="topup">💳 Nạp Tiền</button>
-          <button type="button" class="dd-item" data-nav="profile">👤 Thông Tin</button>
-          <button type="button" class="dd-item" data-nav="rank">👑 Cấp Bậc</button>
-          <div class="dd-divider"></div>
-          <button type="button" class="dd-item logout" id="btnDropdownLogout">🚪 Đăng Xuất</button>
-        </div>
+    <!-- LIVE METRICS -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Số dư của bạn</div>
+        <div class="metric-val green" id="liveBalanceText">0 đ</div>
       </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section id="view-home" class="view-section active">
-      <div class="tabs">
-        <button type="button" class="tab-pill active" data-service="plus">💎 Robux Plus</button>
-        <button type="button" class="tab-pill" data-service="120h">⚡ Robux 120h</button>
-        <button type="button" class="tab-pill" data-service="gift">🎁 Gift Pass</button>
+      <div class="metric-card">
+        <div class="metric-label">Kho Robux</div>
+        <div class="metric-val pink" id="liveStockText">Đang tải...</div>
       </div>
-
-      <!-- KHỐI THỐNG KÊ (PLUS & 120H) -->
-      <div id="standardStatsCard" class="card">
-        <div class="stat-list">
-          <div class="stat-row">
-            <div class="stat-icon">🧊</div>
-            <div>
-              <div class="stat-label">Tổng Robux trong kho</div>
-              <div class="stat-value" id="statStockPublic">8.364 R$</div>
-              <div class="stat-sub">Stock public • Tự động cập nhật</div>
-            </div>
-          </div>
-
-          <div class="stat-row">
-            <div class="stat-icon">📦</div>
-            <div>
-              <div class="stat-label">Robux tối đa mỗi giao dịch</div>
-              <div class="stat-value" id="statMaxInstant">3.718 R$</div>
-              <div class="stat-sub">Max instant</div>
-            </div>
-          </div>
-
-          <div class="stat-row">
-            <div class="stat-icon">📶</div>
-            <div>
-              <div class="stat-label" id="statRateLabel">Rate đang chọn (Robux Plus)</div>
-              <div class="stat-value" id="statRateFactor">7.9</div>
-              <div class="stat-sub" id="statPricePerRbx">262 đ / R$ • Không trừ thuế</div>
-            </div>
-          </div>
-
-          <div class="stat-row">
-            <div class="stat-icon">🎚️</div>
-            <div>
-              <div class="stat-label">Giới hạn mỗi đơn</div>
-              <div class="stat-value" id="statOrderLimit">10 - 3.718 R$</div>
-              <div class="stat-sub">Theo rate hiện tại</div>
-            </div>
-          </div>
-        </div>
-
-        <button type="button" class="btn-outline-wide" data-nav="history">🧾 Lịch sử đơn hàng</button>
-      </div>
-
-      <!-- KHỐI QUÉT ACC & ĐẶT ROBUX (PLUS & 120H) -->
-      <div id="standardBuyFlow">
-        <div class="card">
-          <div class="section-heading">
-            <span class="section-dot"></span>
-            <span>Nhập Username</span>
-          </div>
-          <div class="section-sub">Xác minh tài khoản Roblox & quét Gamepass sẵn có</div>
-
-          <div class="form-group">
-            <label class="form-label">Username Roblox</label>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="rbxUsername" class="form-input" placeholder="VD: MiniKangKK2204..." />
-              <button type="button" class="icon-btn" id="btnScanRbx" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
-                🔍 Tìm
-              </button>
-            </div>
-          </div>
-
-          <div id="rbxScanStatus" style="font-size:12px; color:var(--muted);"></div>
-
-          <div id="rbxResultBox" class="rbx-result">
-            <div class="rbx-header">
-              <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-                <img id="rbxAvatar" class="rbx-avatar" src="" alt="Avatar" />
-                <div style="min-width:0;">
-                  <div style="font-weight:800; font-size:15px; word-break:break-word;" id="rbxDisplayName">—</div>
-                  <div style="font-size:12px; color:var(--muted);" id="rbxHandle">@username</div>
-                  <a id="rbxProfileLink" href="#" target="_blank" rel="noopener" style="display:inline-block; font-size:11px; color:var(--primary); margin-top:3px; text-decoration:none;">Xem Profile ↗</a>
-                </div>
-              </div>
-              <span class="rbx-check-circle" id="rbxStatusIcon">✓</span>
-            </div>
-
-            <div class="rbx-meta-list">
-              <div>
-                <div class="rbx-meta-key">ID ROBLOX</div>
-                <div class="rbx-meta-val" id="rbxUserId">—</div>
-              </div>
-              <div>
-                <div class="rbx-meta-key">TÊN HIỂN THỊ</div>
-                <div class="rbx-meta-val" id="rbxNickname">—</div>
-              </div>
-              <div>
-                <div class="rbx-meta-key">TÌM THẤY GAMEPASS</div>
-                <div class="rbx-meta-val" id="rbxPassCount">0</div>
-              </div>
-              <div style="font-size:11px; color:var(--muted);">
-                Ngày tạo: <strong id="rbxCreated">—</strong> • Followers: <strong id="rbxFollowers">—</strong>
-              </div>
-            </div>
-
-            <label id="confirm16Wrap" style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; cursor:pointer;">
-              <input type="checkbox" id="chkVerify16" style="margin-top:2px;" />
-              <span>Tài khoản Roblox từ <strong>16 tuổi trở lên</strong> và đã xác minh tuổi theo quy định của Roblox để nhận Robux Plus.</span>
-            </label>
-          </div>
-
-          <div class="recent-rbx-wrap">
-            <div class="rbx-meta-key" id="recentRbxTitle">TÀI KHOẢN GẦN ĐÂY</div>
-            <div id="recentRbxList" class="recent-rbx-list">
-              <span style="font-size:12px; color:var(--muted);">Chưa có tài khoản Roblox nào được lưu.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="section-heading">
-            <span class="section-dot"></span>
-            <span id="buyBoxTitle">Số Robux Cần Mua (Plus)</span>
-          </div>
-          <div class="section-sub" id="buyLimitHint">Nhập từ 10 đến 3.718 R$</div>
-
-          <div id="plusAmountSection" class="form-group">
-            <label class="form-label" id="robuxInputLabel">Số Robux muốn mua</label>
-            <input type="number" id="customRobuxInput" class="form-input" value="100" min="10" max="3718" placeholder="Nhập số Robux muốn mua..." />
-            <div class="quick-robux-grid">
-              <button type="button" class="icon-btn" data-quickrbx="100">100 R$</button>
-              <button type="button" class="icon-btn" data-quickrbx="250">250 R$</button>
-              <button type="button" class="icon-btn" data-quickrbx="500">500 R$</button>
-              <button type="button" class="icon-btn" data-quickrbx="1000">1.000 R$</button>
-              <button type="button" class="icon-btn" data-quickrbx="2000">2.000 R$</button>
-              <button type="button" class="icon-btn" id="btnMaxRobux" data-quickrbx="max">Tối đa</button>
-            </div>
-          </div>
-
-          <div id="gamepassSection" class="tax-guide-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-              <div>
-                <div style="font-size:14px; font-weight:800;">🎮 Chọn Gamepass</div>
-                <div style="font-size:11px; color:var(--muted);">Bấm vào thẻ Gamepass sẵn có để chọn</div>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="icon-btn" id="btnRescanPass" style="font-size:11px; padding:6px 9px;">🔄 Quét lại</button>
-                <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener" class="icon-btn" style="font-size:11px; padding:6px 9px; text-decoration:none;">➕ Tạo Pass ↗</a>
-              </div>
-            </div>
-
-            <div class="tax-notice-banner">
-              <div>🛡️ Giới hạn mỗi đơn: <strong id="gpLimitText">10 R$ - 10.000 R$</strong>.</div>
-              <div>% Nhận sau thuế <strong>30%</strong> (ví dụ Gamepass 100 R$ nhận 70 R$).</div>
-            </div>
-
-            <div id="autoGamepassStatus"></div>
-
-            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-              <label class="form-label">Link Gamepass đã chọn (hoặc dán link trực tiếp) *</label>
-              <input type="url" id="gamepassUrlInput" class="form-input" placeholder="VD: https://www.roblox.com/game-pass/123456789/..." />
-            </div>
-          </div>
-
-          <div style="margin-top:12px; padding:12px; border-radius:14px; background:var(--surface-2); display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <div style="font-size:12px; color:var(--muted);">Tổng thanh toán</div>
-              <div style="font-size:18px; font-weight:800; color:var(--accent);" id="checkoutTotal">26.200đ</div>
-            </div>
-            <button type="button" class="btn-primary" id="btnBuyNow" style="width:auto; padding:12px 22px;">Mua Ngay</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: GIFT GAMEPASS MỌI GAME ROBLOX -->
-      <div id="giftGamepassSection" style="display:none;">
-        <div class="card">
-          <span class="kitty-pill" style="margin-bottom:8px;">🎁 KHANG HY GAMEPASS</span>
-          <div style="font-size:18px; font-weight:800; margin-bottom:4px;">Gift Gamepass - Mọi Game Roblox</div>
-          <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-            Hỗ trợ cả <strong>Gift Online lẫn Offline</strong> • Tìm theo tên game, link Roblox hoặc Place ID.
-          </div>
-
-          <!-- KHUNG LƯU Ý QUAN TRỌNG -->
-          <div style="padding:12px 13px; border-radius:14px; background:rgba(251, 191, 36, 0.12); border:1.5px solid rgba(251, 191, 36, 0.55); margin-bottom:14px; font-size:12px; line-height:1.55; color:var(--text);">
-            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-              <span class="badge badge-warn">📦 Gom Tối Thiểu: 2.000 Robux (Gom đủ mới gift)</span>
-              <span class="badge badge-ok">🌙 Thời Gian Gift: Mỗi Tối (Đặt trước 6h tối)</span>
-            </div>
-            <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
-              Khuyến khích đặt trước <strong>6h tối</strong> vì nếu đặt chậm thì đơn phải dời sang tối mai mới Done.
-            </div>
-            <div style="font-weight:800; color:var(--danger); margin-bottom:4px;">⚠️ LƯU Ý QUAN TRỌNG:</div>
-            <ol style="padding-left:16px; margin:0 0 8px 0; display:flex; flex-direction:column; gap:5px; font-weight:700;">
-              <li>CHỌN ĐÚNG PHƯƠNG PHÁP GIFT, NẾU CHỌN SAI = MẤT TIỀN, SHOP KHÔNG CHỊU TRÁCH NHIỆM VỀ VIỆC NÀY.</li>
-              <li>BẮT BUỘC PHẢI GỬI MÃ DỰ PHÒNG NẾU NHƯ CHỌN PHƯƠNG PHÁP GIFT ONLINE, KHÔNG GỬI = MẤT TIỀN, SHOP KHÔNG CHỊU TRÁCH NHIỆM!</li>
-              <li>GHI SAI TÀI KHOẢN / MẬT KHẨU = MẤT TIỀN, SHOP KHÔNG CHỊU TRÁCH NHIỆM VỀ VIỆC NÀY <span style="font-weight:400; color:var(--muted);">(Bạn vẫn có thể nhắn cho admin nếu phát hiện bản thân ghi sai tên tài khoản hoặc mật khẩu).</span></li>
-              <li>KHÔNG HỖ TRỢ GIFT GAME CÓ YÊU CẦU ĐIỀU KIỆN UNLOCK TRADE ĐỂ GIFT GAMEPASS VÌ RẤT MẤT THỜI GIAN.</li>
-            </ol>
-            <div style="padding-top:8px; border-top:1px dashed rgba(251, 191, 36, 0.45); font-size:11.5px; color:var(--muted);">
-              Quý khách hàng phải có ý thức tự giác tìm hiểu về game mà bản thân cần mua gamepass trước khi đưa ra quyết định mua hàng! Tìm hiểu xem game đó có hỗ trợ <strong>Gift Offline/Global</strong> (Gift thông qua tên tài khoản mà không cần online) hay game đó có cơ chế <strong>trade gamepass</strong> (Mua gamepass về kho rồi trade qua hệ thống trade trong game) hay không? Tìm hiểu game đó có yêu cầu gì để unlock trade hay không? Đây là cách để quý khách có được sự trải nghiệm tốt hơn, đôi bên đều có lợi.
-            </div>
-          </div>
-
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; font-size:11px; text-align:center;">
-            <div style="padding:8px; border-radius:12px; background:var(--surface-2); border:1px solid var(--primary);">
-              <strong style="color:var(--primary-2);">1. Tìm game</strong>
-            </div>
-            <div id="giftStep2Pill" style="padding:8px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted);">
-              <strong>2. Thông tin</strong>
-            </div>
-            <div id="giftStep3Pill" style="padding:8px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted);">
-              <strong>3. Thanh toán</strong>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Tên game, link Roblox hoặc Place ID</label>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="giftGameQuery" class="form-input" placeholder="VD: Blox Fruits hoặc roblox.com/games/..." />
-              <button type="button" class="icon-btn" id="btnSearchGiftGame" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
-                🔍 Tìm game
-              </button>
-            </div>
-          </div>
-
-          <div id="giftGameStatus" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
-          <div id="giftGameResults"></div>
-
-          <div id="giftPlaceholderBox" style="padding:14px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; gap:12px;">
-            <div class="stat-icon">🔍</div>
-            <div>
-              <div style="font-size:13px; font-weight:800;">Tìm game trước khi nhập thông tin</div>
-              <div style="font-size:11px; color:var(--muted); margin-top:2px;">Form tài khoản và danh sách Gamepass sẽ mở sau khi chọn game.</div>
-            </div>
-          </div>
-        </div>
-
-        <div id="giftStep2Card" class="card" style="display:none;">
-          <div id="giftSelectedGameCard" style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:14px;"></div>
-
-          <div class="form-label">Chọn hình thức Gift (Gift Online lẫn Offline)</div>
-          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
-            <button type="button" class="gp-item-card active" id="btnGiftModeOffline" data-gift-mode="offline">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-weight:800; font-size:13px;">👤 Gift Offline</span>
-                <span class="badge badge-ok" id="badgeGiftOffline">Đang chọn</span>
-              </div>
-              <div style="font-size:11px; color:var(--muted); margin-top:3px;">Gift trực tiếp thông qua Username Roblox, không cần đăng nhập tài khoản.</div>
-            </button>
-
-            <button type="button" class="gp-item-card" id="btnGiftModeOnline" data-gift-mode="online">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-weight:800; font-size:13px;">🔑 Gift Online</span>
-                <span class="badge badge-warn" id="badgeGiftOnline">Chọn</span>
-              </div>
-              <div style="font-size:11px; color:var(--muted); margin-top:3px;">Đăng nhập tài khoản Roblox (bắt buộc kèm Mã dự phòng 2FA) để thực hiện Gift trong game.</div>
-            </button>
-          </div>
-
-          <div id="giftModeHintBanner" style="padding:10px 12px; border-radius:12px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); font-size:12px; margin-bottom:12px;">
-            ℹ️ <strong>Gift Offline:</strong> Chỉ cần Username Roblox nhận quà. Không cần nhập mật khẩu.
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Username Roblox nhận Gift *</label>
-            <input type="text" id="giftTargetUsername" class="form-input" placeholder="Nhập username Roblox nhận quà..." />
-          </div>
-
-          <!-- FORM GIFT ONLINE: TÊN TÀI KHOẢN ROBLOX, MẬT KHẨU & MÃ DỰ PHÒNG 2FA -->
-          <div id="giftOnlineCredsBox" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); border:1.5px dashed var(--warning); margin-bottom:12px;">
-            <div style="font-size:12px; font-weight:800; color:var(--warning); margin-bottom:8px;">
-              🔐 Thông tin đăng nhập tài khoản Roblox (Gift Online)
-            </div>
-            <div class="form-group">
-              <label class="form-label">Tên tài khoản Roblox *</label>
-              <input type="text" id="giftLoginUser" class="form-input" placeholder="Nhập tên đăng nhập Roblox..." />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Mật khẩu *</label>
-              <input type="password" id="giftLoginPass" class="form-input" placeholder="Nhập mật khẩu tài khoản Roblox..." />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Mã dự phòng 2FA (Bắt buộc) *</label>
-              <input type="text" id="giftBackup2fa" class="form-input" placeholder="VD: 12345678 hoặc mã dự phòng 2FA..." />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Ghi chú (không bắt buộc)</label>
-            <input type="text" id="giftNoteInput" class="form-input" placeholder="VD: Gửi làm quà cho bạn..." />
-          </div>
-
-          <div style="padding-top:10px; border-top:1px solid var(--border); margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:13px; font-weight:800;">Gamepass tìm thấy trong game</span>
-              <button type="button" class="icon-btn" id="btnRescanGiftPasses" style="font-size:11px; padding:5px 9px;">↻ Quét lại</button>
-            </div>
-            <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">
-              Chọn nhanh Gamepass công khai đang bán. Nếu không thấy loại cần mua, hãy nhập thủ công bên dưới.
-            </div>
-            <input type="text" id="giftPassFilter" class="form-input" placeholder="🔍 Tìm theo tên Gamepass..." style="margin-bottom:8px;" />
-            <div id="giftPassesList" class="gp-card-list" style="max-height:260px; overflow-y:auto;"></div>
-          </div>
-
-          <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-top:10px;">
-            <div style="font-size:13px; font-weight:800; margin-bottom:8px;">Gamepass trong đơn (có thể sửa hoặc nhập tay)</div>
-            <div class="form-group">
-              <label class="form-label">Tên Gamepass</label>
-              <input type="text" id="giftCustomPassName" class="form-input" placeholder="VD: VIP Access" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Giá Robux (R$)</label>
-              <input type="number" id="giftCustomPassPrice" class="form-input" value="0" min="1" />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Số lượng</label>
-              <input type="number" id="giftCustomPassQty" class="form-input" value="1" min="1" />
-            </div>
-          </div>
-
-          <div style="margin-top:12px; padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border);">
-            <div class="info-row" style="padding:6px 0;"><span>Tổng Robux</span><strong id="giftSummaryRobux">0 R$</strong></div>
-            <div class="info-row" style="padding:6px 0;"><span>Số lượng</span><strong id="giftSummaryQty">1</strong></div>
-            <div class="info-row" style="padding:6px 0;"><span>Thành tiền</span><strong style="color:var(--accent); font-size:16px;" id="giftSummaryVnd">0 đ</strong></div>
-            <button type="button" class="btn-primary" id="btnSubmitGiftOrder" style="margin-top:10px;">
-              Thanh Toán Ngay →
-            </button>
-          </div>
-        </div>
+      <div class="metric-card">
+        <div class="metric-label">Trạng thái</div>
+        <div class="metric-val" id="liveStatusText">🟢 Sẵn sàng</div>
       </div>
     </section>
 
-    <section id="view-topup" class="view-section">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong>🎀 Nạp Tiền Qua VietQR</strong>
-          <button type="button" class="icon-btn" id="btnRefreshBalance" style="font-size:11px; padding:5px 9px;">↻ Cập nhật số dư</button>
+    <!-- VIEW 1: MUA ROBUX / GIFT PASS -->
+    <main id="viewStore" class="view-panel active">
+      <div class="service-tabs">
+        <button type="button" class="service-tab-btn active" data-service="plus">Robux Plus</button>
+        <button type="button" class="service-tab-btn" data-service="120h">Robux 120h</button>
+        <button type="button" class="service-tab-btn" data-service="gift">Gift Pass</button>
+      </div>
+
+      <!-- FORM MUA ROBUX (PLUS & 120H) -->
+      <div class="card" id="robuxOrderCard">
+        <div class="card-header">
+          <div class="card-title" id="serviceCardTitle">⚡ Mua Robux Plus (Chính Hãng)</div>
+          <span class="badge" id="serviceRateBadge">Rate x1.0</span>
         </div>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-          Số dư hiện tại: <strong style="color:var(--accent); font-size:15px;" id="topupBalanceDisplay">0đ</strong>
-        </p>
+
+        <form id="orderForm">
+          <div class="form-group">
+            <label class="form-label">
+              <span>Tài khoản Roblox nhận Robux</span>
+              <span style="color:var(--primary-2);">Nhập chính xác Username</span>
+            </label>
+            <input type="text" id="robloxUsername" class="form-input" placeholder="VD: Ductran77" required />
+          </div>
+
+          <div class="form-group" id="passLinkGroup" style="display:none;">
+            <label class="form-label">
+              <span>Link Gamepass (Đã tắt Regional Pricing)</span>
+              <span style="color:var(--warning);">Bắt buộc với 120h</span>
+            </label>
+            <input type="url" id="gamepassUrl" class="form-input" placeholder="https://www.roblox.com/game-pass/..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Số lượng Robux muốn mua</span>
+              <span id="minMaxHint">Tối thiểu 40 R$</span>
+            </label>
+            <input type="number" id="robuxAmount" class="form-input" value="100" min="10" step="1" required />
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-preset="80">80 R$</button>
+              <button type="button" class="preset-btn" data-preset="400">400 R$</button>
+              <button type="button" class="preset-btn" data-preset="800">800 R$</button>
+              <button type="button" class="preset-btn" data-preset="1700">1.700 R$</button>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span style="color:var(--muted);">Gói dịch vụ:</span>
+              <strong id="summaryServiceName">Robux Plus</strong>
+            </div>
+            <div class="summary-row">
+              <span style="color:var(--muted);">Số Robux nhận:</span>
+              <strong id="summaryRobux">100 R$</strong>
+            </div>
+            <div class="summary-row">
+              <span style="color:var(--muted);">Tổng thanh toán:</span>
+              <span class="summary-total" id="summaryPrice">26.500 đ</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btnSubmitOrder">Đặt Đơn Ngay</button>
+        </form>
+      </div>
+
+      <!-- FORM GIFT PASS -->
+      <div class="card" id="giftPassCard" style="display:none;">
+        <div class="card-header">
+          <div class="card-title">🎁 Đặt Gift Gamepass / Trái Ác Quỷ</div>
+          <span class="badge ok">Giao Trong Game</span>
+        </div>
+
+        <form id="giftForm">
+          <div class="form-group">
+            <label class="form-label"><span>Tên game Roblox</span></label>
+            <input type="text" id="giftGameName" class="form-input" placeholder="VD: Blox Fruits, King Legacy..." required />
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Tên Gamepass / Vật phẩm cần tặng</span></label>
+            <input type="text" id="giftItemName" class="form-input" placeholder="VD: x2 Mastery, Perm Buddha..." required />
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Username Roblox của bạn</span></label>
+            <input type="text" id="giftRobloxUser" class="form-input" placeholder="Nhập username nhận quà..." required />
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Ghi chú / Liên hệ (Discord hoặc Zalo)</span></label>
+            <input type="text" id="giftContact" class="form-input" placeholder="VD: discord: khanghy..." />
+          </div>
+          <button type="submit" class="btn-primary" id="btnSubmitGift">Gửi Yêu Cầu Gift Pass</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- VIEW 2: NẠP TIỀN VIETQR -->
+    <section id="viewTopup" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💳 Nạp Tiền Tự Động (VietQR)</div>
+          <span class="badge ok">24/7</span>
+        </div>
 
         <div class="form-group">
-          <label class="form-label">Chọn hoặc nhập số tiền muốn nạp (VNĐ)</label>
-          <div class="pkg-grid" style="margin-bottom:8px;">
-            <button type="button" class="icon-btn selected" style="padding:11px;" data-qr-amount="20000">20.000đ</button>
-            <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="50000">50.000đ</button>
-            <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="100000">100.000đ</button>
-            <button type="button" class="icon-btn" style="padding:11px;" data-qr-amount="200000">200.000đ</button>
+          <label class="form-label"><span>Số tiền muốn nạp (VNĐ)</span></label>
+          <input type="number" id="topupAmountInput" class="form-input" value="50000" min="10000" step="5000" />
+          <div class="preset-grid">
+            <button type="button" class="preset-btn" data-topup-preset="20000">20k</button>
+            <button type="button" class="preset-btn" data-topup-preset="50000">50k</button>
+            <button type="button" class="preset-btn" data-topup-preset="100000">100k</button>
+            <button type="button" class="preset-btn" data-topup-preset="200000">200k</button>
           </div>
-          <input type="number" id="customQrAmount" class="form-input" value="20000" min="10000" step="1000" placeholder="Nhập số tiền khác (tối thiểu 10.000đ)..." />
         </div>
 
         <div class="qr-box">
-          <img id="vietqrImg" class="qr-img" src="" alt="Mã VietQR chuyển khoản" />
-          <div style="font-size:12px; font-weight:700; color:#1e293b;">Quét mã bằng App Ngân hàng bất kỳ</div>
-          <div style="font-size:11px; color:#64748b;">Tự động cộng tiền sau 5–15 giây khi chuyển đúng nội dung</div>
+          <img id="vietqrImg" src="" alt="Mã QR Nạp Tiền" />
         </div>
 
-        <div class="bank-detail-box">
-          <div class="bank-row">
-            <span style="color:var(--muted);">Ngân hàng</span>
-            <strong id="dispBankId">MB</strong>
+        <div class="summary-box">
+          <div class="summary-row">
+            <span style="color:var(--muted);">Ngân hàng:</span>
+            <strong>MB Bank (Quân Đội)</strong>
           </div>
-          <div class="bank-row">
-            <span style="color:var(--muted);">Số tài khoản</span>
-            <div>
-              <strong id="dispBankAcc">04566002732468</strong>
-              <button type="button" class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyAcc">Copy</button>
-            </div>
+          <div class="summary-row">
+            <span style="color:var(--muted);">Số tài khoản:</span>
+            <strong id="bankAccText">0389999999</strong>
           </div>
-          <div class="bank-row">
-            <span style="color:var(--muted);">Chủ tài khoản</span>
-            <strong id="dispBankOwner">TRAN KHANG HY</strong>
-          </div>
-          <div class="bank-row">
-            <span style="color:var(--muted);">Nội dung CK</span>
-            <div>
-              <strong style="color:var(--warning);" id="dispTransferMemo">NAP KHACH</strong>
-              <button type="button" class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyMemo">Copy</button>
-            </div>
+          <div class="summary-row">
+            <span style="color:var(--muted);">Nội dung chuyển khoản:</span>
+            <strong style="color:var(--warning);" id="topupMemoText">NAP KHANGHY</strong>
           </div>
         </div>
 
-        <button type="button" class="btn-primary" id="btnConfirmTransfer" style="background:var(--accent);">
-          🔄 Kiểm Tra Đã Nhận Tiền
+        <button type="button" class="btn-primary" id="btnCopyMemo">Sao Chép Nội Dung Chuyển Khoản</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LỊCH SỬ ĐƠN HÀNG -->
+    <section id="viewHistory" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧾 Lịch Sử Đơn Hàng</div>
+          <button type="button" class="btn-secondary" id="btnRefreshHistory">Làm mới</button>
+        </div>
+        <div id="ordersListContainer">
+          <div style="text-align:center;color:var(--muted);font-size:12.5px;padding:18px 0;">
+            Đăng nhập để xem lịch sử đơn hàng của bạn.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TÀI KHOẢN / ĐĂNG NHẬP EMAIL / ĐĂNG KÝ EMAIL / QUÊN MK OTP -->
+    <section id="viewAccount" class="view-panel">
+      <!-- KHI ĐÃ ĐĂNG NHẬP -->
+      <div class="card" id="loggedInCard" style="display:none;">
+        <div class="card-header">
+          <div class="card-title">👤 Thông Tin Tài Khoản</div>
+          <span class="badge ok">Đang hoạt động</span>
+        </div>
+        <div class="summary-box">
+          <div class="summary-row">
+            <span style="color:var(--muted);">Tài khoản:</span>
+            <strong id="accNameDisplay">—</strong>
+          </div>
+          <div class="summary-row">
+            <span style="color:var(--muted);">Email:</span>
+            <strong id="accEmailDisplay">—</strong>
+          </div>
+          <div class="summary-row">
+            <span style="color:var(--muted);">Số dư khả dụng:</span>
+            <strong style="color:var(--accent);" id="accBalanceDisplay">0 đ</strong>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#fb7185,#e11d48);" id="btnLogout">
+          Đăng Xuất
         </button>
       </div>
 
-      <div class="card">
-        <div style="font-weight:700; margin-bottom:10px;">Lịch Sử Nạp Tiền</div>
-        <div id="topupHistoryList" style="font-size:13px; color:var(--muted);">Chưa có giao dịch nạp nào.</div>
-      </div>
-    </section>
+      <!-- KHI CHƯA ĐĂNG NHẬP -->
+      <div class="card" id="guestAuthCard">
+        <div class="card-header">
+          <div class="card-title">🔐 Đăng Nhập & Khôi Phục</div>
+          <span class="badge">Email + OTP</span>
+        </div>
 
-    <section id="view-history" class="view-section">
-      <div class="card">
-        <div style="font-weight:700; margin-bottom:10px;">🧾 Lịch Sử Mua Robux Của Bạn</div>
-        <div id="orderHistoryList" style="font-size:13px; color:var(--muted);">Chưa có đơn hàng nào.</div>
-      </div>
-    </section>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-mode="login">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-auth-mode="register">Đăng ký</button>
+          <button type="button" class="auth-tab" data-auth-mode="forgot">Quên MK</button>
+        </div>
 
-    <section id="view-profile" class="view-section">
-      <div class="card">
-        <div style="font-weight:700; margin-bottom:10px;">👤 Thông Tin Tài Khoản</div>
-        <div class="info-row"><span>Tên tài khoản</span><strong id="profUsername">—</strong></div>
-        <div class="info-row"><span>Số dư hiện tại</span><strong style="color:var(--accent);" id="profBalance">0đ</strong></div>
-        <div class="info-row"><span>Cấp bậc thành viên</span><strong id="profRank">Hello Kitty Fan</strong></div>
-        <div class="info-row"><span>Tổng đơn đã mua</span><strong id="profOrdersCount">0 đơn</strong></div>
-      </div>
-    </section>
-
-    <section id="view-security" class="view-section">
-      <div class="card">
-        <div style="font-weight:700; margin-bottom:10px;">🛡️ Bảo Mật & Đổi Mật Khẩu</div>
-        <form id="formChangePass">
+        <!-- TAB ĐĂNG NHẬP EMAIL -->
+        <form id="panelLogin">
           <div class="form-group">
-            <label class="form-label">Mật khẩu hiện tại</label>
-            <input type="password" id="oldPass" class="form-input" placeholder="Nhập mật khẩu cũ..." required />
+            <label class="form-label"><span>Email</span></label>
+            <input type="email" id="loginEmail" class="form-input" placeholder="nhapemail@gmail.com" required />
           </div>
           <div class="form-group">
-            <label class="form-label">Mật khẩu mới (từ 6 ký tự)</label>
-            <input type="password" id="newPass" class="form-input" placeholder="Nhập mật khẩu mới..." minlength="6" required />
+            <label class="form-label"><span>Mật khẩu</span></label>
+            <input type="password" id="loginPassword" class="form-input" placeholder="Nhập mật khẩu..." required />
           </div>
-          <button type="submit" class="btn-primary">Cập Nhật Mật Khẩu</button>
+          <button type="submit" class="btn-primary" id="btnDoLogin">Đăng Nhập</button>
+        </form>
+
+        <!-- TAB ĐĂNG KÝ EMAIL -->
+        <form id="panelRegister" style="display:none;">
+          <div class="form-group">
+            <label class="form-label"><span>Tên hiển thị / Username</span></label>
+            <input type="text" id="regUsername" class="form-input" placeholder="VD: khanghy2010" minlength="3" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Email</span></label>
+            <input type="email" id="regEmail" class="form-input" placeholder="nhapemail@gmail.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Mật khẩu (từ 6 ký tự)</span></label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Tạo mật khẩu..." minlength="6" required />
+          </div>
+          <button type="submit" class="btn-primary" id="btnDoRegister">Đăng Ký Bằng Email</button>
+        </form>
+
+        <!-- TAB QUÊN MẬT KHẨU OTP GMAIL -->
+        <form id="panelForgot" style="display:none;">
+          <div class="form-group">
+            <label class="form-label"><span>Gmail đã đăng ký</span></label>
+            <div style="display:flex;gap:8px;">
+              <input type="email" id="forgotEmail" class="form-input" placeholder="nhapemail@gmail.com" required />
+              <button type="button" class="btn-secondary" id="btnSendOtp">Gửi OTP</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Mã OTP (6 số từ Gmail)</span></label>
+            <input type="text" id="forgotOtp" class="form-input" placeholder="Nhập mã OTP..." maxlength="6" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>Mật khẩu mới (từ 6 ký tự)</span></label>
+            <input type="password" id="forgotNewPass" class="form-input" placeholder="Nhập mật khẩu mới..." minlength="6" required />
+          </div>
+          <button type="submit" class="btn-primary" id="btnResetWithOtp">Xác Nhận OTP & Đổi Mật Khẩu</button>
         </form>
       </div>
     </section>
-
-    <section id="view-rank" class="view-section">
-      <div class="card">
-        <div style="font-weight:700; margin-bottom:10px;">👑 Cấp Bậc & Ưu Đãi Thành Viên</div>
-        <div class="info-row"><span>🎀 Kitty Member (0đ+)</span><span>Giá gốc hệ thống</span></div>
-        <div class="info-row"><span>💖 Pink Ribbon (500.000đ+)</span><span style="color:var(--accent);">Giảm 2% mọi đơn</span></div>
-        <div class="info-row"><span>👑 Hello Kitty VIP (2.000.000đ+)</span><span style="color:var(--accent);">Giảm 5% + Ưu tiên duyệt</span></div>
-        <div class="info-row"><span>💎 Diamond Store (5.000.000đ+)</span><span style="color:var(--accent);">Chiết khấu riêng</span></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="drawerOverlay" class="overlay-layer">
-    <aside class="drawer">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
-        <strong>🎀 Khang Hy Roblox</strong>
-        <button type="button" class="icon-btn" id="btnCloseDrawer">✕</button>
-      </div>
-
-      <div id="drawerUserCard" style="padding:10px; border-radius:12px; background:var(--surface-2); font-size:13px;">
-        Chưa đăng nhập
-      </div>
-
-      <button type="button" class="drawer-item active" data-nav="home">🏠 Trang Chủ & Mua Robux</button>
-      <button type="button" class="drawer-item" data-nav="topup">💳 Nạp Tiền VietQR</button>
-      <button type="button" class="drawer-item" data-nav="history">🧾 Lịch Sử Mua Hàng</button>
-      <button type="button" class="drawer-item" data-nav="profile">👤 Thông Tin Cá Nhân</button>
-      <button type="button" class="drawer-item" data-nav="security">🛡️ Bảo Mật Tài Khoản</button>
-      <button type="button" class="drawer-item" data-nav="rank">👑 Cấp Bậc Thành Viên</button>
-      <button type="button" class="drawer-item" id="btnDrawerAuth">🔐 Đăng Nhập / Đăng Ký</button>
-      <button type="button" class="drawer-item" id="btnLogout" style="color:var(--danger); display:none;">🚪 Đăng Xuất</button>
-    </aside>
   </div>
 
-  <div id="authOverlay" class="overlay-layer">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong style="font-size:16px;" id="authModalTitle">Đăng Nhập Hệ Thống</strong>
-        <button type="button" class="icon-btn" id="btnCloseAuth">✕</button>
-      </div>
-
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabLoginMode">Đăng Nhập</button>
-        <button type="button" class="auth-tab" id="tabRegisterMode">Đăng Ký</button>
-      </div>
-
-      <form id="formLogin">
-        <div class="form-group">
-          <label class="form-label">Tên tài khoản</label>
-          <input type="text" id="loginUser" class="form-input" placeholder="Nhập tên tài khoản..." required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Mật khẩu</label>
-          <input type="password" id="loginPass" class="form-input" placeholder="Nhập mật khẩu..." required />
-        </div>
-        <button type="submit" class="btn-primary">Đăng Nhập</button>
-      </form>
-
-      <form id="formRegister" style="display:none;">
-        <div class="form-group">
-          <label class="form-label">Tên tài khoản (từ 4 ký tự)</label>
-          <input type="text" id="regUser" class="form-input" placeholder="VD: khanghy2010" minlength="4" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Mật khẩu (từ 6 ký tự)</label>
-          <input type="password" id="regPass" class="form-input" placeholder="Nhập mật khẩu..." minlength="6" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Xác nhận lại mật khẩu</label>
-          <input type="password" id="regConfirmPass" class="form-input" placeholder="Nhập lại mật khẩu giống ở trên..." minlength="6" required />
-        </div>
-        <button type="submit" class="btn-primary">Tạo Tài Khoản</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="topupSuccessOverlay" class="overlay-layer" style="z-index:125;">
-    <div class="topup-success-modal">
-      <div class="topup-success-icon">✓</div>
-      <div style="font-size:18px; font-weight:800; color:var(--accent); margin-bottom:6px;">
-        🎀 Nạp Tiền Thành Công!
-      </div>
-      <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-        Đã cộng tiền vào tài khoản <strong id="popTopupUser" style="color:var(--text);">—</strong>
-      </div>
-      <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:14px;">
-        <div style="font-size:12px; color:var(--muted);">Số tiền vừa cộng</div>
-        <div style="font-size:22px; font-weight:900; color:var(--accent); margin:2px 0;" id="popTopupAdded">+0 đ</div>
-        <div style="font-size:12px; color:var(--text);">Số dư hiện tại: <strong id="popTopupNewBal">0 đ</strong></div>
-      </div>
-      <button type="button" class="btn-primary" id="btnCloseTopupPopup" style="background:var(--accent);">
-        Tuyệt Vời • Mua Robux Ngay
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-view="viewStore">
+        <span class="nav-icon">💎</span>
+        <span>Mua Robux</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="viewTopup">
+        <span class="nav-icon">💳</span>
+        <span>Nạp Tiền</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="viewHistory">
+        <span class="nav-icon">🧾</span>
+        <span>Đơn Hàng</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="viewAccount">
+        <span class="nav-icon">👤</span>
+        <span>Tài Khoản</span>
       </button>
     </div>
-  </div>
-
-  <nav class="bottom-bar">
-    <button type="button" class="bottom-btn" data-nav="topup">
-      <span>💳</span>
-      <span>Số Dư: <strong style="color:var(--danger);" id="bottomBalance">0 đ</strong></span>
-    </button>
-    <img id="bottomCenterAvatar" class="bottom-center-avatar" data-nav="home" alt="Trang chủ" />
-    <button type="button" class="bottom-btn" data-nav="rank">
-      <span>🎁</span>
-      <span>Ưu Đãi</span>
-    </button>
   </nav>
 
   <script>
-    const AVATAR_IMG_URL = "./IMG_3693.png";
-    const KITTY_THEME_IMG_URL = "./IMG_3696.png";
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
 
-    const BANK_ID = "MB";
-    const BANK_ACCOUNT = "04566002732468";
-    const BANK_OWNER = "TRAN KHANG HY";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const state = {
-      service: "plus",
-      robuxAmount: 100,
-      scannedRbx: null,
-      currentUser: null,
-      qrAmount: 20000,
-      giftMode: "offline",
-      giftGame: null,
-      giftPasses: [],
-      giftSelectedPassId: null,
-      live: {
-        stockPublic: 8364,
-        maxInstant: 3718,
-        rateFactor: 7.9,
-        pricePerRobux: 262,
-        rate120h: 6.5,
-        price120h: 210,
-        minOrder: 10
-      }
+      user: null,
+      profileUsername: "",
+      balance: 0,
+      service: "plus", // plus | 120h | gift
+      rateFactor: 1.0,
+      basePricePlus: 265, // VNĐ / 1 R$
+      basePrice120h: 195, // VNĐ / 1 R$
+      stockPublic: 0
     };
 
-    function $(id) { return document.getElementById(id); }
-
-    function triggerMorph(el, className = "morph-enter") {
-      if (!el) return;
-      el.classList.remove(className);
-      void el.offsetWidth;
-      el.classList.add(className);
-    }
-
     function showToast(msg) {
-      const t = $("toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.style.display = "block";
-      triggerMorph(t, "morph-sub-enter");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function formatVND(num) {
-      return Number(num || 0).toLocaleString("vi-VN") + " đ";
+    function formatVnd(amount) {
+      return `${Math.round(Number(amount || 0)).toLocaleString("vi-VN")} đ`;
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    /* ================= VIEW & TAB SWITCHING (MORPH) ================= */
+    function switchView(viewId) {
+      document.querySelectorAll(".view-panel").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add("active");
 
-    function notifyDiscordOrder(payload) {
-      fetch("/api/notify-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    }
-
-    function calcNetRobuxAfterTax(grossPassPrice) {
-      const clean = Math.max(0, Math.floor(Number(grossPassPrice) || 0));
-      return Math.floor(clean * 0.7);
-    }
-
-    function getActivePricing() {
-      if (state.service === "120h") {
-        return {
-          label: "Rate đang chọn (Robux 120h)",
-          rate: state.live.rate120h,
-          price: state.live.price120h,
-          note: "Gamepass • Trừ 30% thuế Roblox"
-        };
-      }
-      return {
-        label: "Rate đang chọn (Robux Plus)",
-        rate: state.live.rateFactor,
-        price: state.live.pricePerRobux,
-        note: "Bắn thẳng • Không trừ thuế"
-      };
-    }
-
-    function getRecentRbxKey() {
-      const scope = state.currentUser?.username
-        ? `user_${String(state.currentUser.username).toLowerCase()}`
-        : "guest";
-      return `khanghyroblox_recent_rbx_${scope}`;
-    }
-
-    function getRecentRbxList() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(getRecentRbxKey()) || "[]");
-        return Array.isArray(raw) ? raw : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveRecentRbxName(rbxName) {
-      const clean = String(rbxName || "").trim();
-      if (!clean) return;
-      const list = getRecentRbxList().filter(item => item.toLowerCase() !== clean.toLowerCase());
-      list.unshift(clean);
-      localStorage.setItem(getRecentRbxKey(), JSON.stringify(list.slice(0, 8)));
-      renderRecentRbxList();
-    }
-
-    function renderRecentRbxList() {
-      const container = $("recentRbxList");
-      const titleEl = $("recentRbxTitle");
-      if (!container) return;
-      if (titleEl) {
-        titleEl.textContent = state.currentUser?.username
-          ? `TÀI KHOẢN GẦN ĐÂY (${state.currentUser.username})`
-          : "TÀI KHOẢN GẦN ĐÂY";
-      }
-      const list = getRecentRbxList();
-      if (!list.length) {
-        container.innerHTML = `<span style="font-size:12px; color:var(--muted);">Chưa có tài khoản Roblox nào được lưu.</span>`;
-        return;
-      }
-      const activeName = String(state.scannedRbx?.name || "").toLowerCase();
-      container.innerHTML = list.map(name => {
-        const active = activeName === name.toLowerCase();
-        return `<button type="button" class="recent-rbx-chip ${active ? "active" : ""}" data-quickuser="${escapeHtml(name)}">👤 ${escapeHtml(name)}</button>`;
-      }).join("");
-    }
-
-    function renderGamepassCards() {
-      const statusBox = $("autoGamepassStatus");
-      const urlInput = $("gamepassUrlInput");
-      if (!statusBox || !urlInput || state.service !== "120h") return;
-
-      if (!state.scannedRbx) {
-        statusBox.innerHTML = `<div style="padding:12px; border-radius:12px; background:var(--surface); border:1px solid var(--border); font-size:12px; color:var(--muted);">⚠️ Nhập Username Roblox và bấm <strong>Tìm</strong> ở trên để quét Gamepass.</div>`;
-        return;
-      }
-
-      const passes = Array.isArray(state.scannedRbx.gamepasses) ? state.scannedRbx.gamepasses : [];
-      if (!passes.length) {
-        statusBox.innerHTML = `<div style="padding:12px; border-radius:12px; background:rgba(251,113,133,0.12); border:1px solid var(--danger); font-size:12px;">❌ Không tìm thấy Gamepass công khai trên acc <strong>${escapeHtml(state.scannedRbx.name)}</strong> hoặc dán link Gamepass vào ô bên dưới.</div>`;
-        return;
-      }
-
-      if (!urlInput.value.trim()) {
-        urlInput.value = passes[0].url;
-        const firstNet = passes[0].price !== null ? calcNetRobuxAfterTax(passes[0].price) : state.robuxAmount;
-        if (firstNet > 0 && $("customRobuxInput")) {
-          $("customRobuxInput").value = firstNet;
-          state.robuxAmount = firstNet;
-        }
-      }
-
-      const pricing = getActivePricing();
-      statusBox.innerHTML = `<div class="gp-card-list">${passes.map(gp => {
-        const isSelected = urlInput.value.trim() === gp.url;
-        const grossRobux = gp.price !== null ? Number(gp.price) : 0;
-        const netRobux = grossRobux > 0 ? calcNetRobuxAfterTax(grossRobux) : Math.max(10, state.robuxAmount);
-        const vndAmount = netRobux * pricing.price;
-        const badgeText = grossRobux > 0 ? `${grossRobux.toLocaleString("vi-VN")} R$` : "Chưa đặt giá";
-        return `
-          <div class="gp-item-card morph-sub-enter ${isSelected ? "active" : ""}" data-select-gp-url="${escapeHtml(gp.url)}" data-gp-net="${netRobux}">
-            <div class="gp-item-title">${escapeHtml(gp.name)}</div>
-            <span class="gp-pass-pill">${badgeText}</span>
-            <div class="gp-item-footer">
-              <span class="gp-net-label">Nhận ${netRobux.toLocaleString("vi-VN")} R$</span>
-              <span class="gp-vnd-price">${formatVND(vndAmount)}</span>
-            </div>
-          </div>
-        `;
-      }).join("")}</div>`;
-    }
-
-    function setGiftMode(mode) {
-      state.giftMode = mode === "online" ? "online" : "offline";
-      const isOnline = state.giftMode === "online";
-
-      $("btnGiftModeOffline")?.classList.toggle("active", !isOnline);
-      $("btnGiftModeOnline")?.classList.toggle("active", isOnline);
-      if ($("badgeGiftOffline")) $("badgeGiftOffline").textContent = !isOnline ? "Đang chọn" : "Chọn";
-      if ($("badgeGiftOnline")) $("badgeGiftOnline").textContent = isOnline ? "Đang chọn" : "Chọn";
-
-      if ($("giftOnlineCredsBox")) {
-        $("giftOnlineCredsBox").style.display = isOnline ? "block" : "none";
-        if (isOnline) triggerMorph($("giftOnlineCredsBox"), "morph-sub-enter");
-      }
-      if ($("giftModeHintBanner")) {
-        $("giftModeHintBanner").innerHTML = isOnline
-          ? "🔐 <strong>Gift Online:</strong> Bắt buộc nhập đủ Tên tài khoản Roblox, Mật khẩu và Mã dự phòng 2FA."
-          : "ℹ️ <strong>Gift Offline:</strong> Chỉ cần Username Roblox nhận quà. Không cần nhập mật khẩu.";
-        triggerMorph($("giftModeHintBanner"), "morph-sub-enter");
-      }
-    }
-
-    function recalcGiftSummary() {
-      const price = Math.max(0, Math.floor(Number($("giftCustomPassPrice")?.value) || 0));
-      const qty = Math.max(1, Math.floor(Number($("giftCustomPassQty")?.value) || 1));
-      const totalRobux = price * qty;
-      const unitVnd = state.live.pricePerRobux || 262;
-      const totalVnd = totalRobux * unitVnd;
-
-      if ($("giftSummaryRobux")) $("giftSummaryRobux").textContent = `${totalRobux.toLocaleString("vi-VN")} R$`;
-      if ($("giftSummaryQty")) $("giftSummaryQty").textContent = String(qty);
-      if ($("giftSummaryVnd")) $("giftSummaryVnd").textContent = formatVND(totalVnd);
-    }
-
-    function renderGiftPassesList() {
-      const box = $("giftPassesList");
-      if (!box) return;
-      const keyword = String($("giftPassFilter")?.value || "").trim().toLowerCase();
-      const filtered = (state.giftPasses || []).filter(p =>
-        !keyword || String(p.name || "").toLowerCase().includes(keyword) || String(p.id || "").includes(keyword)
-      );
-
-      if (!filtered.length) {
-        box.innerHTML = `<div style="padding:10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); font-size:12px; color:var(--muted);">Không tìm thấy Gamepass phù hợp. Bạn có thể nhập tên & giá Robux thủ công bên dưới.</div>`;
-        return;
-      }
-
-      const unitVnd = state.live.pricePerRobux || 262;
-      const fallbackIcon = state.giftGame?.thumbnailUrl || getFallbackKittySvg();
-
-      box.innerHTML = filtered.map(gp => {
-        const isAct = String(state.giftSelectedPassId) === String(gp.id);
-        const passRobux = typeof gp.price === "number" && gp.price > 0 ? gp.price : 0;
-        const vndEst = passRobux * unitVnd;
-        const iconSrc = gp.iconUrl || fallbackIcon;
-
-        return `
-          <div class="gp-item-card ${isAct ? "active" : ""}" data-pick-gift-pass="${escapeHtml(gp.id)}" data-gp-name="${escapeHtml(gp.name)}" data-gp-price="${passRobux}">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-              <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-                <img src="${escapeHtml(iconSrc)}" onerror="this.src='${fallbackIcon}'" class="game-pick-thumb" alt="" />
-                <div style="min-width:0;">
-                  <div class="gp-item-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(gp.name)}</div>
-                  <div style="font-size:11px; color:var(--muted);">ID: ${escapeHtml(gp.id)}</div>
-                </div>
-              </div>
-              <span class="gp-pass-pill" style="flex-shrink:0;">${passRobux > 0 ? `${passRobux.toLocaleString("vi-VN")} R$` : "Tùy chỉnh"}</span>
-            </div>
-            <div class="gp-item-footer">
-              <span class="gp-net-label">${gp.isForSale === false ? "Kiểm tra giá khi đặt" : "Đang mở bán"}</span>
-              <span class="gp-vnd-price">${passRobux > 0 ? formatVND(vndEst) : "Nhập R$"}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openGiftGameDetail(gameObj, passes) {
-      state.giftGame = gameObj;
-      state.giftPasses = Array.isArray(passes) ? passes : [];
-      state.giftSelectedPassId = null;
-
-      if ($("giftPlaceholderBox")) $("giftPlaceholderBox").style.display = "none";
-      if ($("giftStep2Card")) {
-        $("giftStep2Card").style.display = "block";
-        triggerMorph($("giftStep2Card"), "morph-enter");
-      }
-      if ($("giftGameResults")) $("giftGameResults").innerHTML = "";
-      if ($("giftStep2Pill")) {
-        $("giftStep2Pill").style.borderColor = "var(--primary)";
-        $("giftStep2Pill").style.color = "var(--primary-2)";
-      }
-
-      const fallbackSvg = getFallbackKittySvg();
-      if ($("giftSelectedGameCard")) {
-        $("giftSelectedGameCard").innerHTML = `
-          <img src="${escapeHtml(gameObj.thumbnailUrl || fallbackSvg)}" onerror="this.src='${fallbackSvg}'" class="game-pick-thumb" alt="" />
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(gameObj.name || "Game Roblox")}</div>
-            <div style="font-size:11px; color:var(--muted);">Place ID: ${escapeHtml(gameObj.placeId || "—")} • Universe: ${escapeHtml(gameObj.universeId || "—")}</div>
-          </div>
-          <span class="badge badge-ok">${state.giftPasses.length} pass</span>
-        `;
-      }
-
-      renderGiftPassesList();
-      recalcGiftSummary();
-    }
-
-    async function loadGiftPassesByUniverse(universeId, fallbackGame) {
-      if ($("giftGameStatus")) $("giftGameStatus").textContent = "⏳ Đang quét danh sách Gamepass của game...";
-      try {
-        const res = await fetch(`/api/gamepasses?universeId=${encodeURIComponent(universeId)}`);
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "API_ERROR");
-        if ($("giftGameStatus")) $("giftGameStatus").textContent = "";
-        openGiftGameDetail(data.game || fallbackGame || { universeId }, data.gamepasses || []);
-      } catch {
-        if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">⚠️ Không quét được Gamepass của game này. Bạn vẫn có thể nhập tên & giá Robux thủ công bên dưới.</span>`;
-        openGiftGameDetail(fallbackGame || { universeId }, []);
-      }
-    }
-
-    async function searchGiftGame() {
-      const q = String($("giftGameQuery")?.value || "").trim();
-      if (!q) return showToast("Nhập tên game, link Roblox hoặc Place ID!");
-
-      if ($("giftGameStatus")) $("giftGameStatus").textContent = "⏳ Đang tìm kiếm game trên Roblox...";
-      if ($("giftGameResults")) $("giftGameResults").innerHTML = "";
-
-      try {
-        const res = await fetch(`/api/gamepasses?q=${encodeURIComponent(q)}`);
-        const data = await res.json().catch(() => ({}));
-        if (res.status === 404) {
-          if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy game phù hợp.</span>`;
-          return;
-        }
-        if (!res.ok) throw new Error(data.error || "API_ERROR");
-
-        if (data.mode === "passes") {
-          if ($("giftGameStatus")) $("giftGameStatus").textContent = "";
-          openGiftGameDetail(data.game || {}, data.gamepasses || []);
-          return;
-        }
-
-        const games = Array.isArray(data.games) ? data.games : [];
-        if (!games.length) {
-          if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--warning);">Không tìm thấy game theo tên "${escapeHtml(q)}". Thử dán link hoặc Place ID.</span>`;
-          return;
-        }
-
-        if ($("giftGameStatus")) $("giftGameStatus").textContent = `Chọn đúng game cần mua (${games.length} kết quả):`;
-        const fallbackSvg = getFallbackKittySvg();
-        if ($("giftGameResults")) {
-          $("giftGameResults").innerHTML = games.map(g => `
-            <div class="game-pick-card morph-sub-enter" data-pick-universe="${escapeHtml(g.universeId)}" data-pick-name="${escapeHtml(g.name)}" data-pick-place="${escapeHtml(g.placeId || "")}" data-pick-thumb="${escapeHtml(g.thumbnailUrl || "")}">
-              <img src="${escapeHtml(g.thumbnailUrl || fallbackSvg)}" onerror="this.src='${fallbackSvg}'" class="game-pick-thumb" alt="" />
-              <div style="flex:1; min-width:0;">
-                <div style="font-weight:800; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
-                <div style="font-size:11px; color:var(--muted);">${escapeHtml(g.creatorName || "Roblox")}</div>
-                <div style="font-size:11px; color:var(--primary-2);">Place ID: ${escapeHtml(g.placeId || "—")}</div>
-              </div>
-              <span style="color:var(--muted); font-size:16px;">›</span>
-            </div>
-          `).join("");
-        }
-      } catch {
-        if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">⚠️ Lỗi kết nối API quét game. Kiểm tra file /api/gamepasses trên Vercel.</span>`;
-      }
-    }
-
-    function getFallbackKittySvg() {
-      return "data:image/svg+xml;utf8," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
-        '<rect width="120" height="120" rx="60" fill="#ffd6e8"/>' +
-        '<ellipse cx="38" cy="40" rx="14" ry="22" transform="rotate(-18 38 40)" fill="#ffffff" stroke="#3b1128" stroke-width="3"/>' +
-        '<ellipse cx="82" cy="40" rx="14" ry="22" transform="rotate(18 82 40)" fill="#ffffff" stroke="#3b1128" stroke-width="3"/>' +
-        '<ellipse cx="60" cy="68" rx="38" ry="30" fill="#ffffff" stroke="#3b1128" stroke-width="3"/>' +
-        '<circle cx="44" cy="68" r="4.5" fill="#3b1128"/><circle cx="76" cy="68" r="4.5" fill="#3b1128"/>' +
-        '<ellipse cx="60" cy="74" rx="5.5" ry="4" fill="#fbbf24" stroke="#3b1128" stroke-width="2"/>' +
-        '<circle cx="77" cy="42" r="9" fill="#ff2e93" stroke="#3b1128" stroke-width="2.5"/>' +
-        '<circle cx="93" cy="46" r="9" fill="#ff2e93" stroke="#3b1128" stroke-width="2.5"/>' +
-        '</svg>'
-      );
-    }
-
-    function applyImages() {
-      const fallbackSvg = getFallbackKittySvg();
-      [$("brandAvatarImg"), $("userAvatarImg"), $("bottomCenterAvatar")].forEach(img => {
-        if (!img) return;
-        img.src = AVATAR_IMG_URL || fallbackSvg;
-        img.onerror = () => { img.src = fallbackSvg; };
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === viewId);
       });
-      if ($("kittyWallpaper") && KITTY_THEME_IMG_URL) {
-        $("kittyWallpaper").style.backgroundImage = `url("${KITTY_THEME_IMG_URL}")`;
-      }
-      if ($("kittyBgLayer")) {
-        const spots = [
-          { top: "10%", left: "4%", delay: "0s" },
-          { top: "16%", right: "4%", delay: "1.2s" },
-          { top: "38%", left: "2%", delay: "2.4s" },
-          { top: "44%", right: "3%", delay: "0.8s" },
-          { top: "68%", left: "5%", delay: "1.9s" },
-          { top: "74%", right: "4%", delay: "3.1s" }
-        ];
-        $("kittyBgLayer").innerHTML = spots.map(pos => {
-          const stylePos = Object.entries(pos).filter(([k]) => k !== "delay").map(([k, v]) => `${k}:${v};`).join("");
-          return `<img src="${KITTY_THEME_IMG_URL || fallbackSvg}" onerror="this.src='${fallbackSvg}'" class="kitty-floater" style="${stylePos} animation-delay:${pos.delay};" alt="" />`;
-        }).join("");
+
+      if (viewId === "viewHistory" && state.user) {
+        loadUserOrders();
       }
     }
 
-    function recalcCheckout() {
-      const input = $("customRobuxInput");
-      const rbx = Math.max(0, Math.floor(Number(input?.value) || 0));
-      state.robuxAmount = rbx;
-      const pricing = getActivePricing();
-      if ($("checkoutTotal")) $("checkoutTotal").textContent = formatVND(rbx * pricing.price);
-      if (state.service === "120h") renderGamepassCards();
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+    });
+
+    document.getElementById("headerUserPill").addEventListener("click", () => {
+      switchView("viewAccount");
+    });
+
+    document.querySelectorAll(".service-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const svc = btn.getAttribute("data-service");
+        state.service = svc;
+
+        document.querySelectorAll(".service-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const orderCard = document.getElementById("robuxOrderCard");
+        const giftCard = document.getElementById("giftPassCard");
+        const passGroup = document.getElementById("passLinkGroup");
+        const titleEl = document.getElementById("serviceCardTitle");
+        const summarySvcEl = document.getElementById("summaryServiceName");
+
+        if (svc === "gift") {
+          orderCard.style.display = "none";
+          giftCard.style.display = "block";
+        } else {
+          giftCard.style.display = "none";
+          orderCard.style.display = "block";
+          passGroup.style.display = svc === "120h" ? "block" : "none";
+          titleEl.textContent = svc === "plus"
+            ? "⚡ Mua Robux Plus (Chính Hãng)"
+            : "⏳ Mua Robux 120h (Gamepass)";
+          summarySvcEl.textContent = svc === "plus" ? "Robux Plus" : "Robux 120h";
+          recalcOrderPrice();
+        }
+      });
+    });
+
+    /* ================= PRICE CALCULATION ================= */
+    function calculateRobuxPrice(robuxQty) {
+      const qty = Math.max(0, Number(robuxQty || 0));
+      const unit = state.service === "plus" ? state.basePricePlus : state.basePrice120h;
+      return Math.round(qty * unit * state.rateFactor);
     }
 
-    function renderLiveMetrics(animate = false) {
-      const { stockPublic, maxInstant, minOrder } = state.live;
-      const pricing = getActivePricing();
-      const maxAllowed = Math.min(stockPublic, maxInstant);
-      const is120h = state.service === "120h";
-      const isGift = state.service === "gift";
-
-      if ($("standardStatsCard")) {
-        $("standardStatsCard").style.display = isGift ? "none" : "block";
-        if (animate && !isGift) triggerMorph($("standardStatsCard"), "morph-enter");
-      }
-      if ($("standardBuyFlow")) {
-        $("standardBuyFlow").style.display = isGift ? "none" : "block";
-        if (animate && !isGift) triggerMorph($("standardBuyFlow"), "morph-enter");
-      }
-      if ($("giftGamepassSection")) {
-        $("giftGamepassSection").style.display = isGift ? "block" : "none";
-        if (animate && isGift) triggerMorph($("giftGamepassSection"), "morph-enter");
-      }
-
-      if (isGift) {
-        recalcGiftSummary();
-        return;
-      }
-
-      if ($("statStockPublic")) $("statStockPublic").textContent = `${Number(stockPublic).toLocaleString("vi-VN")} R$`;
-      if ($("statMaxInstant")) $("statMaxInstant").textContent = `${Number(maxInstant).toLocaleString("vi-VN")} R$`;
-      if ($("statRateLabel")) $("statRateLabel").textContent = pricing.label;
-      if ($("statRateFactor")) $("statRateFactor").textContent = String(pricing.rate);
-      if ($("statPricePerRbx")) $("statPricePerRbx").textContent = `${Number(pricing.price).toLocaleString("vi-VN")} đ / R$ • ${pricing.note}`;
-      if ($("statOrderLimit")) $("statOrderLimit").textContent = `${minOrder} - ${Number(maxAllowed).toLocaleString("vi-VN")} R$`;
-      if ($("buyLimitHint")) $("buyLimitHint").textContent = `Nhập từ ${minOrder} đến ${Number(maxAllowed).toLocaleString("vi-VN")} R$`;
-      if ($("gpLimitText")) $("gpLimitText").textContent = `${minOrder} R$ - ${Number(maxAllowed).toLocaleString("vi-VN")} R$`;
-
-      if ($("buyBoxTitle")) $("buyBoxTitle").textContent = is120h ? "Gói Gamepass 120h" : "Số Robux Cần Mua (Plus)";
-      if ($("robuxInputLabel")) $("robuxInputLabel").textContent = is120h ? "Số Robux thực nhận (120h)" : "Số Robux muốn mua";
-      if ($("confirm16Wrap")) $("confirm16Wrap").style.display = is120h ? "none" : "flex";
-      if ($("plusAmountSection")) $("plusAmountSection").style.display = is120h ? "none" : "block";
-      if ($("gamepassSection")) $("gamepassSection").classList.toggle("show", is120h);
-
-      if ($("customRobuxInput")) {
-        $("customRobuxInput").min = minOrder;
-        $("customRobuxInput").max = maxAllowed;
-      }
-      recalcCheckout();
+    function recalcOrderPrice() {
+      const qty = Math.max(0, Number(document.getElementById("robuxAmount").value || 0));
+      const total = calculateRobuxPrice(qty);
+      document.getElementById("summaryRobux").textContent = `${qty.toLocaleString("vi-VN")} R$`;
+      document.getElementById("summaryPrice").textContent = formatVnd(total);
     }
 
+    document.getElementById("robuxAmount").addEventListener("input", recalcOrderPrice);
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("robuxAmount").value = btn.getAttribute("data-preset");
+        recalcOrderPrice();
+      });
+    });
+
+    /* ================= LIVE METRICS & SYNC STOCK ================= */
     async function fetchLiveMetrics() {
       try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/store_config?id=eq.1&select=stock_public,max_instant,rate_factor,price_per_robux,rate_120h,price_120h,min_order`,
-          { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, cache: "no-store" }
-        );
-        if (!res.ok) return;
-        const rows = await res.json();
-        if (rows?.[0]) {
-          const r = rows[0];
-          state.live = {
-            stockPublic: Number(r.stock_public ?? state.live.stockPublic),
-            maxInstant: Number(r.max_instant ?? state.live.maxInstant),
-            rateFactor: Number(r.rate_factor ?? state.live.rateFactor),
-            pricePerRobux: Number(r.price_per_robux ?? state.live.pricePerRobux),
-            rate120h: Number(r.rate_120h ?? state.live.rate120h),
-            price120h: Number(r.price_120h ?? state.live.price120h),
-            minOrder: Number(r.min_order ?? state.live.minOrder)
-          };
-          renderLiveMetrics(false);
-        }
-      } catch {}
-    }
+        fetch("/api/sync-stock", { method: "GET", cache: "no-store" }).catch(() => {});
 
-    function getUsersStore() {
-      try { return JSON.parse(localStorage.getItem("khanghyroblox_users_store") || "[]"); } catch { return []; }
-    }
-    function saveUsersStore(u) { localStorage.setItem("khanghyroblox_users_store", JSON.stringify(u)); }
-    function getOrdersStore() {
-      try { return JSON.parse(localStorage.getItem("khanghyroblox_orders_store") || "[]"); } catch { return []; }
-    }
-    function saveOrdersStore(o) {
-      localStorage.setItem("khanghyroblox_orders_store", JSON.stringify(o));
-      renderOrders();
-    }
+        const { data: cfg } = await sb
+          .from("store_config")
+          .select("*")
+          .limit(1)
+          .maybeSingle();
 
-    function persistUserBalance(username, newBalance) {
-      const cleanBal = Math.max(0, Number(newBalance) || 0);
-      const users = getUsersStore();
-      const idx = users.findIndex(u => u.username.toLowerCase() === String(username).toLowerCase());
-      if (idx !== -1) {
-        users[idx].balance = cleanBal;
-        saveUsersStore(users);
-      }
-      if (state.currentUser && state.currentUser.username.toLowerCase() === String(username).toLowerCase()) {
-        state.currentUser = { ...state.currentUser, balance: cleanBal };
-      }
-      updateUserUI();
-    }
-
-    async function syncSupabase(table, payload) {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Prefer: "return=minimal"
-          },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) {
-          showToast(`⚠️ Lỗi DB (${res.status})`);
-          return false;
-        }
-        return true;
-      } catch {
-        showToast("⚠️ Không kết nối được Supabase!");
-        return false;
-      }
-    }
-
-    async function syncFromCloud() {
-      if (!state.currentUser) return;
-      const headers = {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-      };
-
-      try {
-        const [uRes, tRes, oRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_balance`, {
-            method: "POST", headers, body: JSON.stringify({ p_username: state.currentUser.username }), cache: "no-store"
-          }),
-          fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_topups`, {
-            method: "POST", headers, body: JSON.stringify({ p_username: state.currentUser.username }), cache: "no-store"
-          }),
-          fetch(`${SUPABASE_URL}/rest/v1/rpc/get_user_orders`, {
-            method: "POST", headers, body: JSON.stringify({ p_username: state.currentUser.username }), cache: "no-store"
-          })
-        ]);
-
-        if (uRes.ok) {
-          const cloudBal = await uRes.json();
-          if (typeof cloudBal === "number") {
-            const prevBal = Number(state.currentUser.balance || 0);
-            persistUserBalance(state.currentUser.username, cloudBal);
-            if (cloudBal > prevBal) {
-              const added = cloudBal - prevBal;
-              if ($("popTopupUser")) $("popTopupUser").textContent = state.currentUser.username;
-              if ($("popTopupAdded")) $("popTopupAdded").textContent = `+${formatVND(added)}`;
-              if ($("popTopupNewBal")) $("popTopupNewBal").textContent = formatVND(cloudBal);
-              $("topupSuccessOverlay")?.classList.add("open");
-            }
+        if (cfg) {
+          if (typeof cfg.stock_public === "number") {
+            state.stockPublic = cfg.stock_public;
+            document.getElementById("liveStockText").textContent = `${cfg.stock_public.toLocaleString("vi-VN")} R$`;
+          }
+          if (typeof cfg.rate_factor === "number" && cfg.rate_factor > 0) {
+            state.rateFactor = cfg.rate_factor;
+            document.getElementById("serviceRateBadge").textContent = `Rate x${cfg.rate_factor}`;
+            recalcOrderPrice();
           }
         }
 
-        if (tRes.ok) {
-          const tRows = await tRes.json();
-          renderTopupHistory(Array.isArray(tRows) ? tRows : []);
-        }
-
-        if (oRes.ok) {
-          const oRows = await oRes.json();
-          if (Array.isArray(oRows) && oRows.length) {
-            saveOrdersStore(oRows.map(r => ({
-              id: r.id,
-              orderCode: r.order_code || `KH-${String(r.id).slice(-6)}`,
-              buyer: r.buyer,
-              rbxName: r.rbx_name,
-              rbxId: r.rbx_id || "",
-              robux: r.robux,
-              price: r.price,
-              service: r.service || "plus",
-              gamepassUrl: r.gamepass_url || "",
-              status: r.status || "Đang xử lý"
-            })));
+        if (state.user && state.profileUsername) {
+          const { data: balData } = await sb.rpc("get_user_balance", {
+            p_username: state.profileUsername
+          });
+          if (balData !== null && balData !== undefined) {
+            state.balance = Number(balData || 0);
+            updateBalanceUI();
           }
         }
-      } catch {}
-    }
-
-    function updateVietQR() {
-      const amount = Math.max(10000, Number(state.qrAmount) || 20000);
-      const uname = state.currentUser ? state.currentUser.username.toUpperCase() : "KHACH";
-      const memo = `NAP ${uname}`;
-      if ($("dispBankId")) $("dispBankId").textContent = BANK_ID;
-      if ($("dispBankAcc")) $("dispBankAcc").textContent = BANK_ACCOUNT;
-      if ($("dispBankOwner")) $("dispBankOwner").textContent = BANK_OWNER;
-      if ($("dispTransferMemo")) $("dispTransferMemo").textContent = memo;
-      if ($("vietqrImg")) {
-        $("vietqrImg").src = `https://img.vietqr.io/image/${BANK_ID}-${BANK_ACCOUNT}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(BANK_OWNER)}`;
+      } catch (err) {
+        console.warn("fetchLiveMetrics:", err);
       }
     }
 
-    function renderTopupHistory(list) {
-      const box = $("topupHistoryList");
-      if (!box) return;
-      if (!state.currentUser) {
-        box.textContent = "Vui lòng đăng nhập để xem lịch sử nạp tiền.";
-        return;
-      }
-      if (!list?.length) {
-        box.textContent = "Chưa có giao dịch nạp nào.";
-        return;
-      }
-      box.innerHTML = list.map(item => {
-        const isDone = item.status === "Thành công";
-        return `
-          <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>+${formatVND(item.amount)} (VietQR)</strong>
-              <span class="badge ${isDone ? "badge-ok" : "badge-warn"}">${escapeHtml(item.status)}</span>
-            </div>
-            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Nội dung: ${escapeHtml(item.detail)}</div>
-          </div>
-        `;
-      }).join("");
+    function updateBalanceUI() {
+      const formatted = formatVnd(state.balance);
+      document.getElementById("liveBalanceText").textContent = formatted;
+      document.getElementById("accBalanceDisplay").textContent = formatted;
     }
 
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function updateUserUI() {
-      const headerBtn = $("btnHeaderAuth");
-      const userMenuWrap = $("userMenuWrap");
-      const drawerCard = $("drawerUserCard");
-      const drawerAuthBtn = $("btnDrawerAuth");
-      const logoutBtn = $("btnLogout");
-
-      if (state.currentUser) {
-        const dbUser = getUsersStore().find(u => u.username.toLowerCase() === state.currentUser.username.toLowerCase());
-        const bal = dbUser && typeof dbUser.balance === "number" ? dbUser.balance : Number(state.currentUser.balance || 0);
-        state.currentUser = { ...(dbUser || state.currentUser), balance: bal };
-
-        if (headerBtn) headerBtn.style.display = "none";
-        userMenuWrap?.classList.add("show");
-        if (drawerCard) drawerCard.innerHTML = `<strong>${escapeHtml(state.currentUser.username)}</strong><br><span style="color:var(--accent);">Số dư: ${formatVND(bal)}</span>`;
-        if (drawerAuthBtn) drawerAuthBtn.style.display = "none";
-        if (logoutBtn) logoutBtn.style.display = "flex";
-        if ($("bottomBalance")) $("bottomBalance").textContent = formatVND(bal);
-        if ($("topupBalanceDisplay")) $("topupBalanceDisplay").textContent = formatVND(bal);
-        if ($("profUsername")) $("profUsername").textContent = state.currentUser.username;
-        if ($("profBalance")) $("profBalance").textContent = formatVND(bal);
-        const myOrders = getOrdersStore().filter(o => o.buyer === state.currentUser.username);
-        if ($("profOrdersCount")) $("profOrdersCount").textContent = `${myOrders.length} đơn`;
-      } else {
-        if (headerBtn) headerBtn.style.display = "inline-flex";
-        userMenuWrap?.classList.remove("show");
-        if (drawerCard) drawerCard.textContent = "Chưa đăng nhập tài khoản";
-        if (drawerAuthBtn) drawerAuthBtn.style.display = "flex";
-        if (logoutBtn) logoutBtn.style.display = "none";
-        if ($("bottomBalance")) $("bottomBalance").textContent = "0 đ";
-        if ($("topupBalanceDisplay")) $("topupBalanceDisplay").textContent = "0 đ";
-        if ($("profUsername")) $("profUsername").textContent = "—";
-        if ($("profBalance")) $("profBalance").textContent = "0 đ";
-        if ($("profOrdersCount")) $("profOrdersCount").textContent = "0 đơn";
-      }
-    }
-
-    function setLoggedInUser(user) {
-      state.currentUser = user;
-      if (user) localStorage.setItem("khanghyroblox_session_user", user.username);
-      else localStorage.removeItem("khanghyroblox_session_user");
-      $("userDropdown")?.classList.remove("open");
-      updateUserUI();
-      updateVietQR();
-      renderRecentRbxList();
-      renderOrders();
-      if (user) syncFromCloud();
-    }
-
-    function renderOrders() {
-      const list = $("orderHistoryList");
-      if (!list) return;
-      if (!state.currentUser) {
-        list.textContent = "Vui lòng đăng nhập để xem lịch sử đơn hàng của bạn.";
-        return;
-      }
-      const myOrders = getOrdersStore().filter(o => o.buyer === state.currentUser.username);
-      if (!myOrders.length) {
-        list.textContent = "Tài khoản của bạn chưa có đơn hàng nào.";
-        return;
-      }
-      list.innerHTML = myOrders.map(o => {
-        const code = o.orderCode || `KH-${String(o.id).slice(-6)}`;
-        const badgeClass = o.status === "Hoàn thành"
-          ? "badge-ok"
-          : (o.status === "Đã huỷ" ? "badge-err" : "badge-warn");
-        return `
-          <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed var(--border);">
-              <span style="font-size:12px; color:var(--primary); font-weight:800;">Mã đơn: #${escapeHtml(code)}</span>
-              <button type="button" class="icon-btn" style="font-size:11px; padding:3px 8px;" data-copy-order="${escapeHtml(code)}">Copy mã</button>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-              <strong>${Number(o.robux).toLocaleString("vi-VN")} R$ (${String(o.service).toUpperCase()})</strong>
-              <span class="badge ${badgeClass}">${escapeHtml(o.status)}</span>
-            </div>
-            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong>${o.rbxId ? ` (ID: ${escapeHtml(o.rbxId)})` : ""}</div>
-            ${o.gamepassUrl ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">Pass: ${escapeHtml(o.gamepassUrl)}</div>` : ""}
-            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function switchView(viewName) {
-      if (["profile", "security"].includes(viewName) && !state.currentUser) {
-        $("authOverlay")?.classList.add("open");
-        return showToast("Vui lòng đăng nhập để xem mục này!");
-      }
-      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
-      const targetView = $(`view-${viewName}`);
-      if (targetView) {
-        targetView.classList.add("active");
-        triggerMorph(targetView, "morph-enter");
-      }
-      document.querySelectorAll("[data-nav]").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
+    /* ================= AUTHENTICATION (EMAIL + OTP GMAIL) ================= */
+    document.querySelectorAll("[data-auth-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-auth-mode");
+        document.querySelectorAll("[data-auth-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panelLogin").style.display = mode === "login" ? "block" : "none";
+        document.getElementById("panelRegister").style.display = mode === "register" ? "block" : "none";
+        document.getElementById("panelForgot").style.display = mode === "forgot" ? "block" : "none";
       });
-      $("drawerOverlay")?.classList.remove("open");
-      $("userDropdown")?.classList.remove("open");
-      updateUserUI();
-      if (viewName === "topup") {
-        updateVietQR();
-        syncFromCloud();
+    });
+
+    document.getElementById("panelLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        return showToast("Đăng nhập thất bại: " + error.message);
       }
-      if (viewName === "history") syncFromCloud();
-    }
+      showToast("Đăng nhập thành công!");
+      switchView("viewStore");
+    });
 
-    async function scanRobloxAccount(customName) {
-      const input = $("rbxUsername");
-      const username = (customName || input?.value || "").trim();
-      if (customName && input) input.value = customName;
-      if (!username) return showToast("Vui lòng nhập Username Roblox!");
+    document.getElementById("panelRegister").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
 
-      const statusEl = $("rbxScanStatus");
-      const resultBox = $("rbxResultBox");
-      if (statusEl) statusEl.textContent = "⏳ Đang quét tài khoản & Gamepass trên Roblox...";
-      resultBox?.classList.remove("show");
-      state.scannedRbx = null;
-      if ($("gamepassUrlInput")) $("gamepassUrlInput").value = "";
-      recalcCheckout();
+      const { error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username },
+          emailRedirectTo: window.location.origin
+        }
+      });
+
+      if (error) {
+        return showToast("Đăng ký thất bại: " + error.message);
+      }
+
+      await sb.from("users").insert({
+        username,
+        email,
+        balance: 0
+      }).catch(() => {});
+
+      showToast("Đăng ký thành công! Kiểm tra Gmail để xác nhận.");
+    });
+
+    document.getElementById("btnSendOtp").addEventListener("click", async () => {
+      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      if (!email) return showToast("Nhập Gmail trước khi gửi OTP.");
+
+      const btn = document.getElementById("btnSendOtp");
+      btn.disabled = true;
+      btn.textContent = "Đang gửi...";
 
       try {
-        const res = await fetch(`/api/roblox?username=${encodeURIComponent(username)}`);
-        if (res.status === 404) {
-          if (statusEl) statusEl.innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy tài khoản Roblox "${escapeHtml(username)}".</span>`;
-          return;
+        const res = await fetch("/api/send-reset-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          return showToast(data.error || "Không gửi được mã OTP.");
         }
-        if (!res.ok) throw new Error("API_ERROR");
-
-        const data = await res.json();
-        const createdDate = data?.created ? new Date(data.created) : null;
-        const yearsOld = createdDate ? ((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1) : "0";
-        const gamepasses = Array.isArray(data.gamepasses) ? data.gamepasses : [];
-        const resolvedName = data.name || username;
-
-        state.scannedRbx = {
-          id: data.id,
-          name: resolvedName,
-          displayName: data.displayName || resolvedName,
-          avatarUrl: data.avatarUrl || "",
-          isBanned: Boolean(data.isBanned),
-          gamepasses
-        };
-
-        saveRecentRbxName(resolvedName);
-
-        if ($("rbxAvatar")) $("rbxAvatar").src = state.scannedRbx.avatarUrl;
-        if ($("rbxDisplayName")) $("rbxDisplayName").textContent = resolvedName;
-        if ($("rbxHandle")) $("rbxHandle").textContent = `@${resolvedName}`;
-        if ($("rbxUserId")) $("rbxUserId").textContent = state.scannedRbx.id;
-        if ($("rbxNickname")) $("rbxNickname").textContent = state.scannedRbx.displayName;
-        if ($("rbxPassCount")) $("rbxPassCount").textContent = String(gamepasses.length);
-        if ($("rbxProfileLink")) $("rbxProfileLink").href = `https://www.roblox.com/users/${state.scannedRbx.id}/profile`;
-        if ($("rbxCreated")) $("rbxCreated").textContent = createdDate ? `${createdDate.toLocaleDateString("vi-VN")} (~${yearsOld} năm)` : "N/A";
-        if ($("rbxFollowers")) $("rbxFollowers").textContent = Number(data?.followers || 0).toLocaleString("vi-VN");
-
-        if (statusEl) statusEl.textContent = "";
-        resultBox?.classList.add("show");
-        recalcCheckout();
-      } catch {
-        if (statusEl) statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ Không kết nối được máy chủ quét Roblox.</span>`;
+        showToast("Đã gửi mã OTP 6 số về Gmail (hiệu lực 5 phút).");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gửi OTP";
       }
+    });
+
+    document.getElementById("panelForgot").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      const otp = document.getElementById("forgotOtp").value.trim();
+      const newPassword = document.getElementById("forgotNewPass").value;
+
+      const res = await fetch("/api/verify-reset-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp, newPassword })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        return showToast(data.error || "Xác minh OTP thất bại.");
+      }
+      showToast("Đặt lại mật khẩu thành công! Hãy đăng nhập lại.");
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      showToast("Đã đăng xuất.");
+    });
+
+    async function syncSessionUser(session) {
+      state.user = session?.user || null;
+      const loggedCard = document.getElementById("loggedInCard");
+      const guestCard = document.getElementById("guestAuthCard");
+
+      if (!state.user) {
+        state.profileUsername = "";
+        state.balance = 0;
+        document.getElementById("headerUserLabel").textContent = "Đăng nhập";
+        loggedCard.style.display = "none";
+        guestCard.style.display = "block";
+        updateBalanceUI();
+        updateVietQr();
+        return;
+      }
+
+      const metaName = state.user.user_metadata?.username
+        || state.user.user_metadata?.full_name
+        || state.user.email?.split("@")[0]
+        || "khachhang";
+
+      state.profileUsername = String(metaName).trim();
+
+      document.getElementById("headerUserLabel").textContent = state.profileUsername;
+      document.getElementById("accNameDisplay").textContent = state.profileUsername;
+      document.getElementById("accEmailDisplay").textContent = state.user.email || "—";
+      loggedCard.style.display = "block";
+      guestCard.style.display = "none";
+
+      updateVietQr();
+      await fetchLiveMetrics();
     }
 
-    function switchAuthTab(mode) {
-      const isLogin = mode === "login";
-      $("tabLoginMode")?.classList.toggle("active", isLogin);
-      $("tabRegisterMode")?.classList.toggle("active", !isLogin);
-      if ($("formLogin")) {
-        $("formLogin").style.display = isLogin ? "block" : "none";
-        if (isLogin) triggerMorph($("formLogin"), "morph-sub-enter");
+    sb.auth.onAuthStateChange((_event, session) => {
+      syncSessionUser(session);
+    });
+
+    /* ================= PLACE ORDER & DISCORD NOTIFY ================= */
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) {
+        showToast("Vui lòng đăng nhập trước khi đặt đơn.");
+        return switchView("viewAccount");
       }
-      if ($("formRegister")) {
-        $("formRegister").style.display = isLogin ? "none" : "block";
-        if (!isLogin) triggerMorph($("formRegister"), "morph-sub-enter");
+
+      const robloxUser = document.getElementById("robloxUsername").value.trim();
+      const robuxQty = Math.round(Number(document.getElementById("robuxAmount").value || 0));
+      const gamepassUrl = document.getElementById("gamepassUrl").value.trim();
+      const totalPrice = calculateRobuxPrice(robuxQty);
+
+      if (!robloxUser || robuxQty < 10) {
+        return showToast("Vui lòng nhập Username Roblox và số Robux hợp lệ.");
       }
-      if ($("authModalTitle")) $("authModalTitle").textContent = isLogin ? "Đăng Nhập Hệ Thống" : "Đăng Ký Tài Khoản Mới";
+      if (state.service === "120h" && !gamepassUrl) {
+        return showToast("Gói Robux 120h yêu cầu nhập link Gamepass.");
+      }
+      if (state.balance < totalPrice) {
+        showToast("Số dư không đủ! Vui lòng nạp thêm tiền.");
+        return switchView("viewTopup");
+      }
+
+      const btn = document.getElementById("btnSubmitOrder");
+      btn.disabled = true;
+      btn.textContent = "Đang xử lý đơn...";
+
+      try {
+        const orderCode = `KH-${Math.floor(100000 + Math.random() * 900000)}`;
+        const { data: rpcRes, error } = await sb.rpc("place_robux_order", {
+          p_order_code: orderCode,
+          p_username: state.profileUsername,
+          p_roblox_username: robloxUser,
+          p_service_type: state.service.toUpperCase(),
+          p_robux: robuxQty,
+          p_price: totalPrice,
+          p_gamepass_url: gamepassUrl || null
+        });
+
+        if (error || (rpcRes && rpcRes.ok === false)) {
+          return showToast(rpcRes?.error || error?.message || "Đặt đơn thất bại.");
+        }
+
+        fetch("/api/notify-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderCode,
+            buyer: state.profileUsername,
+            robloxUsername: robloxUser,
+            serviceType: state.service.toUpperCase(),
+            robux: robuxQty,
+            price: totalPrice,
+            gamepassUrl
+          })
+        }).catch(() => {});
+
+        showToast(`Đặt đơn #${orderCode} thành công!`);
+        await fetchLiveMetrics();
+        switchView("viewHistory");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Đặt Đơn Ngay";
+      }
+    });
+
+    /* ================= GIFT PASS REQUEST ================= */
+    document.getElementById("giftForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) {
+        showToast("Vui lòng đăng nhập để gửi yêu cầu Gift Pass.");
+        return switchView("viewAccount");
+      }
+
+      const gameName = document.getElementById("giftGameName").value.trim();
+      const itemName = document.getElementById("giftItemName").value.trim();
+      const robloxUser = document.getElementById("giftRobloxUser").value.trim();
+      const contact = document.getElementById("giftContact").value.trim();
+
+      const { error } = await sb.from("gift_online_requests").insert({
+        username: state.profileUsername,
+        game_name: gameName,
+        item_name: itemName,
+        roblox_username: robloxUser,
+        contact_info: contact
+      });
+
+      if (error) {
+        return showToast("Gửi yêu cầu thất bại: " + error.message);
+      }
+      showToast("Đã gửi yêu cầu Gift Pass! Admin sẽ liên hệ báo giá ngay.");
+      e.target.reset();
+    });
+
+    /* ================= VIETQR TOPUP ================= */
+    function updateVietQr() {
+      const amount = Math.max(10000, Number(document.getElementById("topupAmountInput").value || 50000));
+      const userTag = (state.profileUsername || "KHACH").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const memo = `NAP ${userTag}`;
+      document.getElementById("topupMemoText").textContent = memo;
+
+      const bankId = "MB";
+      const accountNo = "0389999999";
+      const accountName = encodeURIComponent("TRAN KHANG HY");
+      const addInfo = encodeURIComponent(memo);
+
+      document.getElementById("vietqrImg").src =
+        `https://img.vietqr.io/image/${bankId}-${accountNo}-compact2.png?amount=${amount}&addInfo=${addInfo}&accountName=${accountName}`;
     }
 
-    function handleLogout() {
-      setLoggedInUser(null);
-      $("drawerOverlay")?.classList.remove("open");
-      switchView("home");
-      showToast("Đã đăng xuất!");
+    document.getElementById("topupAmountInput").addEventListener("input", updateVietQr);
+    document.querySelectorAll("[data-topup-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("topupAmountInput").value = btn.getAttribute("data-topup-preset");
+        updateVietQr();
+      });
+    });
+
+    document.getElementById("btnCopyMemo").addEventListener("click", async () => {
+      const memo = document.getElementById("topupMemoText").textContent;
+      await navigator.clipboard?.writeText(memo).catch(() => {});
+      showToast(`Đã sao chép: ${memo}`);
+    });
+
+    /* ================= USER ORDERS HISTORY ================= */
+    async function loadUserOrders() {
+      const box = document.getElementById("ordersListContainer");
+      if (!state.user || !state.profileUsername) return;
+
+      box.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:14px 0;">Đang tải đơn hàng...</div>`;
+
+      const { data, error } = await sb.rpc("get_user_orders", {
+        p_username: state.profileUsername
+      });
+
+      if (error || !Array.isArray(data) || data.length === 0) {
+        box.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:16px 0;">Bạn chưa có đơn hàng nào.</div>`;
+        return;
+      }
+
+      box.innerHTML = data.map(item => `
+        <div class="list-item">
+          <div class="list-item-top">
+            <span>#${item.order_code || item.id} • ${Number(item.robux || 0).toLocaleString("vi-VN")} R$</span>
+            <span class="badge">${item.status || "Chờ xử lý"}</span>
+          </div>
+          <div class="list-item-meta">
+            Nick nhận: <strong>${item.roblox_username || "—"}</strong> • Gói: ${item.service_type || "PLUS"}<br/>
+            Giá trị: <strong>${formatVnd(item.price)}</strong>
+          </div>
+        </div>
+      `).join("");
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      applyImages();
-      renderLiveMetrics(false);
-      fetchLiveMetrics();
-      updateVietQR();
+    document.getElementById("btnRefreshHistory").addEventListener("click", loadUserOrders);
 
-      const savedUsername = localStorage.getItem("khanghyroblox_session_user");
-      if (savedUsername) {
-        const found = getUsersStore().find(u => u.username.toLowerCase() === savedUsername.toLowerCase());
-        if (found) setLoggedInUser(found);
-      }
-      renderRecentRbxList();
-      renderOrders();
+    /* ================= BOOTSTRAP ================= */
+    window.addEventListener("load", async () => {
+      recalcOrderPrice();
+      updateVietQr();
+
+      const { data } = await sb.auth.getSession();
+      await syncSessionUser(data?.session || null);
+      await fetchLiveMetrics();
 
       setInterval(fetchLiveMetrics, 10000);
-      setInterval(() => { if (state.currentUser) syncFromCloud(); }, 5000);
-
-      $("btnAvatarTrigger")?.addEventListener("click", e => {
-        e.stopPropagation();
-        $("userDropdown")?.classList.toggle("open");
-      });
-      $("customRobuxInput")?.addEventListener("input", recalcCheckout);
-      $("gamepassUrlInput")?.addEventListener("input", renderGamepassCards);
-      $("btnRescanPass")?.addEventListener("click", () => {
-        const name = state.scannedRbx?.name || $("rbxUsername")?.value.trim();
-        if (!name) return showToast("Vui lòng nhập Username Roblox trước!");
-        scanRobloxAccount(name);
-      });
-
-      $("btnSearchGiftGame")?.addEventListener("click", searchGiftGame);
-      $("giftGameQuery")?.addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          searchGiftGame();
-        }
-      });
-      $("btnGiftModeOffline")?.addEventListener("click", () => setGiftMode("offline"));
-      $("btnGiftModeOnline")?.addEventListener("click", () => setGiftMode("online"));
-      $("btnRescanGiftPasses")?.addEventListener("click", () => {
-        if (!state.giftGame?.universeId) return showToast("Hãy chọn game trước!");
-        loadGiftPassesByUniverse(state.giftGame.universeId, state.giftGame);
-      });
-      $("giftPassFilter")?.addEventListener("input", renderGiftPassesList);
-      $("giftCustomPassPrice")?.addEventListener("input", recalcGiftSummary);
-      $("giftCustomPassQty")?.addEventListener("input", recalcGiftSummary);
-
-      $("btnSubmitGiftOrder")?.addEventListener("click", async () => {
-        const btn = $("btnSubmitGiftOrder");
-        if (!btn || btn.disabled) return;
-        if (!state.currentUser) {
-          $("authOverlay")?.classList.add("open");
-          return showToast("Vui lòng đăng nhập để đặt Gift Gamepass!");
-        }
-        if (!state.giftGame) {
-          return showToast("Vui lòng tìm và chọn game trước!");
-        }
-
-        const targetUser = String($("giftTargetUsername")?.value || "").trim();
-        if (!targetUser) {
-          return showToast("Vui lòng nhập Username Roblox nhận Gift!");
-        }
-
-        let loginUser = "";
-        let loginPass = "";
-        let backup2fa = "";
-        if (state.giftMode === "online") {
-          loginUser = String($("giftLoginUser")?.value || "").trim();
-          loginPass = String($("giftLoginPass")?.value || "").trim();
-          backup2fa = String($("giftBackup2fa")?.value || "").trim();
-          if (!loginUser || !loginPass || !backup2fa) {
-            return showToast("⚠️ Gift Online bắt buộc nhập đủ Tài khoản, Mật khẩu và Mã dự phòng 2FA!");
-          }
-        }
-
-        const passName = String($("giftCustomPassName")?.value || "").trim() || "Gamepass";
-        const passPrice = Math.max(0, Math.floor(Number($("giftCustomPassPrice")?.value) || 0));
-        const passQty = Math.max(1, Math.floor(Number($("giftCustomPassQty")?.value) || 1));
-        const totalRobux = passPrice * passQty;
-        if (totalRobux <= 0) {
-          return showToast("Vui lòng chọn Gamepass hoặc nhập Giá Robux lớn hơn 0!");
-        }
-
-        const totalPrice = totalRobux * (state.live.pricePerRobux || 262);
-        const currentBal = Number(state.currentUser.balance || 0);
-        if (currentBal < totalPrice) {
-          return showToast("❌ Số dư không đủ! Hãy vào mục Nạp Tiền.");
-        }
-
-        const note = String($("giftNoteInput")?.value || "").trim();
-        const detailSummary = state.giftMode === "online"
-          ? `Gift Online (${loginUser} • 2FA: ${backup2fa}) • ${passName} x${passQty}${note ? ` • ${note}` : ""}`
-          : `Gift Offline • ${passName} x${passQty}${note ? ` • ${note}` : ""}`;
-
-        btn.disabled = true;
-        btn.textContent = "Đang xử lý...";
-
-        try {
-          const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_robux_order`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-            },
-            body: JSON.stringify({
-              p_username: state.currentUser.username,
-              p_roblox_user: targetUser,
-              p_robux: totalRobux,
-              p_price: totalPrice,
-              p_service: `gift_${state.giftMode}`,
-              p_rbx_id: String(state.giftGame.placeId || state.giftGame.universeId || ""),
-              p_gamepass_url: detailSummary
-            })
-          });
-
-          const rpcData = await rpcRes.json().catch(() => ({}));
-          if (rpcRes.ok && rpcData?.ok) {
-            const updatedBalance = typeof rpcData.new_balance === "number"
-              ? Number(rpcData.new_balance)
-              : Math.max(0, currentBal - totalPrice);
-            const orderCode = rpcData.order_code || `KH-${Math.floor(100000 + Math.random() * 900000)}`;
-
-            persistUserBalance(state.currentUser.username, updatedBalance);
-            const orders = getOrdersStore();
-            orders.unshift({
-              id: Date.now(),
-              orderCode,
-              buyer: state.currentUser.username,
-              rbxName: `${targetUser} (${state.giftGame.name || "Game"})`,
-              rbxId: String(state.giftGame.placeId || ""),
-              robux: totalRobux,
-              price: totalPrice,
-              service: `Gift ${state.giftMode === "online" ? "Online" : "Offline"}`,
-              gamepassUrl: detailSummary,
-              status: "Đang xử lý"
-            });
-            saveOrdersStore(orders);
-
-            notifyDiscordOrder({
-              orderCode,
-              buyer: state.currentUser.username,
-              service: `gift_${state.giftMode}`,
-              rbxName: `${targetUser} (${state.giftGame.name || "Game"})`,
-              rbxId: String(state.giftGame.placeId || ""),
-              robux: totalRobux,
-              price: totalPrice,
-              detail: detailSummary,
-              giftOnlineInfo: state.giftMode === "online"
-                ? { loginUser, loginPass, backup2fa }
-                : null
-            });
-
-            if (state.giftMode === "online") {
-              await syncSupabase("gift_online_requests", {
-                order_code: orderCode,
-                buyer: state.currentUser.username,
-                game_name: state.giftGame.name || "",
-                place_id: String(state.giftGame.placeId || ""),
-                target_username: targetUser,
-                roblox_username: loginUser,
-                roblox_password: loginPass,
-                backup_2fa: backup2fa,
-                pass_name: passName,
-                robux: totalRobux,
-                price: totalPrice,
-                note
-              }).catch(() => {});
-            }
-
-            showToast(`🎉 Đặt Gift thành công! Mã đơn: #${orderCode}`);
-            switchView("history");
-            return;
-          }
-
-          showToast(`❌ ${rpcData?.error || "Không thể đặt đơn Gift!"}`);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Thanh Toán Ngay →";
-        }
-      });
-
-      $("customQrAmount")?.addEventListener("input", e => {
-        state.qrAmount = Number(e.target.value) || 10000;
-        document.querySelectorAll("[data-qr-amount]").forEach(b => b.classList.remove("selected"));
-        updateVietQR();
-      });
-      $("btnCopyAcc")?.addEventListener("click", () => {
-        navigator.clipboard?.writeText(BANK_ACCOUNT);
-        showToast(`📋 Đã copy STK: ${BANK_ACCOUNT}`);
-      });
-      $("btnCopyMemo")?.addEventListener("click", () => {
-        const memo = $("dispTransferMemo")?.textContent || "";
-        navigator.clipboard?.writeText(memo);
-        showToast(`📋 Đã copy nội dung: ${memo}`);
-      });
-      $("btnRefreshBalance")?.addEventListener("click", async () => {
-        if (!state.currentUser) return showToast("Vui lòng đăng nhập trước!");
-        await syncFromCloud();
-        showToast("✅ Đã đồng bộ số dư mới nhất!");
-      });
-      $("btnConfirmTransfer")?.addEventListener("click", async () => {
-        if (!state.currentUser) {
-          $("authOverlay")?.classList.add("open");
-          return showToast("Vui lòng đăng nhập trước!");
-        }
-        await syncFromCloud();
-        showToast("🔄 Đã kiểm tra số dư mới nhất từ hệ thống!");
-      });
-
-      $("btnOpenDrawer")?.addEventListener("click", () => $("drawerOverlay")?.classList.add("open"));
-      $("btnCloseDrawer")?.addEventListener("click", () => $("drawerOverlay")?.classList.remove("open"));
-      $("drawerOverlay")?.addEventListener("click", e => { if (e.target.id === "drawerOverlay") $("drawerOverlay").classList.remove("open"); });
-
-      $("btnHeaderAuth")?.addEventListener("click", () => $("authOverlay")?.classList.add("open"));
-      $("btnDrawerAuth")?.addEventListener("click", () => {
-        $("drawerOverlay")?.classList.remove("open");
-        $("authOverlay")?.classList.add("open");
-      });
-      $("btnCloseAuth")?.addEventListener("click", () => $("authOverlay")?.classList.remove("open"));
-      $("authOverlay")?.addEventListener("click", e => { if (e.target.id === "authOverlay") $("authOverlay").classList.remove("open"); });
-
-      $("tabLoginMode")?.addEventListener("click", () => switchAuthTab("login"));
-      $("tabRegisterMode")?.addEventListener("click", () => switchAuthTab("register"));
-      $("btnLogout")?.addEventListener("click", handleLogout);
-      $("btnDropdownLogout")?.addEventListener("click", handleLogout);
-
-      $("btnCloseTopupPopup")?.addEventListener("click", () => {
-        $("topupSuccessOverlay")?.classList.remove("open");
-        switchView("home");
-      });
-      $("topupSuccessOverlay")?.addEventListener("click", e => {
-        if (e.target.id === "topupSuccessOverlay") $("topupSuccessOverlay").classList.remove("open");
-      });
-
-      $("btnTheme")?.addEventListener("click", () => {
-        const html = document.documentElement;
-        html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
-        triggerMorph(document.querySelector(".view-section.active"), "morph-sub-enter");
-      });
-      $("btnScanRbx")?.addEventListener("click", () => scanRobloxAccount());
-
-      $("formRegister")?.addEventListener("submit", async e => {
-        e.preventDefault();
-        const username = $("regUser").value.trim();
-        const password = $("regPass").value;
-        const confirmPassword = $("regConfirmPass").value;
-        if (username.length < 4) return showToast("Tên tài khoản phải từ 4 ký tự!");
-        if (password.length < 6) return showToast("Mật khẩu phải từ 6 ký tự!");
-        if (password !== confirmPassword) return showToast("❌ Mật khẩu xác nhận không khớp!");
-
-        const users = getUsersStore();
-        if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-          return showToast("❌ Tên tài khoản đã tồn tại!");
-        }
-
-        const passwordHash = await sha256(password);
-        const ok = await syncSupabase("users", { username, password_hash: passwordHash, balance: 0 });
-        if (!ok) return;
-
-        const newUser = { username, passwordHash, balance: 0 };
-        users.push(newUser);
-        saveUsersStore(users);
-        setLoggedInUser(newUser);
-        $("formRegister").reset();
-        $("authOverlay")?.classList.remove("open");
-        showToast("✅ Đăng ký thành công!");
-      });
-
-      $("formLogin")?.addEventListener("submit", async e => {
-        e.preventDefault();
-        const username = $("loginUser").value.trim();
-        const password = $("loginPass").value;
-        const passwordHash = await sha256(password);
-        const found = getUsersStore().find(
-          u => u.username.toLowerCase() === username.toLowerCase() && u.passwordHash === passwordHash
-        );
-        if (!found) return showToast("❌ Sai tên tài khoản hoặc mật khẩu!");
-        setLoggedInUser(found);
-        $("formLogin").reset();
-        $("authOverlay")?.classList.remove("open");
-        showToast(`🎀 Xin chào ${found.username}!`);
-      });
-
-      $("formChangePass")?.addEventListener("submit", async e => {
-        e.preventDefault();
-        if (!state.currentUser) return showToast("Vui lòng đăng nhập trước!");
-        const oldHash = await sha256($("oldPass").value);
-        const users = getUsersStore();
-        const idx = users.findIndex(u => u.username === state.currentUser.username);
-        if (idx === -1 || users[idx].passwordHash !== oldHash) return showToast("❌ Mật khẩu hiện tại không đúng!");
-        users[idx].passwordHash = await sha256($("newPass").value);
-        saveUsersStore(users);
-        $("formChangePass").reset();
-        showToast("✅ Đổi mật khẩu thành công!");
-      });
-
-      $("btnBuyNow")?.addEventListener("click", async () => {
-        const buyBtn = $("btnBuyNow");
-        if (!buyBtn || buyBtn.disabled) return;
-        if (!state.currentUser) {
-          $("authOverlay")?.classList.add("open");
-          return showToast("Vui lòng đăng nhập để đặt hàng!");
-        }
-        if (!state.scannedRbx) return showToast("Vui lòng quét tài khoản Roblox trước!");
-
-        const is120h = state.service === "120h";
-        const gamepassUrl = $("gamepassUrlInput")?.value.trim() || "";
-        if (!is120h && !$("chkVerify16")?.checked) {
-          return showToast("Vui lòng xác nhận tài khoản từ 16 tuổi trở lên!");
-        }
-        if (is120h) {
-          if (!gamepassUrl) return showToast("Vui lòng chọn thẻ Gamepass hoặc dán Link Gamepass!");
-          if (!/^https?:\/\/(www\.)?roblox\.com\/(game-pass|catalog)\//i.test(gamepassUrl)) {
-            return showToast("❌ Link Gamepass không đúng định dạng roblox.com/game-pass/...");
-          }
-        }
-
-        const maxAllowed = Math.min(state.live.stockPublic, state.live.maxInstant);
-        const rbx = state.robuxAmount;
-        if (rbx < state.live.minOrder || rbx > maxAllowed) {
-          return showToast(`❌ Số Robux phải từ ${state.live.minOrder} đến ${maxAllowed.toLocaleString("vi-VN")} R$!`);
-        }
-
-        const totalPrice = rbx * getActivePricing().price;
-        const currentBal = Number(state.currentUser.balance || 0);
-        if (currentBal < totalPrice) return showToast("❌ Số dư không đủ! Hãy vào Nạp Tiền.");
-
-        buyBtn.disabled = true;
-        buyBtn.textContent = "Đang xử lý...";
-        try {
-          const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_robux_order`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-            },
-            body: JSON.stringify({
-              p_username: state.currentUser.username,
-              p_roblox_user: state.scannedRbx.name,
-              p_robux: rbx,
-              p_price: totalPrice,
-              p_service: state.service,
-              p_rbx_id: String(state.scannedRbx.id),
-              p_gamepass_url: is120h ? gamepassUrl : ""
-            })
-          });
-          const rpcData = await rpcRes.json().catch(() => ({}));
-          if (rpcRes.ok && rpcData?.ok) {
-            const updatedBalance = typeof rpcData.new_balance === "number" ? Number(rpcData.new_balance) : Math.max(0, currentBal - totalPrice);
-            const orderCode = rpcData.order_code || `KH-${Math.floor(100000 + Math.random() * 900000)}`;
-            persistUserBalance(state.currentUser.username, updatedBalance);
-            state.live.stockPublic = Math.max(0, Number(state.live.stockPublic) - rbx);
-            renderLiveMetrics(false);
-
-            const orders = getOrdersStore();
-            orders.unshift({
-              id: Date.now(),
-              orderCode,
-              buyer: state.currentUser.username,
-              rbxName: state.scannedRbx.name,
-              rbxId: String(state.scannedRbx.id),
-              robux: rbx,
-              price: totalPrice,
-              service: state.service,
-              gamepassUrl: is120h ? gamepassUrl : "",
-              status: "Đang xử lý"
-            });
-            saveOrdersStore(orders);
-
-            notifyDiscordOrder({
-              orderCode,
-              buyer: state.currentUser.username,
-              service: state.service,
-              rbxName: state.scannedRbx.name,
-              rbxId: String(state.scannedRbx.id),
-              robux: rbx,
-              price: totalPrice,
-              detail: is120h ? gamepassUrl : "Robux Plus (16+)"
-            });
-
-            if (is120h && $("gamepassUrlInput")) $("gamepassUrlInput").value = "";
-            showToast(`🎉 Đặt thành công! Mã đơn: #${orderCode}`);
-            switchView("history");
-            return;
-          }
-          showToast(`❌ ${rpcData?.error || "Không thể đặt hàng!"}`);
-        } finally {
-          buyBtn.disabled = false;
-          buyBtn.textContent = "Mua Ngay";
-        }
-      });
-
-      document.addEventListener("click", e => {
-        if (!e.target.closest("#userMenuWrap")) $("userDropdown")?.classList.remove("open");
-
-        const pickGameCard = e.target.closest("[data-pick-universe]");
-        if (pickGameCard) {
-          const uid = pickGameCard.getAttribute("data-pick-universe");
-          const gObj = {
-            universeId: uid,
-            name: pickGameCard.getAttribute("data-pick-name") || "Game Roblox",
-            placeId: pickGameCard.getAttribute("data-pick-place") || "",
-            thumbnailUrl: pickGameCard.getAttribute("data-pick-thumb") || ""
-          };
-          loadGiftPassesByUniverse(uid, gObj);
-          return;
-        }
-
-        const pickGiftPassCard = e.target.closest("[data-pick-gift-pass]");
-        if (pickGiftPassCard) {
-          const pid = pickGiftPassCard.getAttribute("data-pick-gift-pass");
-          const pname = pickGiftPassCard.getAttribute("data-gp-name") || "";
-          const pprice = Number(pickGiftPassCard.getAttribute("data-gp-price")) || 0;
-          state.giftSelectedPassId = pid;
-          if ($("giftCustomPassName")) $("giftCustomPassName").value = pname;
-          if (pprice > 0 && $("giftCustomPassPrice")) $("giftCustomPassPrice").value = pprice;
-          renderGiftPassesList();
-          recalcGiftSummary();
-          showToast(`✅ Đã chọn pass: ${pname}`);
-          return;
-        }
-
-        const selectGpCard = e.target.closest("[data-select-gp-url]");
-        if (selectGpCard) {
-          const gpUrl = selectGpCard.getAttribute("data-select-gp-url");
-          const gpNet = Number(selectGpCard.getAttribute("data-gp-net")) || state.robuxAmount;
-          if ($("gamepassUrlInput")) $("gamepassUrlInput").value = gpUrl;
-          if ($("customRobuxInput")) $("customRobuxInput").value = gpNet;
-          recalcCheckout();
-          showToast(`✅ Đã chọn Gamepass (Nhận ${gpNet.toLocaleString("vi-VN")} R$)`);
-          return;
-        }
-
-        const copyOrderBtn = e.target.closest("[data-copy-order]");
-        if (copyOrderBtn) {
-          navigator.clipboard?.writeText(copyOrderBtn.getAttribute("data-copy-order"));
-          showToast("📋 Đã copy mã đơn!");
-          return;
-        }
-
-        const navBtn = e.target.closest("[data-nav]");
-        if (navBtn) return switchView(navBtn.getAttribute("data-nav"));
-
-        const quickRbxBtn = e.target.closest("[data-quickrbx]");
-        if (quickRbxBtn) {
-          const val = quickRbxBtn.getAttribute("data-quickrbx");
-          const maxAllowed = Math.min(state.live.stockPublic, state.live.maxInstant);
-          const chosen = val === "max" ? maxAllowed : Math.min(Number(val), maxAllowed);
-          if ($("customRobuxInput")) $("customRobuxInput").value = chosen;
-          recalcCheckout();
-          return;
-        }
-
-        const svcBtn = e.target.closest("[data-service]");
-        if (svcBtn) {
-          state.service = svcBtn.getAttribute("data-service");
-          document.querySelectorAll("[data-service]").forEach(b => b.classList.remove("active"));
-          svcBtn.classList.add("active");
-          renderLiveMetrics(true);
-          return;
-        }
-
-        const quickBtn = e.target.closest("[data-quickuser]");
-        if (quickBtn) return scanRobloxAccount(quickBtn.getAttribute("data-quickuser"));
-
-        const qrAmtBtn = e.target.closest("[data-qr-amount]");
-        if (qrAmtBtn) {
-          const amt = Number(qrAmtBtn.getAttribute("data-qr-amount"));
-          state.qrAmount = amt;
-          if ($("customQrAmount")) $("customQrAmount").value = amt;
-          document.querySelectorAll("[data-qr-amount]").forEach(b => b.classList.remove("selected"));
-          qrAmtBtn.classList.add("selected");
-          updateVietQR();
-        }
-      });
     });
   </script>
 </body>
