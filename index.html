@@ -138,13 +138,13 @@
     }
 
     .tabs {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: var(--surface); padding: 6px; border-radius: 16px;
       border: 1px solid var(--border); margin-bottom: 14px;
     }
     .tab-pill {
-      padding: 11px 8px; border-radius: 12px; border: none;
-      background: transparent; color: var(--muted); font-weight: 700; font-size: 13px;
+      padding: 10px 6px; border-radius: 12px; border: none;
+      background: transparent; color: var(--muted); font-weight: 700; font-size: 12px;
       text-align: center; cursor: pointer; white-space: nowrap;
     }
     .tab-pill.active {
@@ -225,8 +225,8 @@
 
     .gp-card-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .gp-item-card {
-      padding: 13px 14px; border-radius: 14px;
-      background: var(--surface); border: 1.5px solid var(--border);
+      padding: 13px 14px; border-radius: 14px; width: 100%; text-align: left;
+      background: var(--surface); border: 1.5px solid var(--border); color: var(--text);
       cursor: pointer; transition: border-color 0.15s, transform 0.12s, background 0.15s;
     }
     .gp-item-card:active { transform: scale(0.99); }
@@ -246,6 +246,17 @@
     }
     .gp-net-label { color: var(--muted); font-weight: 600; }
     .gp-vnd-price { font-weight: 800; color: var(--text); font-size: 13px; }
+
+    .game-pick-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 14px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
+    }
+    .game-pick-card:hover { border-color: var(--primary); }
+    .game-pick-thumb {
+      width: 48px; height: 48px; border-radius: 10px; object-fit: cover;
+      background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
+    }
 
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--accent); }
@@ -392,9 +403,11 @@
       <div class="tabs">
         <button type="button" class="tab-pill active" data-service="plus">💎 Robux Plus</button>
         <button type="button" class="tab-pill" data-service="120h">⚡ Robux 120h</button>
+        <button type="button" class="tab-pill" data-service="gift">🎁 Gift Pass</button>
       </div>
 
-      <div class="card">
+      <!-- KHỐI THỐNG KÊ (PLUS & 120H) -->
+      <div id="standardStatsCard" class="card">
         <div class="stat-list">
           <div class="stat-row">
             <div class="stat-icon">🧊</div>
@@ -436,121 +449,261 @@
         <button type="button" class="btn-outline-wide" data-nav="history">🧾 Lịch sử đơn hàng</button>
       </div>
 
-      <div class="card">
-        <div class="section-heading">
-          <span class="section-dot"></span>
-          <span>Nhập Username</span>
-        </div>
-        <div class="section-sub">Xác minh tài khoản Roblox & quét Gamepass sẵn có</div>
-
-        <div class="form-group">
-          <label class="form-label">Username Roblox</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="rbxUsername" class="form-input" placeholder="VD: MiniKangKK2204..." />
-            <button type="button" class="icon-btn" id="btnScanRbx" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
-              🔍 Tìm
-            </button>
+      <!-- KHỐI QUÉT ACC & ĐẶT ROBUX (PLUS & 120H) -->
+      <div id="standardBuyFlow">
+        <div class="card">
+          <div class="section-heading">
+            <span class="section-dot"></span>
+            <span>Nhập Username</span>
           </div>
-        </div>
+          <div class="section-sub">Xác minh tài khoản Roblox & quét Gamepass sẵn có</div>
 
-        <div id="rbxScanStatus" style="font-size:12px; color:var(--muted);"></div>
+          <div class="form-group">
+            <label class="form-label">Username Roblox</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="rbxUsername" class="form-input" placeholder="VD: MiniKangKK2204..." />
+              <button type="button" class="icon-btn" id="btnScanRbx" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
+                🔍 Tìm
+              </button>
+            </div>
+          </div>
 
-        <div id="rbxResultBox" class="rbx-result">
-          <div class="rbx-header">
-            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-              <img id="rbxAvatar" class="rbx-avatar" src="" alt="Avatar" />
-              <div style="min-width:0;">
-                <div style="font-weight:800; font-size:15px; word-break:break-word;" id="rbxDisplayName">—</div>
-                <div style="font-size:12px; color:var(--muted);" id="rbxHandle">@username</div>
-                <a id="rbxProfileLink" href="#" target="_blank" rel="noopener" style="display:inline-block; font-size:11px; color:var(--primary); margin-top:3px; text-decoration:none;">Xem Profile ↗</a>
+          <div id="rbxScanStatus" style="font-size:12px; color:var(--muted);"></div>
+
+          <div id="rbxResultBox" class="rbx-result">
+            <div class="rbx-header">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                <img id="rbxAvatar" class="rbx-avatar" src="" alt="Avatar" />
+                <div style="min-width:0;">
+                  <div style="font-weight:800; font-size:15px; word-break:break-word;" id="rbxDisplayName">—</div>
+                  <div style="font-size:12px; color:var(--muted);" id="rbxHandle">@username</div>
+                  <a id="rbxProfileLink" href="#" target="_blank" rel="noopener" style="display:inline-block; font-size:11px; color:var(--primary); margin-top:3px; text-decoration:none;">Xem Profile ↗</a>
+                </div>
+              </div>
+              <span class="rbx-check-circle" id="rbxStatusIcon">✓</span>
+            </div>
+
+            <div class="rbx-meta-list">
+              <div>
+                <div class="rbx-meta-key">ID ROBLOX</div>
+                <div class="rbx-meta-val" id="rbxUserId">—</div>
+              </div>
+              <div>
+                <div class="rbx-meta-key">TÊN HIỂN THỊ</div>
+                <div class="rbx-meta-val" id="rbxNickname">—</div>
+              </div>
+              <div>
+                <div class="rbx-meta-key">TÌM THẤY GAMEPASS</div>
+                <div class="rbx-meta-val" id="rbxPassCount">0</div>
+              </div>
+              <div style="font-size:11px; color:var(--muted);">
+                Ngày tạo: <strong id="rbxCreated">—</strong> • Followers: <strong id="rbxFollowers">—</strong>
               </div>
             </div>
-            <span class="rbx-check-circle" id="rbxStatusIcon">✓</span>
+
+            <label id="confirm16Wrap" style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; cursor:pointer;">
+              <input type="checkbox" id="chkVerify16" style="margin-top:2px;" />
+              <span>Tài khoản Roblox từ <strong>16 tuổi trở lên</strong> và đã xác minh tuổi theo quy định của Roblox để nhận Robux Plus.</span>
+            </label>
           </div>
 
-          <div class="rbx-meta-list">
-            <div>
-              <div class="rbx-meta-key">ID ROBLOX</div>
-              <div class="rbx-meta-val" id="rbxUserId">—</div>
-            </div>
-            <div>
-              <div class="rbx-meta-key">TÊN HIỂN THỊ</div>
-              <div class="rbx-meta-val" id="rbxNickname">—</div>
-            </div>
-            <div>
-              <div class="rbx-meta-key">TÌM THẤY GAMEPASS</div>
-              <div class="rbx-meta-val" id="rbxPassCount">0</div>
-            </div>
-            <div style="font-size:11px; color:var(--muted);">
-              Ngày tạo: <strong id="rbxCreated">—</strong> • Followers: <strong id="rbxFollowers">—</strong>
+          <div class="recent-rbx-wrap">
+            <div class="rbx-meta-key" id="recentRbxTitle">TÀI KHOẢN GẦN ĐÂY</div>
+            <div id="recentRbxList" class="recent-rbx-list">
+              <span style="font-size:12px; color:var(--muted);">Chưa có tài khoản Roblox nào được lưu.</span>
             </div>
           </div>
-
-          <label id="confirm16Wrap" style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; cursor:pointer;">
-            <input type="checkbox" id="chkVerify16" style="margin-top:2px;" />
-            <span>Tài khoản Roblox từ <strong>16 tuổi trở lên</strong> và đã xác minh tuổi theo quy định của Roblox để nhận Robux Plus.</span>
-          </label>
         </div>
 
-        <div class="recent-rbx-wrap">
-          <div class="rbx-meta-key" id="recentRbxTitle">TÀI KHOẢN GẦN ĐÂY</div>
-          <div id="recentRbxList" class="recent-rbx-list">
-            <span style="font-size:12px; color:var(--muted);">Chưa có tài khoản Roblox nào được lưu.</span>
+        <div class="card">
+          <div class="section-heading">
+            <span class="section-dot"></span>
+            <span id="buyBoxTitle">Số Robux Cần Mua (Plus)</span>
+          </div>
+          <div class="section-sub" id="buyLimitHint">Nhập từ 10 đến 3.718 R$</div>
+
+          <div id="plusAmountSection" class="form-group">
+            <label class="form-label" id="robuxInputLabel">Số Robux muốn mua</label>
+            <input type="number" id="customRobuxInput" class="form-input" value="100" min="10" max="3718" placeholder="Nhập số Robux muốn mua..." />
+            <div class="quick-robux-grid">
+              <button type="button" class="icon-btn" data-quickrbx="100">100 R$</button>
+              <button type="button" class="icon-btn" data-quickrbx="250">250 R$</button>
+              <button type="button" class="icon-btn" data-quickrbx="500">500 R$</button>
+              <button type="button" class="icon-btn" data-quickrbx="1000">1.000 R$</button>
+              <button type="button" class="icon-btn" data-quickrbx="2000">2.000 R$</button>
+              <button type="button" class="icon-btn" id="btnMaxRobux" data-quickrbx="max">Tối đa</button>
+            </div>
+          </div>
+
+          <div id="gamepassSection" class="tax-guide-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <div>
+                <div style="font-size:14px; font-weight:800;">🎮 Chọn Gamepass</div>
+                <div style="font-size:11px; color:var(--muted);">Bấm vào thẻ Gamepass sẵn có để chọn</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="icon-btn" id="btnRescanPass" style="font-size:11px; padding:6px 9px;">🔄 Quét lại</button>
+                <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener" class="icon-btn" style="font-size:11px; padding:6px 9px; text-decoration:none;">➕ Tạo Pass ↗</a>
+              </div>
+            </div>
+
+            <div class="tax-notice-banner">
+              <div>🛡️ Giới hạn mỗi đơn: <strong id="gpLimitText">10 R$ - 10.000 R$</strong>.</div>
+              <div>% Nhận sau thuế <strong>30%</strong> (ví dụ Gamepass 100 R$ nhận 70 R$).</div>
+            </div>
+
+            <div id="autoGamepassStatus"></div>
+
+            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+              <label class="form-label">Link Gamepass đã chọn (hoặc dán link trực tiếp) *</label>
+              <input type="url" id="gamepassUrlInput" class="form-input" placeholder="VD: https://www.roblox.com/game-pass/123456789/..." />
+            </div>
+          </div>
+
+          <div style="margin-top:12px; padding:12px; border-radius:14px; background:var(--surface-2); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:12px; color:var(--muted);">Tổng thanh toán</div>
+              <div style="font-size:18px; font-weight:800; color:var(--accent);" id="checkoutTotal">26.200đ</div>
+            </div>
+            <button type="button" class="btn-primary" id="btnBuyNow" style="width:auto; padding:12px 22px;">Mua Ngay</button>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-heading">
-          <span class="section-dot"></span>
-          <span id="buyBoxTitle">Số Robux Cần Mua (Plus)</span>
-        </div>
-        <div class="section-sub" id="buyLimitHint">Nhập từ 10 đến 3.718 R$</div>
-
-        <div id="plusAmountSection" class="form-group">
-          <label class="form-label" id="robuxInputLabel">Số Robux muốn mua</label>
-          <input type="number" id="customRobuxInput" class="form-input" value="100" min="10" max="3718" placeholder="Nhập số Robux muốn mua..." />
-          <div class="quick-robux-grid">
-            <button type="button" class="icon-btn" data-quickrbx="100">100 R$</button>
-            <button type="button" class="icon-btn" data-quickrbx="250">250 R$</button>
-            <button type="button" class="icon-btn" data-quickrbx="500">500 R$</button>
-            <button type="button" class="icon-btn" data-quickrbx="1000">1.000 R$</button>
-            <button type="button" class="icon-btn" data-quickrbx="2000">2.000 R$</button>
-            <button type="button" class="icon-btn" id="btnMaxRobux" data-quickrbx="max">Tối đa</button>
+      <!-- TAB 3: GIFT GAMEPASS MỌI GAME ROBLOX -->
+      <div id="giftGamepassSection" style="display:none;">
+        <div class="card">
+          <span class="kitty-pill" style="margin-bottom:8px;">🎁 KHANG HY GAMEPASS</span>
+          <div style="font-size:18px; font-weight:800; margin-bottom:4px;">Gift Gamepass – Mọi Game Roblox</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">
+            Tìm theo tên game, link Roblox hoặc Place ID để quét Gamepass & chọn hình thức Gift.
           </div>
-        </div>
 
-        <div id="gamepassSection" class="tax-guide-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; font-size:11px; text-align:center;">
+            <div style="padding:8px; border-radius:12px; background:var(--surface-2); border:1px solid var(--primary);">
+              <strong style="color:var(--primary-2);">1. Tìm game</strong>
+            </div>
+            <div id="giftStep2Pill" style="padding:8px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted);">
+              <strong>2. Thông tin</strong>
+            </div>
+            <div id="giftStep3Pill" style="padding:8px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted);">
+              <strong>3. Thanh toán</strong>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tên game, link Roblox hoặc Place ID</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="giftGameQuery" class="form-input" placeholder="VD: Blox Fruits hoặc roblox.com/games/..." />
+              <button type="button" class="icon-btn" id="btnSearchGiftGame" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
+                🔍 Tìm game
+              </button>
+            </div>
+          </div>
+
+          <div id="giftGameStatus" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
+          <div id="giftGameResults"></div>
+
+          <div id="giftPlaceholderBox" style="padding:14px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; gap:12px;">
+            <div class="stat-icon">🔍</div>
             <div>
-              <div style="font-size:14px; font-weight:800;">🎮 Chọn Gamepass</div>
-              <div style="font-size:11px; color:var(--muted);">Bấm vào thẻ Gamepass sẵn có để chọn</div>
+              <div style="font-size:13px; font-weight:800;">Tìm game trước khi nhập thông tin</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:2px;">Form tài khoản và danh sách Gamepass sẽ mở sau khi chọn game.</div>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="icon-btn" id="btnRescanPass" style="font-size:11px; padding:6px 9px;">🔄 Quét lại</button>
-              <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener" class="icon-btn" style="font-size:11px; padding:6px 9px; text-decoration:none;">➕ Tạo Pass ↗</a>
-            </div>
-          </div>
-
-          <div class="tax-notice-banner">
-            <div>🛡️ Giới hạn mỗi đơn: <strong id="gpLimitText">10 R$ - 10.000 R$</strong>.</div>
-            <div>% Nhận sau thuế <strong>30%</strong> (ví dụ Gamepass 100 R$ nhận 70 R$).</div>
-          </div>
-
-          <div id="autoGamepassStatus"></div>
-
-          <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-            <label class="form-label">Link Gamepass đã chọn (hoặc dán link trực tiếp) *</label>
-            <input type="url" id="gamepassUrlInput" class="form-input" placeholder="VD: https://www.roblox.com/game-pass/123456789/..." />
           </div>
         </div>
 
-        <div style="margin-top:12px; padding:12px; border-radius:14px; background:var(--surface-2); display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-size:12px; color:var(--muted);">Tổng thanh toán</div>
-            <div style="font-size:18px; font-weight:800; color:var(--accent);" id="checkoutTotal">26.200đ</div>
+        <div id="giftStep2Card" class="card" style="display:none;">
+          <div id="giftSelectedGameCard" style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:14px;"></div>
+
+          <div class="form-label">Chọn hình thức Gift</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+            <button type="button" class="gp-item-card active" id="btnGiftModeOffline" data-gift-mode="offline">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:800; font-size:13px;">👤 Gift Offline</span>
+                <span class="badge badge-ok" id="badgeGiftOffline">Đang chọn</span>
+              </div>
+              <div style="font-size:11px; color:var(--muted); margin-top:3px;">Gift trực tiếp thông qua Username Roblox, không cần đăng nhập tài khoản.</div>
+            </button>
+
+            <button type="button" class="gp-item-card" id="btnGiftModeOnline" data-gift-mode="online">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:800; font-size:13px;">🔑 Gift Online</span>
+                <span class="badge badge-warn" id="badgeGiftOnline">Chọn</span>
+              </div>
+              <div style="font-size:11px; color:var(--muted); margin-top:3px;">Đăng nhập tài khoản Roblox để thực hiện Gift trong game.</div>
+            </button>
           </div>
-          <button type="button" class="btn-primary" id="btnBuyNow" style="width:auto; padding:12px 22px;">Mua Ngay</button>
+
+          <div id="giftModeHintBanner" style="padding:10px 12px; border-radius:12px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); font-size:12px; margin-bottom:12px;">
+            ℹ️ Gift Offline chỉ cần Username Roblox nhận quà. Không cần nhập mật khẩu.
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Username Roblox nhận Gift *</label>
+            <input type="text" id="giftTargetUsername" class="form-input" placeholder="Nhập username Roblox nhận quà..." />
+          </div>
+
+          <!-- FORM GIFT ONLINE: TÊN TÀI KHOẢN ROBLOX, MẬT KHẨU & MÃ DỰ PHÒNG 2FA -->
+          <div id="giftOnlineCredsBox" style="display:none; padding:12px; border-radius:14px; background:var(--surface-2); border:1.5px dashed var(--warning); margin-bottom:12px;">
+            <div style="font-size:12px; font-weight:800; color:var(--warning); margin-bottom:8px;">
+              🔐 Thông tin đăng nhập tài khoản Roblox (Gift Online)
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tên tài khoản Roblox *</label>
+              <input type="text" id="giftLoginUser" class="form-input" placeholder="Nhập tên đăng nhập Roblox..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mật khẩu *</label>
+              <input type="password" id="giftLoginPass" class="form-input" placeholder="Nhập mật khẩu tài khoản Roblox..." />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Mã dự phòng 2FA (nếu có bật 2 bước)</label>
+              <input type="text" id="giftBackup2fa" class="form-input" placeholder="VD: 12345678 hoặc mã dự phòng 2FA..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Ghi chú (không bắt buộc)</label>
+            <input type="text" id="giftNoteInput" class="form-input" placeholder="VD: Gửi làm quà cho bạn..." />
+          </div>
+
+          <div style="padding-top:10px; border-top:1px solid var(--border); margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:13px; font-weight:800;">Gamepass tìm thấy trong game</span>
+              <button type="button" class="icon-btn" id="btnRescanGiftPasses" style="font-size:11px; padding:5px 9px;">↻ Quét lại</button>
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+              Chọn nhanh Gamepass công khai đang bán. Nếu không thấy loại cần mua, hãy nhập thủ công bên dưới.
+            </div>
+            <input type="text" id="giftPassFilter" class="form-input" placeholder="🔍 Tìm theo tên Gamepass..." style="margin-bottom:8px;" />
+            <div id="giftPassesList" class="gp-card-list" style="max-height:240px; overflow-y:auto;"></div>
+          </div>
+
+          <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-top:10px;">
+            <div style="font-size:13px; font-weight:800; margin-bottom:8px;">Gamepass trong đơn (có thể sửa hoặc nhập tay)</div>
+            <div class="form-group">
+              <label class="form-label">Tên Gamepass</label>
+              <input type="text" id="giftCustomPassName" class="form-input" placeholder="VD: VIP Access" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giá Robux (R$)</label>
+              <input type="number" id="giftCustomPassPrice" class="form-input" value="0" min="1" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Số lượng</label>
+              <input type="number" id="giftCustomPassQty" class="form-input" value="1" min="1" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px; padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border);">
+            <div class="info-row" style="padding:6px 0;"><span>Tổng Robux</span><strong id="giftSummaryRobux">0 R$</strong></div>
+            <div class="info-row" style="padding:6px 0;"><span>Số lượng</span><strong id="giftSummaryQty">1</strong></div>
+            <div class="info-row" style="padding:6px 0;"><span>Thành tiền</span><strong style="color:var(--accent); font-size:16px;" id="giftSummaryVnd">0 đ</strong></div>
+            <button type="button" class="btn-primary" id="btnSubmitGiftOrder" style="margin-top:10px;">
+              Thanh Toán Ngay →
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -775,6 +928,10 @@
       scannedRbx: null,
       currentUser: null,
       qrAmount: 20000,
+      giftMode: "offline",
+      giftGame: null,
+      giftPasses: [],
+      giftSelectedPassId: null,
       live: {
         stockPublic: 8364,
         maxInstant: 3718,
@@ -922,6 +1079,164 @@
       }).join("")}</div>`;
     }
 
+    function setGiftMode(mode) {
+      state.giftMode = mode === "online" ? "online" : "offline";
+      const isOnline = state.giftMode === "online";
+
+      $("btnGiftModeOffline")?.classList.toggle("active", !isOnline);
+      $("btnGiftModeOnline")?.classList.toggle("active", isOnline);
+      if ($("badgeGiftOffline")) $("badgeGiftOffline").textContent = !isOnline ? "Đang chọn" : "Chọn";
+      if ($("badgeGiftOnline")) $("badgeGiftOnline").textContent = isOnline ? "Đang chọn" : "Chọn";
+
+      if ($("giftOnlineCredsBox")) {
+        $("giftOnlineCredsBox").style.display = isOnline ? "block" : "none";
+      }
+      if ($("giftModeHintBanner")) {
+        $("giftModeHintBanner").innerHTML = isOnline
+          ? "🔐 <strong>Gift Online:</strong> Nhập tên tài khoản Roblox, mật khẩu và mã dự phòng 2FA (nếu có) để hệ thống/admin thực hiện Gift trong game."
+          : "ℹ️ <strong>Gift Offline:</strong> Chỉ cần Username Roblox nhận quà. Không cần nhập mật khẩu.";
+      }
+    }
+
+    function recalcGiftSummary() {
+      const price = Math.max(0, Math.floor(Number($("giftCustomPassPrice")?.value) || 0));
+      const qty = Math.max(1, Math.floor(Number($("giftCustomPassQty")?.value) || 1));
+      const totalRobux = price * qty;
+      const unitVnd = state.live.pricePerRobux || 262;
+      const totalVnd = totalRobux * unitVnd;
+
+      if ($("giftSummaryRobux")) $("giftSummaryRobux").textContent = `${totalRobux.toLocaleString("vi-VN")} R$`;
+      if ($("giftSummaryQty")) $("giftSummaryQty").textContent = String(qty);
+      if ($("giftSummaryVnd")) $("giftSummaryVnd").textContent = formatVND(totalVnd);
+    }
+
+    function renderGiftPassesList() {
+      const box = $("giftPassesList");
+      if (!box) return;
+      const keyword = String($("giftPassFilter")?.value || "").trim().toLowerCase();
+      const filtered = (state.giftPasses || []).filter(p =>
+        !keyword || String(p.name || "").toLowerCase().includes(keyword) || String(p.id || "").includes(keyword)
+      );
+
+      if (!filtered.length) {
+        box.innerHTML = `<div style="padding:10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); font-size:12px; color:var(--muted);">Không tìm thấy Gamepass phù hợp. Bạn có thể nhập tên & giá Robux thủ công bên dưới.</div>`;
+        return;
+      }
+
+      const unitVnd = state.live.pricePerRobux || 262;
+      box.innerHTML = filtered.map(gp => {
+        const isAct = String(state.giftSelectedPassId) === String(gp.id);
+        const passRobux = typeof gp.price === "number" && gp.price > 0 ? gp.price : 0;
+        const vndEst = passRobux * unitVnd;
+        return `
+          <div class="gp-item-card ${isAct ? "active" : ""}" data-pick-gift-pass="${escapeHtml(gp.id)}" data-gp-name="${escapeHtml(gp.name)}" data-gp-price="${passRobux}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div class="gp-item-title">${escapeHtml(gp.name)}</div>
+                <div style="font-size:11px; color:var(--muted);">ID: ${escapeHtml(gp.id)}</div>
+              </div>
+              <span class="gp-pass-pill">${passRobux > 0 ? `${passRobux.toLocaleString("vi-VN")} R$` : "Tùy chỉnh"}</span>
+            </div>
+            <div class="gp-item-footer">
+              <span class="gp-net-label">${gp.isForSale === false ? "Kiểm tra giá khi đặt" : "Đang mở bán"}</span>
+              <span class="gp-vnd-price">${passRobux > 0 ? formatVND(vndEst) : "Nhập R$"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openGiftGameDetail(gameObj, passes) {
+      state.giftGame = gameObj;
+      state.giftPasses = Array.isArray(passes) ? passes : [];
+      state.giftSelectedPassId = null;
+
+      if ($("giftPlaceholderBox")) $("giftPlaceholderBox").style.display = "none";
+      if ($("giftStep2Card")) $("giftStep2Card").style.display = "block";
+      if ($("giftGameResults")) $("giftGameResults").innerHTML = "";
+      if ($("giftStep2Pill")) {
+        $("giftStep2Pill").style.borderColor = "var(--primary)";
+        $("giftStep2Pill").style.color = "var(--primary-2)";
+      }
+
+      const fallbackSvg = getFallbackKittySvg();
+      if ($("giftSelectedGameCard")) {
+        $("giftSelectedGameCard").innerHTML = `
+          <img src="${escapeHtml(gameObj.thumbnailUrl || fallbackSvg)}" onerror="this.src='${fallbackSvg}'" class="game-pick-thumb" alt="" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(gameObj.name || "Game Roblox")}</div>
+            <div style="font-size:11px; color:var(--muted);">Place ID: ${escapeHtml(gameObj.placeId || "—")} • Universe: ${escapeHtml(gameObj.universeId || "—")}</div>
+          </div>
+          <span class="badge badge-ok">${state.giftPasses.length} pass</span>
+        `;
+      }
+
+      renderGiftPassesList();
+      recalcGiftSummary();
+    }
+
+    async function loadGiftPassesByUniverse(universeId, fallbackGame) {
+      if ($("giftGameStatus")) $("giftGameStatus").textContent = "⏳ Đang quét danh sách Gamepass của game...";
+      try {
+        const res = await fetch(`/api/gamepasses?universeId=${encodeURIComponent(universeId)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "API_ERROR");
+        if ($("giftGameStatus")) $("giftGameStatus").textContent = "";
+        openGiftGameDetail(data.game || fallbackGame || { universeId }, data.gamepasses || []);
+      } catch {
+        if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">⚠️ Không quét được Gamepass của game này. Bạn vẫn có thể nhập tên & giá Robux thủ công bên dưới.</span>`;
+        openGiftGameDetail(fallbackGame || { universeId }, []);
+      }
+    }
+
+    async function searchGiftGame() {
+      const q = String($("giftGameQuery")?.value || "").trim();
+      if (!q) return showToast("Nhập tên game, link Roblox hoặc Place ID!");
+
+      if ($("giftGameStatus")) $("giftGameStatus").textContent = "⏳ Đang tìm kiếm game trên Roblox...";
+      if ($("giftGameResults")) $("giftGameResults").innerHTML = "";
+
+      try {
+        const res = await fetch(`/api/gamepasses?q=${encodeURIComponent(q)}`);
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 404) {
+          if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">❌ Không tìm thấy game phù hợp.</span>`;
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || "API_ERROR");
+
+        if (data.mode === "passes") {
+          if ($("giftGameStatus")) $("giftGameStatus").textContent = "";
+          openGiftGameDetail(data.game || {}, data.gamepasses || []);
+          return;
+        }
+
+        const games = Array.isArray(data.games) ? data.games : [];
+        if (!games.length) {
+          if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--warning);">Không tìm thấy game theo tên "${escapeHtml(q)}". Thử dán link hoặc Place ID.</span>`;
+          return;
+        }
+
+        if ($("giftGameStatus")) $("giftGameStatus").textContent = `Chọn đúng game cần mua (${games.length} kết quả):`;
+        const fallbackSvg = getFallbackKittySvg();
+        if ($("giftGameResults")) {
+          $("giftGameResults").innerHTML = games.map(g => `
+            <div class="game-pick-card" data-pick-universe="${escapeHtml(g.universeId)}" data-pick-name="${escapeHtml(g.name)}" data-pick-place="${escapeHtml(g.placeId || "")}" data-pick-thumb="${escapeHtml(g.thumbnailUrl || "")}">
+              <img src="${escapeHtml(g.thumbnailUrl || fallbackSvg)}" onerror="this.src='${fallbackSvg}'" class="game-pick-thumb" alt="" />
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:800; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
+                <div style="font-size:11px; color:var(--muted);">${escapeHtml(g.creatorName || "Roblox")}</div>
+                <div style="font-size:11px; color:var(--primary-2);">Place ID: ${escapeHtml(g.placeId || "—")}</div>
+              </div>
+              <span style="color:var(--muted); font-size:16px;">›</span>
+            </div>
+          `).join("");
+        }
+      } catch {
+        if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">⚠️ Lỗi kết nối API quét game. Kiểm tra file /api/gamepasses trên Vercel.</span>`;
+      }
+    }
+
     function getFallbackKittySvg() {
       return "data:image/svg+xml;utf8," + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
@@ -977,6 +1292,16 @@
       const pricing = getActivePricing();
       const maxAllowed = Math.min(stockPublic, maxInstant);
       const is120h = state.service === "120h";
+      const isGift = state.service === "gift";
+
+      if ($("standardStatsCard")) $("standardStatsCard").style.display = isGift ? "none" : "block";
+      if ($("standardBuyFlow")) $("standardBuyFlow").style.display = isGift ? "none" : "block";
+      if ($("giftGamepassSection")) $("giftGamepassSection").style.display = isGift ? "block" : "none";
+
+      if (isGift) {
+        recalcGiftSummary();
+        return;
+      }
 
       if ($("statStockPublic")) $("statStockPublic").textContent = `${Number(stockPublic).toLocaleString("vi-VN")} R$`;
       if ($("statMaxInstant")) $("statMaxInstant").textContent = `${Number(maxInstant).toLocaleString("vi-VN")} R$`;
@@ -1250,7 +1575,8 @@
               <strong>${Number(o.robux).toLocaleString("vi-VN")} R$ (${String(o.service).toUpperCase()})</strong>
               <span class="badge ${o.status === "Hoàn thành" ? "badge-ok" : "badge-warn"}">${escapeHtml(o.status)}</span>
             </div>
-            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong> (ID: ${escapeHtml(o.rbxId)})</div>
+            <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong>${o.rbxId ? ` (ID: ${escapeHtml(o.rbxId)})` : ""}</div>
+            ${o.gamepassUrl ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">Pass: ${escapeHtml(o.gamepassUrl)}</div>` : ""}
             <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)}</div>
           </div>
         `;
@@ -1378,6 +1704,145 @@
         if (!name) return showToast("Vui lòng nhập Username Roblox trước!");
         scanRobloxAccount(name);
       });
+
+      $("btnSearchGiftGame")?.addEventListener("click", searchGiftGame);
+      $("giftGameQuery")?.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          searchGiftGame();
+        }
+      });
+      $("btnGiftModeOffline")?.addEventListener("click", () => setGiftMode("offline"));
+      $("btnGiftModeOnline")?.addEventListener("click", () => setGiftMode("online"));
+      $("btnRescanGiftPasses")?.addEventListener("click", () => {
+        if (!state.giftGame?.universeId) return showToast("Hãy chọn game trước!");
+        loadGiftPassesByUniverse(state.giftGame.universeId, state.giftGame);
+      });
+      $("giftPassFilter")?.addEventListener("input", renderGiftPassesList);
+      $("giftCustomPassPrice")?.addEventListener("input", recalcGiftSummary);
+      $("giftCustomPassQty")?.addEventListener("input", recalcGiftSummary);
+
+      $("btnSubmitGiftOrder")?.addEventListener("click", async () => {
+        const btn = $("btnSubmitGiftOrder");
+        if (!btn || btn.disabled) return;
+        if (!state.currentUser) {
+          $("authOverlay")?.classList.add("open");
+          return showToast("Vui lòng đăng nhập để đặt Gift Gamepass!");
+        }
+        if (!state.giftGame) {
+          return showToast("Vui lòng tìm và chọn game trước!");
+        }
+
+        const targetUser = String($("giftTargetUsername")?.value || "").trim();
+        if (!targetUser) {
+          return showToast("Vui lòng nhập Username Roblox nhận Gift!");
+        }
+
+        let loginUser = "";
+        let loginPass = "";
+        let backup2fa = "";
+        if (state.giftMode === "online") {
+          loginUser = String($("giftLoginUser")?.value || "").trim();
+          loginPass = String($("giftLoginPass")?.value || "").trim();
+          backup2fa = String($("giftBackup2fa")?.value || "").trim();
+          if (!loginUser || !loginPass) {
+            return showToast("Vui lòng nhập Tên tài khoản Roblox và Mật khẩu cho Gift Online!");
+          }
+        }
+
+        const passName = String($("giftCustomPassName")?.value || "").trim() || "Gamepass";
+        const passPrice = Math.max(0, Math.floor(Number($("giftCustomPassPrice")?.value) || 0));
+        const passQty = Math.max(1, Math.floor(Number($("giftCustomPassQty")?.value) || 1));
+        const totalRobux = passPrice * passQty;
+        if (totalRobux <= 0) {
+          return showToast("Vui lòng chọn Gamepass hoặc nhập Giá Robux lớn hơn 0!");
+        }
+
+        const totalPrice = totalRobux * (state.live.pricePerRobux || 262);
+        const currentBal = Number(state.currentUser.balance || 0);
+        if (currentBal < totalPrice) {
+          return showToast("❌ Số dư không đủ! Hãy vào mục Nạp Tiền.");
+        }
+
+        const note = String($("giftNoteInput")?.value || "").trim();
+        const detailSummary = state.giftMode === "online"
+          ? `Gift Online (${loginUser}${backup2fa ? " • có 2FA" : ""}) • ${passName} x${passQty}${note ? ` • ${note}` : ""}`
+          : `Gift Offline • ${passName} x${passQty}${note ? ` • ${note}` : ""}`;
+
+        btn.disabled = true;
+        btn.textContent = "Đang xử lý...";
+
+        try {
+          const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_robux_order`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify({
+              p_username: state.currentUser.username,
+              p_roblox_user: targetUser,
+              p_robux: totalRobux,
+              p_price: totalPrice,
+              p_service: `gift_${state.giftMode}`,
+              p_rbx_id: String(state.giftGame.placeId || state.giftGame.universeId || ""),
+              p_gamepass_url: detailSummary
+            })
+          });
+
+          const rpcData = await rpcRes.json().catch(() => ({}));
+          if (rpcRes.ok && rpcData?.ok) {
+            const updatedBalance = typeof rpcData.new_balance === "number"
+              ? Number(rpcData.new_balance)
+              : Math.max(0, currentBal - totalPrice);
+            const orderCode = rpcData.order_code || `KH-${Math.floor(100000 + Math.random() * 900000)}`;
+
+            persistUserBalance(state.currentUser.username, updatedBalance);
+            const orders = getOrdersStore();
+            orders.unshift({
+              id: Date.now(),
+              orderCode,
+              buyer: state.currentUser.username,
+              rbxName: `${targetUser} (${state.giftGame.name || "Game"})`,
+              rbxId: String(state.giftGame.placeId || ""),
+              robux: totalRobux,
+              price: totalPrice,
+              service: `Gift ${state.giftMode === "online" ? "Online" : "Offline"}`,
+              gamepassUrl: detailSummary,
+              status: "Đang xử lý"
+            });
+            saveOrdersStore(orders);
+
+            if (state.giftMode === "online") {
+              await syncSupabase("gift_online_requests", {
+                order_code: orderCode,
+                buyer: state.currentUser.username,
+                game_name: state.giftGame.name || "",
+                place_id: String(state.giftGame.placeId || ""),
+                target_username: targetUser,
+                roblox_username: loginUser,
+                roblox_password: loginPass,
+                backup_2fa: backup2fa,
+                pass_name: passName,
+                robux: totalRobux,
+                price: totalPrice,
+                note
+              }).catch(() => {});
+            }
+
+            showToast(`🎉 Đặt Gift thành công! Mã đơn: #${orderCode}`);
+            switchView("history");
+            return;
+          }
+
+          showToast(`❌ ${rpcData?.error || "Không thể đặt đơn Gift!"}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Thanh Toán Ngay →";
+        }
+      });
+
       $("customQrAmount")?.addEventListener("input", e => {
         state.qrAmount = Number(e.target.value) || 10000;
         document.querySelectorAll("[data-qr-amount]").forEach(b => b.classList.remove("selected"));
@@ -1579,6 +2044,33 @@
 
       document.addEventListener("click", e => {
         if (!e.target.closest("#userMenuWrap")) $("userDropdown")?.classList.remove("open");
+
+        const pickGameCard = e.target.closest("[data-pick-universe]");
+        if (pickGameCard) {
+          const uid = pickGameCard.getAttribute("data-pick-universe");
+          const gObj = {
+            universeId: uid,
+            name: pickGameCard.getAttribute("data-pick-name") || "Game Roblox",
+            placeId: pickGameCard.getAttribute("data-pick-place") || "",
+            thumbnailUrl: pickGameCard.getAttribute("data-pick-thumb") || ""
+          };
+          loadGiftPassesByUniverse(uid, gObj);
+          return;
+        }
+
+        const pickGiftPassCard = e.target.closest("[data-pick-gift-pass]");
+        if (pickGiftPassCard) {
+          const pid = pickGiftPassCard.getAttribute("data-pick-gift-pass");
+          const pname = pickGiftPassCard.getAttribute("data-gp-name") || "";
+          const pprice = Number(pickGiftPassCard.getAttribute("data-gp-price")) || 0;
+          state.giftSelectedPassId = pid;
+          if ($("giftCustomPassName")) $("giftCustomPassName").value = pname;
+          if (pprice > 0 && $("giftCustomPassPrice")) $("giftCustomPassPrice").value = pprice;
+          renderGiftPassesList();
+          recalcGiftSummary();
+          showToast(`✅ Đã chọn pass: ${pname}`);
+          return;
+        }
 
         const selectGpCard = e.target.closest("[data-select-gp-url]");
         if (selectGpCard) {
