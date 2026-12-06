@@ -302,7 +302,7 @@
     .progress-step-title { font-size: 12px; font-weight: 800; }
     .progress-step-time { font-size: 11px; color: var(--muted); }
 
-    /* NÚT & KHUNG CHĂM SÓC KHÁCH HÀNG */
+    /* NÚT & KHUNG CHAT RIÊNG TƯ CSKH */
     .cskh-fab {
       position: fixed;
       right: 16px;
@@ -331,7 +331,7 @@
       bottom: 146px;
       z-index: 85;
       width: calc(100vw - 28px);
-      max-width: 360px;
+      max-width: 365px;
       background: var(--surface);
       backdrop-filter: blur(12px);
       border: 1.5px solid var(--primary);
@@ -343,30 +343,6 @@
       animation: morphCardPop 0.24s var(--morph-ease) both;
     }
     .cskh-panel.open { display: block; }
-
-    .cskh-topic-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .cskh-topic-btn {
-      padding: 7px 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.18s var(--morph-ease);
-    }
-    .cskh-topic-btn.active {
-      border-color: var(--primary);
-      background: rgba(255, 105, 180, 0.18);
-      color: var(--primary-2);
-    }
 
     /* NÚT LIÊN HỆ DISCORD PHÍA DƯỚI CÙNG WEB */
     .footer-discord-wrap {
@@ -1475,6 +1451,9 @@
       <button type="button" class="drawer-item" data-nav="security">🛡️ Bảo Mật Tài Khoản</button>
       <button type="button" class="drawer-item" data-nav="rank">👑 Cấp Bậc Thành Viên</button>
       <button type="button" class="drawer-item" data-nav="terms">📜 Chính Sách & Điều Khoản</button>
+      <a href="./admin-chat.html" id="btnAdminChatDrawer" class="drawer-item" style="display:none; color:var(--accent); text-decoration:none;">
+        💬 Quản Lý Chat Khách (Admin)
+      </a>
       <button type="button" class="drawer-item" id="btnDrawerAuth">🔐 Đăng Nhập / Đăng Ký</button>
       <button type="button" class="drawer-item" id="btnLogout" style="color:var(--danger); display:none;">🚪 Đăng Xuất</button>
     </aside>
@@ -1602,47 +1581,29 @@
     </div>
   </div>
 
-  <!-- NÚT NỔI & KHUNG CHĂM SÓC KHÁCH HÀNG -->
-  <button type="button" class="cskh-fab" id="btnToggleCskh" title="Chăm sóc khách hàng">💬</button>
+  <!-- NÚT NỔI & KHUNG CHAT RIÊNG TƯ USER <-> ADMIN -->
+  <button type="button" class="cskh-fab" id="btnToggleCskh" title="Chat riêng với Admin">💬</button>
 
   <div class="cskh-panel" id="cskhPanel">
     <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--border);">
       <div>
-        <div style="font-size:14px; font-weight:800;">🎀 Hỗ Trợ Khách Hàng</div>
-        <div style="font-size:11px; color:var(--accent);">● Admin trực tuyến • Phản hồi nhanh</div>
+        <div style="font-size:14px; font-weight:800;">🎀 Chat Riêng Với Admin</div>
+        <div style="font-size:11px; color:var(--accent);" id="cskhThreadStatus">● Phòng chat riêng tư • Chỉ bạn & Admin</div>
       </div>
       <button type="button" class="icon-btn" id="btnCloseCskh" style="padding:5px 9px;">✕</button>
     </div>
 
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px;">
-      <a href="https://discord.gg/UnZaj4EuNf" target="_blank" rel="noopener" class="icon-btn" style="font-size:11.5px; padding:7px 4px; text-decoration:none;">🎮 Discord</a>
-      <a href="https://zalo.me" target="_blank" rel="noopener" class="icon-btn" style="font-size:11.5px; padding:7px 4px; text-decoration:none;">💙 Zalo</a>
-      <a href="https://facebook.com" target="_blank" rel="noopener" class="icon-btn" style="font-size:11.5px; padding:7px 4px; text-decoration:none;">📘 Facebook</a>
+    <div id="cskhPrivateMessages" style="height:245px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:10px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px;">
+      <div style="padding:8px 10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); max-width:86%;">
+        <div style="font-size:10.5px; font-weight:800; color:var(--primary-2); margin-bottom:2px;">Admin Khang Hy</div>
+        <div>Chào bạn! Đây là khung chat riêng tư giữa bạn và Admin. Nhắn tin tại đây để trao đổi trực tiếp.</div>
+      </div>
     </div>
 
-    <form id="formCskhSupport">
-      <div class="form-label">Chọn vấn đề cần hỗ trợ</div>
-      <div class="cskh-topic-grid">
-        <button type="button" class="cskh-topic-btn active" data-cskh-topic="Lỗi nạp tiền / Thẻ cào">💳 Nạp tiền / Card</button>
-        <button type="button" class="cskh-topic-btn" data-cskh-topic="Đơn hàng chậm / Sai pass">📦 Đơn hàng Robux</button>
-        <button type="button" class="cskh-topic-btn" data-cskh-topic="Sai tài khoản / Mật khẩu Gift">🔑 Gift Online / Acc</button>
-        <button type="button" class="cskh-topic-btn" data-cskh-topic="Vấn đề khác">✨ Vấn đề khác</button>
-      </div>
-
-      <div class="form-group" style="margin-bottom:8px;">
-        <input type="text" id="cskhOrderCode" class="form-input" style="padding:8px 10px; font-size:12.5px;" placeholder="Mã đơn hàng nếu có (VD: #KH-123456)..." />
-      </div>
-
-      <div class="form-group" style="margin-bottom:8px;">
-        <input type="text" id="cskhContact" class="form-input" style="padding:8px 10px; font-size:12.5px;" placeholder="Tên Discord / Zalo / FB để Admin rep *" required />
-      </div>
-
-      <div class="form-group" style="margin-bottom:10px;">
-        <input type="text" id="cskhMessage" class="form-input" style="padding:8px 10px; font-size:12.5px;" placeholder="Mô tả ngắn vấn đề của bạn *" required />
-      </div>
-
-      <button type="submit" class="btn-primary" id="btnSendCskh" style="padding:9px 12px; font-size:13px;">
-        Gửi Yêu Cầu Hỗ Trợ →
+    <form id="formCskhPrivateChat" style="display:flex; gap:8px; align-items:center;">
+      <input type="text" id="cskhPrivateInput" class="form-input" style="padding:9px 12px; font-size:13px;" placeholder="Nhắn tin riêng cho Admin..." required />
+      <button type="submit" class="btn-primary" id="btnSendPrivateMsg" style="width:auto; padding:9px 14px; white-space:nowrap;">
+        Gửi
       </button>
     </form>
   </div>
@@ -2760,11 +2721,15 @@
       const drawerCard = $("drawerUserCard");
       const drawerAuthBtn = $("btnDrawerAuth");
       const logoutBtn = $("btnLogout");
+      const adminChatBtn = $("btnAdminChatDrawer");
 
       if (state.currentUser) {
         const dbUser = getUsersStore().find(u => u.username.toLowerCase() === state.currentUser.username.toLowerCase());
         const bal = dbUser && typeof dbUser.balance === "number" ? dbUser.balance : Number(state.currentUser.balance || 0);
         state.currentUser = { ...(dbUser || state.currentUser), balance: bal };
+
+        const isAdminAcc = ["khanghy", "admin"].includes(state.currentUser.username.toLowerCase());
+        if (adminChatBtn) adminChatBtn.style.display = isAdminAcc ? "flex" : "none";
 
         if (headerBtn) headerBtn.style.display = "none";
         userMenuWrap?.classList.add("show");
@@ -2778,6 +2743,7 @@
         const myOrders = getOrdersStore().filter(o => o.buyer === state.currentUser.username);
         if ($("profOrdersCount")) $("profOrdersCount").textContent = `${myOrders.length} đơn`;
       } else {
+        if (adminChatBtn) adminChatBtn.style.display = "none";
         if (headerBtn) headerBtn.style.display = "inline-flex";
         userMenuWrap?.classList.remove("show");
         if (drawerCard) drawerCard.textContent = "Chưa đăng nhập tài khoản";
@@ -3111,70 +3077,128 @@
         });
       });
 
-      /* ================= CHĂM SÓC KHÁCH HÀNG ================= */
-      let selectedCskhTopic = "Lỗi nạp tiền / Thẻ cào";
+      /* ================= CHAT RIÊNG TƯ USER <-> ADMIN ================= */
+      function getSupportThreadId() {
+        if (state.currentUser?.username) {
+          return `user_${String(state.currentUser.username).trim().toLowerCase()}`;
+        }
+        let guestId = localStorage.getItem("khanghyroblox_cskh_guest_id");
+        if (!guestId) {
+          guestId = `guest_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          localStorage.setItem("khanghyroblox_cskh_guest_id", guestId);
+        }
+        return guestId;
+      }
+
+      function renderSupportMessages(rows) {
+        const box = $("cskhPrivateMessages");
+        if (!box) return;
+        const list = Array.isArray(rows) ? rows : [];
+        const welcomeHtml = `
+          <div style="padding:8px 10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); max-width:86%;">
+            <div style="font-size:10.5px; font-weight:800; color:var(--primary-2); margin-bottom:2px;">Admin Khang Hy</div>
+            <div>Chào bạn! Đây là khung chat riêng tư giữa bạn và Admin. Nhắn tin tại đây để trao đổi trực tiếp.</div>
+          </div>
+        `;
+        if (!list.length) {
+          box.innerHTML = welcomeHtml;
+          return;
+        }
+
+        let lastUserMsgIdx = -1;
+        for (let i = list.length - 1; i >= 0; i--) {
+          if (list[i].sender_role === "user") {
+            lastUserMsgIdx = i;
+            break;
+          }
+        }
+
+        box.innerHTML = welcomeHtml + list.map((m, idx) => {
+          const isAdmin = m.sender_role === "admin";
+          let statusLine = "";
+          if (!isAdmin && idx === lastUserMsgIdx) {
+            statusLine = m.seen_at
+              ? `<div style="font-size:10px; color:var(--accent); font-weight:700; text-align:right; margin-top:4px;">✓✓ Admin đã xem lúc ${escapeHtml(formatDateTimeVN(m.seen_at))}</div>`
+              : `<div style="font-size:10px; color:var(--muted); text-align:right; margin-top:4px;">✓ Đã gửi • Chờ Admin xem</div>`;
+          }
+
+          return `
+            <div style="padding:8px 10px; border-radius:12px; max-width:86%; align-self:${isAdmin ? "flex-start" : "flex-end"}; background:${isAdmin ? "var(--surface)" : "rgba(255,105,180,0.22)"}; border:1px solid ${isAdmin ? "var(--border)" : "var(--primary)"};">
+              <div style="font-size:10.5px; font-weight:800; color:${isAdmin ? "var(--primary-2)" : "var(--accent)"}; margin-bottom:2px;">
+                ${escapeHtml(m.sender_name || (isAdmin ? "Admin Khang Hy" : "Bạn"))} • ${escapeHtml(formatDateTimeVN(m.created_at))}
+              </div>
+              <div style="word-break:break-word;">${escapeHtml(m.message)}</div>
+              ${statusLine}
+            </div>
+          `;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function loadSupportMessages() {
+        const threadId = getSupportThreadId();
+        try {
+          const res = await fetch(
+            `${SUPABASE_URL}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(threadId)}&order=created_at.asc`,
+            {
+              headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+              cache: "no-store"
+            }
+          );
+          if (!res.ok) return;
+          const rows = await res.json();
+          renderSupportMessages(rows);
+        } catch {}
+      }
 
       $("btnToggleCskh")?.addEventListener("click", e => {
         e.stopPropagation();
-        $("cskhPanel")?.classList.toggle("open");
+        const isOpen = $("cskhPanel")?.classList.toggle("open");
+        if (isOpen) loadSupportMessages();
       });
 
       $("btnCloseCskh")?.addEventListener("click", () => {
         $("cskhPanel")?.classList.remove("open");
       });
 
-      document.querySelectorAll("[data-cskh-topic]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          selectedCskhTopic = btn.getAttribute("data-cskh-topic") || "Vấn đề khác";
-          document.querySelectorAll("[data-cskh-topic]").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-        });
-      });
-
-      $("formCskhSupport")?.addEventListener("submit", async e => {
+      $("formCskhPrivateChat")?.addEventListener("submit", async e => {
         e.preventDefault();
-        const btn = $("btnSendCskh");
-        const orderCode = String($("cskhOrderCode")?.value || "").trim();
-        const contact = String($("cskhContact")?.value || "").trim();
-        const message = String($("cskhMessage")?.value || "").trim();
+        const inp = $("cskhPrivateInput");
+        const btn = $("btnSendPrivateMsg");
+        const text = String(inp?.value || "").trim();
+        if (!text) return;
 
-        if (!contact || !message) {
-          return showToast("Vui lòng nhập thông tin liên hệ và nội dung cần hỗ trợ!");
-        }
+        const threadId = getSupportThreadId();
+        const senderName = state.currentUser?.username || "Khách";
 
-        const buyerName = state.currentUser?.username || "Khách chưa đăng nhập";
         if (btn) {
           btn.disabled = true;
-          btn.textContent = "Đang gửi...";
+          btn.textContent = "...";
         }
-
         try {
-          await fetch("/api/notify-order", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              orderCode: orderCode ? `CSKH-${orderCode.replace(/^#/, "")}` : `CSKH-${Math.floor(1000 + Math.random() * 9000)}`,
-              buyer: buyerName,
-              service: "CSKH_HỖ_TRỢ",
-              rbxName: contact,
-              robux: 0,
-              price: Number(state.currentUser?.balance || 0),
-              detail: `[${selectedCskhTopic}] ${message} | Liên hệ: ${contact}`
-            })
+          const ok = await syncSupabase("support_messages", {
+            thread_id: threadId,
+            sender_role: "user",
+            sender_name: senderName,
+            message: text
           });
-
-          $("formCskhSupport").reset();
-          $("cskhPanel")?.classList.remove("open");
-          showToast("✅ Đã gửi yêu cầu CSKH! Admin sẽ phản hồi sớm nhất.");
-        } catch {
-          showToast("⚠️ Không gửi được yêu cầu, hãy bấm trực tiếp Discord ở trên!");
+          if (ok && inp) {
+            inp.value = "";
+            await loadSupportMessages();
+          }
         } finally {
           if (btn) {
             btn.disabled = false;
-            btn.textContent = "Gửi Yêu Cầu Hỗ Trợ →";
+            btn.textContent = "Gửi";
           }
         }
       });
+
+      setInterval(() => {
+        if ($("cskhPanel")?.classList.contains("open")) {
+          loadSupportMessages();
+        }
+      }, 3500);
 
       $("btnBackCatalog")?.addEventListener("click", backToCatalogGrid);
       $("btnBackOrdersList")?.addEventListener("click", backToOrdersList);
