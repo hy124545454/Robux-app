@@ -33,31 +33,49 @@ function verifyDiscordSignature(rawBody, signatureHex, timestamp, publicKeyHex) 
   }
 }
 
-async function sendCompletedNotificationToChannel(orderCode, rpcData, fallbackEmbed) {
+async function sendCompletedNotification(orderCode, rpcData, fallbackEmbed) {
+  const webhookUrl = String(process.env.DISCORD_COMPLETED_WEBHOOK_URL || "").trim();
   const completedChannelId = String(process.env.DISCORD_COMPLETED_CHANNEL_ID || "").trim();
   const botToken = String(process.env.DISCORD_BOT_TOKEN || "").trim();
-  if (!completedChannelId || !botToken) return;
 
-  const buyer = rpcData?.buyer || "—";
+  const buyer = String(rpcData?.buyer || "—");
   const robux = Number(rpcData?.robux || 0);
   const price = Number(rpcData?.price || 0);
 
-  const fields = [
-    { name: "Mã đơn", value: `\`#${orderCode}\``, inline: true },
-    { name: "Khách mua", value: String(buyer), inline: true },
-    { name: "Số Robux", value: `**${robux.toLocaleString("vi-VN")} R$**`, inline: true }
-  ];
+  const fieldsList = Array.isArray(fallbackEmbed?.fields) ? fallbackEmbed.fields : [];
+  const svcRaw = fieldsList.find(f => f.name === "Dịch vụ")?.value || "ROBUX";
+  const svcClean = String(svcRaw).replace(/`/g, "").toUpperCase();
+  const rbxRaw = fieldsList.find(f => f.name === "Tài khoản nhận")?.value || "—";
 
-  if (price > 0) {
-    fields.push({ name: "Giá trị đơn", value: `**${price.toLocaleString("vi-VN")} đ**`, inline: true });
+  const embedPayload = {
+    embeds: [
+      {
+        description: [
+          `🎀 **Hoàn Thành 1 Đơn Mua Robux**`,
+          `✅ Đơn **#${orderCode}** • **${robux.toLocaleString("vi-VN")} R$** (${svcClean})`,
+          `• Khách web: \`${buyer}\``,
+          `• Nick Roblox: \`${rbxRaw}\``,
+          `• Giá trị: **${price.toLocaleString("vi-VN")} đ** • Trạng thái: **Hoàn thành**`
+        ].join("\n"),
+        color: 0xff69b4,
+        footer: {
+          text: "Khang Hy Roblox Store"
+        },
+        timestamp: new Date().toISOString()
+      }
+    ]
+  };
+
+  if (webhookUrl) {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(embedPayload)
+    }).catch(() => {});
+    return;
   }
 
-  if (Array.isArray(fallbackEmbed?.fields)) {
-    const rbxField = fallbackEmbed.fields.find(f => f.name === "Tài khoản nhận");
-    const svcField = fallbackEmbed.fields.find(f => f.name === "Dịch vụ");
-    if (svcField?.value) fields.push({ name: "Dịch vụ", value: svcField.value, inline: true });
-    if (rbxField?.value) fields.push({ name: "Tài khoản nhận", value: rbxField.value, inline: true });
-  }
+  if (!completedChannelId || !botToken) return;
 
   await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(completedChannelId)}/messages`, {
     method: "POST",
@@ -65,18 +83,7 @@ async function sendCompletedNotificationToChannel(orderCode, rpcData, fallbackEm
       "Content-Type": "application/json",
       Authorization: `Bot ${botToken}`
     },
-    body: JSON.stringify({
-      content: `✅ **ĐƠN HÀNG #${orderCode} ĐÃ HOÀN THÀNH!**`,
-      embeds: [
-        {
-          title: `Hoàn thành đơn #${orderCode}`,
-          description: `Đơn của **${buyer}** (**${robux.toLocaleString("vi-VN")} R$**) đã được xử lý hoàn tất.`,
-          color: 0x34d399,
-          fields,
-          timestamp: new Date().toISOString()
-        }
-      ]
-    })
+    body: JSON.stringify(embedPayload)
   }).catch(() => {});
 }
 
@@ -101,12 +108,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Invalid JSON body" });
   }
 
-  // Discord PING xác minh endpoint
   if (interaction.type === 1) {
     return res.status(200).json({ type: 1 });
   }
 
-  // Bấm nút tương tác cập nhật trạng thái đơn hàng
   if (interaction.type === 3) {
     const customId = String(interaction.data?.custom_id || "");
     const parts = customId.split(":");
@@ -168,7 +173,7 @@ export default async function handler(req, res) {
 
     const oldEmbed = interaction.message?.embeds?.[0] || {};
     if (actionKey === "completed") {
-      await sendCompletedNotificationToChannel(orderCode, rpcData, oldEmbed);
+      await sendCompletedNotification(orderCode, rpcData, oldEmbed);
     }
 
     const adminName = interaction.member?.user?.username || interaction.user?.username || "Admin";
