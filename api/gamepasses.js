@@ -158,8 +158,37 @@ async function fetchGamepassesByUniverse(universeId) {
     } catch {}
   }
 
-  return passes;
+        }
+      }
+    } catch {}
+  }
+
+  const passIds = passes.map(p => p.id).filter(Boolean);
+  const iconMap = new Map();
+  if (passIds.length) {
+    try {
+      const iRes = await fetch(
+        `https://thumbnails.roblox.com/v1/game-passes?gamePassIds=${passIds.slice(0, 50).join(",")}&size=150x150&format=Png&isCircular=false`,
+        { headers: { "User-Agent": "Mozilla/5.0" } }
+      );
+      if (iRes.ok) {
+        const iData = await iRes.json().catch(() => ({ data: [] }));
+        for (const item of (iData.data || [])) {
+          if (item.targetId && item.imageUrl) {
+            iconMap.set(Number(item.targetId), item.imageUrl);
+          }
+        }
+      }
+    } catch {}
+  }
+
+  return passes.map(p => ({
+    ...p,
+    iconUrl: iconMap.get(Number(p.id)) || ""
+  }));
 }
+
+export default async function handler(req, res) {
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
