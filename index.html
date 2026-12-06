@@ -1823,7 +1823,7 @@
         .replace(/"/g, "&quot;");
     }
 
-        function notifyDiscordOrder(payload) {
+    function notifyDiscordOrder(payload) {
       fetch("/api/discord-notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3194,10 +3194,11 @@
           inp.value = "";
           await loadSupportMessages();
 
-          fetch("/api/cskh-chat", {
+            fetch("/api/discord-notify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
+              type: "chat",
               threadId,
               senderName,
               message: text
