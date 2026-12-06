@@ -225,7 +225,7 @@
 
     .gp-card-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .gp-item-card {
-      padding: 13px 14px; border-radius: 14px; width: 100%; text-align: left;
+      padding: 12px 13px; border-radius: 14px; width: 100%; text-align: left;
       background: var(--surface); border: 1.5px solid var(--border); color: var(--text);
       cursor: pointer; transition: border-color 0.15s, transform 0.12s, background 0.15s;
     }
@@ -236,12 +236,12 @@
     }
     .gp-item-title { font-size: 14px; font-weight: 800; color: var(--text); }
     .gp-pass-pill {
-      display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 8px;
+      display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 8px;
       background: rgba(255, 105, 180, 0.2); border: 1px solid var(--primary);
       color: var(--text); font-size: 12px; font-weight: 800;
     }
     .gp-item-footer {
-      margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px;
     }
     .gp-net-label { color: var(--muted); font-weight: 600; }
@@ -574,9 +574,30 @@
       <div id="giftGamepassSection" style="display:none;">
         <div class="card">
           <span class="kitty-pill" style="margin-bottom:8px;">🎁 KHANG HY GAMEPASS</span>
-          <div style="font-size:18px; font-weight:800; margin-bottom:4px;">Gift Gamepass – Mọi Game Roblox</div>
-          <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">
-            Tìm theo tên game, link Roblox hoặc Place ID để quét Gamepass & chọn hình thức Gift.
+          <div style="font-size:18px; font-weight:800; margin-bottom:4px;">Gift Gamepass - Mọi Game Roblox</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+            Hỗ trợ cả <strong>Gift Online lẫn Offline</strong> • Tìm theo tên game, link Roblox hoặc Place ID.
+          </div>
+
+          <!-- KHUNG LƯU Ý QUAN TRỌNG -->
+          <div style="padding:12px 13px; border-radius:14px; background:rgba(251, 191, 36, 0.12); border:1.5px solid rgba(251, 191, 36, 0.55); margin-bottom:14px; font-size:12px; line-height:1.55; color:var(--text);">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <span class="badge badge-warn">📦 Gom Tối Thiểu: 2.000 Robux (Gom đủ mới gift)</span>
+              <span class="badge badge-ok">🌙 Thời Gian Gift: Mỗi Tối (Đặt trước 6h tối)</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
+              Khuyến khích đặt trước <strong>6h tối</strong> vì nếu đặt chậm thì đơn phải dời sang tối mai mới Done.
+            </div>
+            <div style="font-weight:800; color:var(--danger); margin-bottom:4px;">⚠️ LƯU Ý QUAN TRỌNG:</div>
+            <ol style="padding-left:16px; margin:0 0 8px 0; display:flex; flex-direction:column; gap:5px; font-weight:700;">
+              <li>CHỌN ĐÚNG PHƯƠNG PHÁP GIFT, NẾU CHỌN SAI = MẤT TIỀN, SHOP KHÔNG CHỊU TRÁCH NHIỆM VỀ VIỆC NÀY.</li>
+              <li>BẮT BUỘC PHẢI GỬI MÃ DỰ PHÒNG NẾU NHƯ CHỌN PHƯƠNG PHÁP GIFT ONLINE, KHÔNG GỬI = MẤT TIỀN, SHOP KHÔNG CHỊU TRÁCH NHIỆM!</li>
+              <li>GHI SAI TÀI KHOẢN / MẬT KHẨU = MẤT TIỀN, SHOP KHÔNG CHỊU TRÁCH NHIỆM VỀ VIỆC NÀY <span style="font-weight:400; color:var(--muted);">(Bạn vẫn có thể nhắn cho admin nếu phát hiện bản thân ghi sai tên tài khoản hoặc mật khẩu).</span></li>
+              <li>KHÔNG HỖ TRỢ GIFT GAME CÓ YÊU CẦU ĐIỀU KIỆN UNLOCK TRADE ĐỂ GIFT GAMEPASS VÌ RẤT MẤT THỜI GIAN.</li>
+            </ol>
+            <div style="padding-top:8px; border-top:1px dashed rgba(251, 191, 36, 0.45); font-size:11.5px; color:var(--muted);">
+              Quý khách hàng phải có ý thức tự giác tìm hiểu về game mà bản thân cần mua gamepass trước khi đưa ra quyết định mua hàng! Tìm hiểu xem game đó có hỗ trợ <strong>Gift Offline/Global</strong> (Gift thông qua tên tài khoản mà không cần online) hay game đó có cơ chế <strong>trade gamepass</strong> (Mua gamepass về kho rồi trade qua hệ thống trade trong game) hay không? Tìm hiểu game đó có yêu cầu gì để unlock trade hay không? Đây là cách để quý khách có được sự trải nghiệm tốt hơn, đôi bên đều có lợi.
+            </div>
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; font-size:11px; text-align:center;">
@@ -616,7 +637,7 @@
         <div id="giftStep2Card" class="card" style="display:none;">
           <div id="giftSelectedGameCard" style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:14px;"></div>
 
-          <div class="form-label">Chọn hình thức Gift</div>
+          <div class="form-label">Chọn hình thức Gift (Gift Online lẫn Offline)</div>
           <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
             <button type="button" class="gp-item-card active" id="btnGiftModeOffline" data-gift-mode="offline">
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -631,12 +652,12 @@
                 <span style="font-weight:800; font-size:13px;">🔑 Gift Online</span>
                 <span class="badge badge-warn" id="badgeGiftOnline">Chọn</span>
               </div>
-              <div style="font-size:11px; color:var(--muted); margin-top:3px;">Đăng nhập tài khoản Roblox để thực hiện Gift trong game.</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:3px;">Đăng nhập tài khoản Roblox (bắt buộc kèm Mã dự phòng 2FA) để thực hiện Gift trong game.</div>
             </button>
           </div>
 
           <div id="giftModeHintBanner" style="padding:10px 12px; border-radius:12px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35); font-size:12px; margin-bottom:12px;">
-            ℹ️ Gift Offline chỉ cần Username Roblox nhận quà. Không cần nhập mật khẩu.
+            ℹ️ <strong>Gift Offline:</strong> Chỉ cần Username Roblox nhận quà. Không cần nhập mật khẩu.
           </div>
 
           <div class="form-group">
@@ -658,7 +679,7 @@
               <input type="password" id="giftLoginPass" class="form-input" placeholder="Nhập mật khẩu tài khoản Roblox..." />
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Mã dự phòng 2FA (nếu có bật 2 bước)</label>
+              <label class="form-label">Mã dự phòng 2FA (Bắt buộc) *</label>
               <input type="text" id="giftBackup2fa" class="form-input" placeholder="VD: 12345678 hoặc mã dự phòng 2FA..." />
             </div>
           </div>
@@ -677,7 +698,7 @@
               Chọn nhanh Gamepass công khai đang bán. Nếu không thấy loại cần mua, hãy nhập thủ công bên dưới.
             </div>
             <input type="text" id="giftPassFilter" class="form-input" placeholder="🔍 Tìm theo tên Gamepass..." style="margin-bottom:8px;" />
-            <div id="giftPassesList" class="gp-card-list" style="max-height:240px; overflow-y:auto;"></div>
+            <div id="giftPassesList" class="gp-card-list" style="max-height:260px; overflow-y:auto;"></div>
           </div>
 
           <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-top:10px;">
@@ -951,7 +972,7 @@
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
     }
 
     function formatVND(num) {
@@ -1093,7 +1114,7 @@
       }
       if ($("giftModeHintBanner")) {
         $("giftModeHintBanner").innerHTML = isOnline
-          ? "🔐 <strong>Gift Online:</strong> Nhập tên tài khoản Roblox, mật khẩu và mã dự phòng 2FA (nếu có) để hệ thống/admin thực hiện Gift trong game."
+          ? "🔐 <strong>Gift Online:</strong> Bắt buộc nhập đủ Tên tài khoản Roblox, Mật khẩu và Mã dự phòng 2FA."
           : "ℹ️ <strong>Gift Offline:</strong> Chỉ cần Username Roblox nhận quà. Không cần nhập mật khẩu.";
       }
     }
@@ -1110,7 +1131,7 @@
       if ($("giftSummaryVnd")) $("giftSummaryVnd").textContent = formatVND(totalVnd);
     }
 
-        function renderGiftPassesList() {
+    function renderGiftPassesList() {
       const box = $("giftPassesList");
       if (!box) return;
       const keyword = String($("giftPassFilter")?.value || "").trim().toLowerCase();
@@ -1752,8 +1773,8 @@
           loginUser = String($("giftLoginUser")?.value || "").trim();
           loginPass = String($("giftLoginPass")?.value || "").trim();
           backup2fa = String($("giftBackup2fa")?.value || "").trim();
-          if (!loginUser || !loginPass) {
-            return showToast("Vui lòng nhập Tên tài khoản Roblox và Mật khẩu cho Gift Online!");
+          if (!loginUser || !loginPass || !backup2fa) {
+            return showToast("⚠️ Gift Online bắt buộc nhập đủ Tài khoản, Mật khẩu và Mã dự phòng 2FA!");
           }
         }
 
@@ -1773,7 +1794,7 @@
 
         const note = String($("giftNoteInput")?.value || "").trim();
         const detailSummary = state.giftMode === "online"
-          ? `Gift Online (${loginUser}${backup2fa ? " • có 2FA" : ""}) • ${passName} x${passQty}${note ? ` • ${note}` : ""}`
+          ? `Gift Online (${loginUser} • 2FA: ${backup2fa}) • ${passName} x${passQty}${note ? ` • ${note}` : ""}`
           : `Gift Offline • ${passName} x${passQty}${note ? ` • ${note}` : ""}`;
 
         btn.disabled = true;
