@@ -18,11 +18,11 @@ function verifyDiscordSignature(rawBody, signatureHex, timestamp, publicKeyHex) 
   try {
     if (!signatureHex || !timestamp || !publicKeyHex) return false;
     const message = Buffer.concat([Buffer.from(timestamp, "utf8"), rawBody]);
-    const signature = Buffer.from(signatureHex, "hex");
+    const signature = Buffer.from(String(signatureHex), "hex");
     const publicKey = crypto.createPublicKey({
       key: Buffer.concat([
         Buffer.from("302a300506032b6570032100", "hex"),
-        Buffer.from(publicKeyHex, "hex")
+        Buffer.from(String(publicKeyHex).trim(), "hex")
       ]),
       format: "der",
       type: "spki"
@@ -31,6 +31,53 @@ function verifyDiscordSignature(rawBody, signatureHex, timestamp, publicKeyHex) 
   } catch {
     return false;
   }
+}
+
+async function sendCompletedNotificationToChannel(orderCode, rpcData, fallbackEmbed) {
+  const completedChannelId = String(process.env.DISCORD_COMPLETED_CHANNEL_ID || "").trim();
+  const botToken = String(process.env.DISCORD_BOT_TOKEN || "").trim();
+  if (!completedChannelId || !botToken) return;
+
+  const buyer = rpcData?.buyer || "—";
+  const robux = Number(rpcData?.robux || 0);
+  const price = Number(rpcData?.price || 0);
+
+  const fields = [
+    { name: "Mã đơn", value: `\`#${orderCode}\``, inline: true },
+    { name: "Khách mua", value: String(buyer), inline: true },
+    { name: "Số Robux", value: `**${robux.toLocaleString("vi-VN")} R$**`, inline: true }
+  ];
+
+  if (price > 0) {
+    fields.push({ name: "Giá trị đơn", value: `**${price.toLocaleString("vi-VN")} đ**`, inline: true });
+  }
+
+  if (Array.isArray(fallbackEmbed?.fields)) {
+    const rbxField = fallbackEmbed.fields.find(f => f.name === "Tài khoản nhận");
+    const svcField = fallbackEmbed.fields.find(f => f.name === "Dịch vụ");
+    if (svcField?.value) fields.push({ name: "Dịch vụ", value: svcField.value, inline: true });
+    if (rbxField?.value) fields.push({ name: "Tài khoản nhận", value: rbxField.value, inline: true });
+  }
+
+  await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(completedChannelId)}/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bot ${botToken}`
+    },
+    body: JSON.stringify({
+      content: `✅ **ĐƠN HÀNG #${orderCode} ĐÃ HOÀN THÀNH!**`,
+      embeds: [
+        {
+          title: `Hoàn thành đơn #${orderCode}`,
+          description: `Đơn của **${buyer}** (**${robux.toLocaleString("vi-VN")} R$**) đã được xử lý hoàn tất.`,
+          color: 0x34d399,
+          fields,
+          timestamp: new Date().toISOString()
+        }
+      ]
+    })
+  }).catch(() => {});
 }
 
 export default async function handler(req, res) {
@@ -47,14 +94,19 @@ export default async function handler(req, res) {
     return res.status(401).send("Invalid request signature");
   }
 
-  const interaction = JSON.parse(rawBody.toString("utf8"));
+  let interaction;
+  try {
+    interaction = JSON.parse(rawBody.toString("utf8"));
+  } catch {
+    return res.status(400).json({ error: "Invalid JSON body" });
+  }
 
   // Discord PING xác minh endpoint
   if (interaction.type === 1) {
     return res.status(200).json({ type: 1 });
   }
 
-  // Bấm nút cập nhật trạng thái đơn hàng
+  // Bấm nút tương tác cập nhật trạng thái đơn hàng
   if (interaction.type === 3) {
     const customId = String(interaction.data?.custom_id || "");
     const parts = customId.split(":");
@@ -80,8 +132,15 @@ export default async function handler(req, res) {
       });
     }
 
-    const supabaseUrl = process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co";
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const supabaseUrl = String(process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co").trim();
+    const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+
+    if (!serviceKey) {
+      return res.status(200).json({
+        type: 4,
+        data: { content: "❌ Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel.", flags: 64 }
+      });
+    }
 
     const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/admin_update_order_status`, {
       method: "POST",
@@ -108,17 +167,21 @@ export default async function handler(req, res) {
     }
 
     const oldEmbed = interaction.message?.embeds?.[0] || {};
+    if (actionKey === "completed") {
+      await sendCompletedNotificationToChannel(orderCode, rpcData, oldEmbed);
+    }
+
+    const adminName = interaction.member?.user?.username || interaction.user?.username || "Admin";
     const updatedEmbed = {
       ...oldEmbed,
       title: `Đơn hàng #${orderCode} • ${chosen.icon} ${chosen.label}`,
       color: chosen.color,
       footer: {
-        text: `Cập nhật bởi ${interaction.member?.user?.username || interaction.user?.username || "Admin"} • ${chosen.label}`
+        text: `Cập nhật bởi ${adminName} • ${chosen.label}`
       },
       timestamp: new Date().toISOString()
     };
 
-    // Cập nhật lại chính tin nhắn Embed đó trên Discord (type: 7)
     return res.status(200).json({
       type: 7,
       data: {
