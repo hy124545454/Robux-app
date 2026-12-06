@@ -39,7 +39,6 @@ async function fetchUniverseDetails(universeIds) {
 }
 
 async function searchGamesByName(query) {
-  // Thử omni-search trước
   try {
     const url = `https://apis.roblox.com/search-api/omni-search?searchQuery=${encodeURIComponent(query)}&pageType=games&sessionId=${Date.now()}`;
     const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
@@ -49,7 +48,10 @@ async function searchGamesByName(query) {
       const seen = new Set();
       const walk = (obj) => {
         if (!obj || typeof obj !== "object") return;
-        if (Array.isArray(obj)) { obj.forEach(walk); return; }
+        if (Array.isArray(obj)) {
+          obj.forEach(walk);
+          return;
+        }
         const uid = obj.universeId ?? obj.contentId;
         if (typeof uid === "number" && uid > 0 && !seen.has(uid)) {
           seen.add(uid);
@@ -64,7 +66,6 @@ async function searchGamesByName(query) {
     }
   } catch {}
 
-  // Fallback sang games/list nếu omni-search bị hạn chế
   try {
     const r2 = await fetch(`https://games.roblox.com/v1/games/list?keyword=${encodeURIComponent(query)}&maxRows=10`);
     if (r2.ok) {
@@ -81,7 +82,7 @@ async function fetchGamepassesByUniverse(universeId) {
   const passes = [];
   const seenIds = new Set();
 
-  // Nguồn 1: API mới apis.roblox.com/game-passes/v1/universes/{universeId}/game-passes
+  // Nguồn 1: API mới apis.roblox.com/game-passes/v1
   try {
     let pageToken = "";
     for (let page = 0; page < 4; page++) {
@@ -106,7 +107,7 @@ async function fetchGamepassesByUniverse(universeId) {
     }
   } catch {}
 
-  // Nguồn 2 (Fallback): API games.roblox.com/v1/games/{universeId}/game-passes
+  // Nguồn 2: API games.roblox.com/v1
   if (!passes.length) {
     try {
       let cursor = "";
@@ -132,7 +133,7 @@ async function fetchGamepassesByUniverse(universeId) {
     } catch {}
   }
 
-  // Nguồn 3 (Fallback): Catalog Search theo Creator / Universe nếu 2 nguồn trên bị chặn
+  // Nguồn 3: Catalog Search theo Creator
   if (!passes.length) {
     try {
       const gInfo = await fetchUniverseDetails([universeId]);
@@ -158,11 +159,7 @@ async function fetchGamepassesByUniverse(universeId) {
     } catch {}
   }
 
-        }
-      }
-    } catch {}
-  }
-
+  // Lấy ảnh thumbnail từng Gamepass
   const passIds = passes.map(p => p.id).filter(Boolean);
   const iconMap = new Map();
   if (passIds.length) {
@@ -187,8 +184,6 @@ async function fetchGamepassesByUniverse(universeId) {
     iconUrl: iconMap.get(Number(p.id)) || ""
   }));
 }
-
-export default async function handler(req, res) {
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
