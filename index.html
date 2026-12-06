@@ -43,7 +43,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 88px;
+      padding-bottom: 92px;
       overflow-x: hidden;
       transition: background 0.25s var(--morph-ease), color 0.25s var(--morph-ease);
     }
@@ -131,7 +131,7 @@
     .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 
     .user-dropdown {
-      position: absolute; top: 48px; right: 0; width: 210px;
+      position: absolute; top: 48px; right: 0; width: 225px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; padding: 6px; box-shadow: var(--shadow);
       display: none; flex-direction: column; z-index: 80;
@@ -301,6 +301,106 @@
     }
     .progress-step-title { font-size: 12px; font-weight: 800; }
     .progress-step-time { font-size: 11px; color: var(--muted); }
+
+    /* NÚT & KHUNG CHĂM SÓC KHÁCH HÀNG */
+    .cskh-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 60;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: linear-gradient(135deg, var(--primary), #9333ea);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.42);
+      transition: transform 0.22s var(--morph-ease), box-shadow 0.22s var(--morph-ease);
+    }
+    .cskh-fab:hover { transform: scale(1.06); }
+    .cskh-fab:active { transform: scale(0.93); }
+
+    .cskh-panel {
+      position: fixed;
+      right: 14px;
+      bottom: 146px;
+      z-index: 85;
+      width: calc(100vw - 28px);
+      max-width: 360px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--primary);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: none;
+      transform-origin: bottom right;
+      animation: morphCardPop 0.24s var(--morph-ease) both;
+    }
+    .cskh-panel.open { display: block; }
+
+    .cskh-topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .cskh-topic-btn {
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s var(--morph-ease);
+    }
+    .cskh-topic-btn.active {
+      border-color: var(--primary);
+      background: rgba(255, 105, 180, 0.18);
+      color: var(--primary-2);
+    }
+
+    /* NÚT LIÊN HỆ DISCORD PHÍA DƯỚI CÙNG WEB */
+    .footer-discord-wrap {
+      max-width: 540px;
+      margin: 6px auto 18px;
+      padding: 0 14px;
+      position: relative;
+      z-index: 4;
+      text-align: center;
+    }
+    .footer-discord-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--primary);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s var(--morph-ease), background 0.2s var(--morph-ease), border-color 0.2s var(--morph-ease);
+    }
+    .footer-discord-btn:hover {
+      background: rgba(255, 105, 180, 0.16);
+      transform: translateY(-1px);
+    }
+    .footer-discord-btn:active {
+      transform: scale(0.98);
+    }
 
     .stat-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
     .stat-row { display: flex; align-items: center; gap: 14px; }
@@ -482,6 +582,7 @@
       background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
       transform: translateX(-100%); transition: transform 0.28s var(--morph-ease);
       display: flex; flex-direction: column; gap: 8px; z-index: 95;
+      overflow-y: auto;
     }
     .overlay-layer.open .drawer { transform: translateX(0); }
 
@@ -610,6 +711,7 @@
           <button type="button" class="dd-item" data-nav="topup">💳 Nạp Tiền</button>
           <button type="button" class="dd-item" data-nav="profile">👤 Thông Tin</button>
           <button type="button" class="dd-item" data-nav="rank">👑 Cấp Bậc</button>
+          <button type="button" class="dd-item" data-nav="terms">📜 Chính Sách & Điều Khoản</button>
           <div class="dd-divider"></div>
           <button type="button" class="dd-item logout" id="btnDropdownLogout">🚪 Đăng Xuất</button>
         </div>
@@ -1221,6 +1323,94 @@
         <div class="info-row"><span>💎 Diamond Store (5.000.000đ+)</span><span style="color:var(--accent);">Chiết khấu riêng</span></div>
       </div>
     </section>
+
+    <section id="view-terms" class="view-section">
+      <div class="card">
+        <div style="font-size:17px; font-weight:800; margin-bottom:4px;">📜 Chính Sách & Điều Khoản Sử Dụng</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          Áp dụng cho toàn bộ tài khoản và giao dịch tại <strong>Khang Hy Roblox</strong>.
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 1. CHÍNH SÁCH ĐẶT ĐƠN</div>
+          <p style="color:var(--muted);">
+            ● Khách hàng phải kiểm tra chính xác loại dịch vụ, số lượng, tên tài khoản, tên đăng nhập Roblox và các yêu cầu của đơn hàng trước khi đặt.<br/>
+            ● Đơn hàng chỉ được tiếp nhận sau khi hệ thống ghi nhận thanh toán thành công.<br/>
+            ● Khách hàng có trách nhiệm cung cấp thông tin chính xác và đầy đủ. Shop không chịu trách nhiệm nếu đơn hàng xảy ra sai sót do thông tin khách hàng cung cấp không đúng.<br/>
+            ● Khách hàng cần theo dõi trạng thái đơn hàng tại phần lịch sử giao dịch trên Shop.
+          </p>
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 2. CHÍNH SÁCH TÀI KHOẢN CÀY THUÊ</div>
+          <p style="color:var(--muted);">
+            ● Khách hàng phải cung cấp chính xác tên đăng nhập, mật khẩu, mã dự phòng và các thông tin xác minh cần thiết để Shop thực hiện dịch vụ.<br/>
+            ● Khách hàng có trách nhiệm phối hợp cung cấp mã dự phòng để Shop có thể đăng nhập và tiến hành dịch vụ.<br/>
+            ● Trong thời gian đơn ở trạng thái <strong style="color:var(--warning);">“Đang Xử Lý”</strong>, khách hàng <strong style="color:var(--danger);">KHÔNG ĐƯỢC TỰ Ý ĐĂNG NHẬP, ĐỔI MẬT KHẨU, ĐỔI EMAIL HOẶC THAY ĐỔI BẢO MẬT</strong>.<br/>
+            ● Nếu khách hàng làm gián đoạn quá trình thực hiện dịch vụ, Shop có quyền <strong style="color:var(--danger);">TẠM DỪNG HOẶC HỦY ĐƠN</strong> theo quy định của từng loại dịch vụ.<br/>
+            <span style="color:var(--accent); font-weight:700;">➜ Ngay khi đơn chuyển sang trạng thái “Hoàn Thành”, khách hàng bắt buộc phải kiểm tra tài khoản và ĐỔI MẬT KHẨU NGAY.</span>
+          </p>
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 3. CHÍNH SÁCH THANH TOÁN VÀ HOÀN TIỀN</div>
+          <p style="color:var(--muted);">
+            ● Khách hàng phải kiểm tra đúng số tiền, phương thức thanh toán, nội dung giao dịch và thông tin đơn hàng trước khi thanh toán.<br/>
+            ● Đơn hàng đã bắt đầu thực hiện <strong style="color:var(--danger);">KHÔNG ĐƯỢC TỰ Ý HỦY HOẶC YÊU CẦU HOÀN TIỀN</strong>, trừ trường hợp Shop không thể tiếp tục thực hiện dịch vụ do lỗi trực tiếp từ phía Shop.<br/>
+            ● Shop <strong style="color:var(--danger);">KHÔNG HOÀN TIỀN HOẶC BỒI THƯỜNG</strong> nếu khách hàng cung cấp sai Username, sai tài khoản, sai mật khẩu, sai mã dự phòng, sai vật phẩm hoặc sai máy chủ giao dịch.<br/>
+            ● Số dư đã nạp vào Shop <strong style="color:var(--danger);">KHÔNG ĐƯỢC QUY ĐỔI NGƯỢC THÀNH TIỀN MẶT</strong>, trừ trường hợp pháp luật bắt buộc hoặc Shop có thông báo chấp thuận riêng.
+          </p>
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 4. CHÍNH SÁCH MUA ROBUX VÀ GAMEPASS</div>
+          <p style="color:var(--muted);">
+            ● Khách hàng bắt buộc phải cung cấp đúng tên đăng nhập Roblox của tài khoản nhận.<br/>
+            ● Khách hàng phải kiểm tra đúng Gamepass, mức giá, số lượng, liên kết sản phẩm và tài khoản nhận trước khi đặt đơn.<br/>
+            ● Shop <strong style="color:var(--danger);">KHÔNG CHỊU TRÁCH NHIỆM</strong> nếu Robux hoặc Gamepass được chuyển nhầm do khách hàng cung cấp sai Username, sai liên kết hoặc sai thông tin sản phẩm.
+          </p>
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 5. CHÍNH SÁCH THỜI GIAN XỬ LÝ</div>
+          <p style="color:var(--muted);">
+            ● Thời gian hoàn thành được hiển thị tại từng sản phẩm là thời gian dự kiến.<br/>
+            ● Đơn hàng lớn, đơn cần gom số lượng hoặc đơn phụ thuộc vào tình trạng máy chủ có thể mất nhiều thời gian hơn dự kiến.<br/>
+            ● Thời gian xử lý có thể thay đổi do bảo trì game, lỗi máy chủ, cập nhật trò chơi hoặc các sự kiện nằm ngoài khả năng kiểm soát của Shop.<br/>
+            ● Nếu đơn hàng quá thời gian dự kiến, khách hàng vui lòng liên hệ kênh hỗ trợ chính thức trên <strong>Khang Hy Roblox</strong>.
+          </p>
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 6. CHÍNH SÁCH BÀN GIAO VÀ BẢO MẬT</div>
+          <p style="color:var(--muted);">
+            ● Sau khi đơn hoàn thành, khách hàng phải kiểm tra kết quả dịch vụ, đổi mật khẩu và đăng xuất khỏi tất cả phiên đăng nhập cũ.<br/>
+            ● Khách hàng nên kiểm tra lại email, số điện thoại, mã xác thực hai bước và toàn bộ cài đặt bảo mật.<br/>
+            ● Shop sẽ ngừng sử dụng thông tin đăng nhập sau khi bàn giao thành công.<br/>
+            ● Shop không chịu trách nhiệm đối với sự cố phát sinh sau thời điểm bàn giao nếu nguyên nhân không xuất phát từ lỗi trực tiếp hoặc hành vi cố ý của Shop.
+          </p>
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 7. CHÍNH SÁCH HỖ TRỢ VÀ KHIẾU NẠI</div>
+          <p style="color:var(--muted);">
+            ● Khi yêu cầu hỗ trợ, khách hàng phải cung cấp mã đơn hàng, tài khoản liên quan và bằng chứng giao dịch.<br/>
+            ● Khiếu nại phải được gửi qua kênh hỗ trợ chính thức được công bố trên <strong>Khang Hy Roblox</strong>.<br/>
+            ● Shop có quyền từ chối xử lý bằng chứng đã chỉnh sửa, thiếu thông tin hoặc không liên quan đến đơn hàng.<br/>
+            ● Khách hàng cần liên hệ Shop trong thời gian hợp lý kể từ khi phát hiện vấn đề để được kiểm tra và hỗ trợ.
+          </p>
+        </div>
+
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); font-size:12.5px; line-height:1.6;">
+          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 8. CẬP NHẬT CHÍNH SÁCH</div>
+          <p style="color:var(--muted);">
+            ● Shop có quyền chỉnh sửa hoặc cập nhật Chính sách dịch vụ để phù hợp với hoạt động thực tế, quy định pháp luật và chính sách của nhà phát hành.<br/>
+            ● Phiên bản mới có hiệu lực từ thời điểm được công bố trên <strong>Khang Hy Roblox</strong>, trừ khi Shop có thông báo khác.<br/>
+            ● Khách hàng có trách nhiệm đọc lại chính sách hiện hành trước khi thực hiện mỗi giao dịch mới.
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div id="drawerOverlay" class="overlay-layer">
@@ -1240,6 +1430,7 @@
       <button type="button" class="drawer-item" data-nav="profile">👤 Thông Tin Cá Nhân</button>
       <button type="button" class="drawer-item" data-nav="security">🛡️ Bảo Mật Tài Khoản</button>
       <button type="button" class="drawer-item" data-nav="rank">👑 Cấp Bậc Thành Viên</button>
+      <button type="button" class="drawer-item" data-nav="terms">📜 Chính Sách & Điều Khoản</button>
       <button type="button" class="drawer-item" id="btnDrawerAuth">🔐 Đăng Nhập / Đăng Ký</button>
       <button type="button" class="drawer-item" id="btnLogout" style="color:var(--danger); display:none;">🚪 Đăng Xuất</button>
     </aside>
@@ -1367,6 +1558,51 @@
     </div>
   </div>
 
+  <!-- NÚT NỔI & KHUNG CHĂM SÓC KHÁCH HÀNG -->
+  <button type="button" class="cskh-fab" id="btnToggleCskh" title="Chăm sóc khách hàng">💬</button>
+
+  <div class="cskh-panel" id="cskhPanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:14px; font-weight:800;">🎀 Hỗ Trợ Khách Hàng</div>
+        <div style="font-size:11px; color:var(--accent);">● Admin trực tuyến • Phản hồi nhanh</div>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseCskh" style="padding:5px 9px;">✕</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px;">
+      <a href="https://discord.gg/UnZaj4EuNf" target="_blank" rel="noopener" class="icon-btn" style="font-size:11.5px; padding:7px 4px; text-decoration:none;">🎮 Discord</a>
+      <a href="https://zalo.me" target="_blank" rel="noopener" class="icon-btn" style="font-size:11.5px; padding:7px 4px; text-decoration:none;">💙 Zalo</a>
+      <a href="https://facebook.com" target="_blank" rel="noopener" class="icon-btn" style="font-size:11.5px; padding:7px 4px; text-decoration:none;">📘 Facebook</a>
+    </div>
+
+    <form id="formCskhSupport">
+      <div class="form-label">Chọn vấn đề cần hỗ trợ</div>
+      <div class="cskh-topic-grid">
+        <button type="button" class="cskh-topic-btn active" data-cskh-topic="Lỗi nạp tiền / Thẻ cào">💳 Nạp tiền / Card</button>
+        <button type="button" class="cskh-topic-btn" data-cskh-topic="Đơn hàng chậm / Sai pass">📦 Đơn hàng Robux</button>
+        <button type="button" class="cskh-topic-btn" data-cskh-topic="Sai tài khoản / Mật khẩu Gift">🔑 Gift Online / Acc</button>
+        <button type="button" class="cskh-topic-btn" data-cskh-topic="Vấn đề khác">✨ Vấn đề khác</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:8px;">
+        <input type="text" id="cskhOrderCode" class="form-input" style="padding:8px 10px; font-size:12.5px;" placeholder="Mã đơn hàng nếu có (VD: #KH-123456)..." />
+      </div>
+
+      <div class="form-group" style="margin-bottom:8px;">
+        <input type="text" id="cskhContact" class="form-input" style="padding:8px 10px; font-size:12.5px;" placeholder="Tên Discord / Zalo / FB để Admin rep *" required />
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px;">
+        <input type="text" id="cskhMessage" class="form-input" style="padding:8px 10px; font-size:12.5px;" placeholder="Mô tả ngắn vấn đề của bạn *" required />
+      </div>
+
+      <button type="submit" class="btn-primary" id="btnSendCskh" style="padding:9px 12px; font-size:13px;">
+        Gửi Yêu Cầu Hỗ Trợ →
+      </button>
+    </form>
+  </div>
+
   <nav class="bottom-bar">
     <button type="button" class="bottom-btn" data-nav="topup">
       <span>💳</span>
@@ -1378,6 +1614,14 @@
       <span>Ưu Đãi</span>
     </button>
   </nav>
+
+  <!-- NÚT LIÊN HỆ DISCORD DƯỚI CÙNG -->
+  <div class="footer-discord-wrap">
+    <a href="https://discord.gg/UnZaj4EuNf" target="_blank" rel="noopener" class="footer-discord-btn">
+      <span>💬</span>
+      <span>Liên hệ qua Discord</span>
+    </a>
+  </div>
 
   <script>
     const AVATAR_IMG_URL = "./IMG_3693.png";
@@ -2498,6 +2742,71 @@
         });
       });
 
+      /* ================= CHĂM SÓC KHÁCH HÀNG ================= */
+      let selectedCskhTopic = "Lỗi nạp tiền / Thẻ cào";
+
+      $("btnToggleCskh")?.addEventListener("click", e => {
+        e.stopPropagation();
+        $("cskhPanel")?.classList.toggle("open");
+      });
+
+      $("btnCloseCskh")?.addEventListener("click", () => {
+        $("cskhPanel")?.classList.remove("open");
+      });
+
+      document.querySelectorAll("[data-cskh-topic]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedCskhTopic = btn.getAttribute("data-cskh-topic") || "Vấn đề khác";
+          document.querySelectorAll("[data-cskh-topic]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      $("formCskhSupport")?.addEventListener("submit", async e => {
+        e.preventDefault();
+        const btn = $("btnSendCskh");
+        const orderCode = String($("cskhOrderCode")?.value || "").trim();
+        const contact = String($("cskhContact")?.value || "").trim();
+        const message = String($("cskhMessage")?.value || "").trim();
+
+        if (!contact || !message) {
+          return showToast("Vui lòng nhập thông tin liên hệ và nội dung cần hỗ trợ!");
+        }
+
+        const buyerName = state.currentUser?.username || "Khách chưa đăng nhập";
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Đang gửi...";
+        }
+
+        try {
+          await fetch("/api/notify-order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderCode: orderCode ? `CSKH-${orderCode.replace(/^#/, "")}` : `CSKH-${Math.floor(1000 + Math.random() * 9000)}`,
+              buyer: buyerName,
+              service: "CSKH_HỖ_TRỢ",
+              rbxName: contact,
+              robux: 0,
+              price: Number(state.currentUser?.balance || 0),
+              detail: `[${selectedCskhTopic}] ${message} | Liên hệ: ${contact}`
+            })
+          });
+
+          $("formCskhSupport").reset();
+          $("cskhPanel")?.classList.remove("open");
+          showToast("✅ Đã gửi yêu cầu CSKH! Admin sẽ phản hồi sớm nhất.");
+        } catch {
+          showToast("⚠️ Không gửi được yêu cầu, hãy bấm trực tiếp Discord ở trên!");
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Gửi Yêu Cầu Hỗ Trợ →";
+          }
+        }
+      });
+
       $("btnBackCatalog")?.addEventListener("click", backToCatalogGrid);
       $("btnBackOrdersList")?.addEventListener("click", backToOrdersList);
       $("btnRefreshOrders")?.addEventListener("click", async () => {
@@ -3105,6 +3414,9 @@
 
       document.addEventListener("click", e => {
         if (!e.target.closest("#userMenuWrap")) $("userDropdown")?.classList.remove("open");
+        if (!e.target.closest("#cskhPanel") && !e.target.closest("#btnToggleCskh")) {
+          $("cskhPanel")?.classList.remove("open");
+        }
 
         const openSvcTile = e.target.closest("[data-open-service]");
         if (openSvcTile) {
