@@ -10,11 +10,20 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Sai mã PIN Admin" });
   }
 
-  const supabaseUrl = String(process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co").trim();
+  if (action === "verify_pin") {
+    return res.status(200).json({ ok: true });
+  }
+
+  const supabaseUrl = String(
+    process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co"
+  ).trim();
   const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
   if (!serviceKey) {
-    return res.status(500).json({ ok: false, error: "Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel" });
+    return res.status(500).json({
+      ok: false,
+      error: "Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel"
+    });
   }
 
   const headers = {
@@ -31,7 +40,10 @@ module.exports = async function handler(req, res) {
       );
       if (!sbRes.ok) {
         const err = await sbRes.text().catch(() => "");
-        return res.status(sbRes.status).json({ ok: false, error: `Supabase ${sbRes.status}: ${err}` });
+        return res.status(sbRes.status).json({
+          ok: false,
+          error: `Supabase ${sbRes.status}: ${err}`
+        });
       }
       const messages = await sbRes.json();
       return res.status(200).json({ ok: true, messages });
@@ -39,10 +51,14 @@ module.exports = async function handler(req, res) {
 
     if (action === "seen") {
       const cleanThread = String(threadId || "").trim();
-      if (!cleanThread) return res.status(400).json({ ok: false, error: "Thiếu threadId" });
+      if (!cleanThread) {
+        return res.status(400).json({ ok: false, error: "Thiếu threadId" });
+      }
 
       await fetch(
-        `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(cleanThread)}&sender_role=eq.user&seen_at=is.null`,
+        `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(
+          cleanThread
+        )}&sender_role=eq.user&seen_at=is.null`,
         {
           method: "PATCH",
           headers: { ...headers, Prefer: "return=minimal" },
@@ -56,7 +72,10 @@ module.exports = async function handler(req, res) {
       const cleanThread = String(threadId || "").trim();
       const cleanMsg = String(message || "").trim();
       if (!cleanThread || !cleanMsg) {
-        return res.status(400).json({ ok: false, error: "Thiếu threadId hoặc message" });
+        return res.status(400).json({
+          ok: false,
+          error: "Thiếu threadId hoặc message"
+        });
       }
 
       const sbRes = await fetch(`${supabaseUrl}/rest/v1/support_messages`, {
@@ -72,11 +91,16 @@ module.exports = async function handler(req, res) {
 
       if (!sbRes.ok) {
         const err = await sbRes.text().catch(() => "");
-        return res.status(sbRes.status).json({ ok: false, error: `Supabase ${sbRes.status}: ${err}` });
+        return res.status(sbRes.status).json({
+          ok: false,
+          error: `Supabase ${sbRes.status}: ${err}`
+        });
       }
 
       await fetch(
-        `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(cleanThread)}&sender_role=eq.user&seen_at=is.null`,
+        `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(
+          cleanThread
+        )}&sender_role=eq.user&seen_at=is.null`,
         {
           method: "PATCH",
           headers: { ...headers, Prefer: "return=minimal" },
