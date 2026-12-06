@@ -1823,11 +1823,11 @@
         .replace(/"/g, "&quot;");
     }
 
-    function notifyDiscordOrder(payload) {
-      fetch("/api/notify-order", {
+        function notifyDiscordOrder(payload) {
+      fetch("/api/discord-notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ type: "order", ...payload })
       }).catch(() => {});
     }
 
