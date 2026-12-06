@@ -142,7 +142,7 @@
   <script>
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
-    const ADMIN_PIN = "220410"; // Đổi mã PIN Admin của bạn tại đây
+    const ADMIN_PIN = "220410";
 
     let allMessages = [];
     let selectedThreadId = null;
@@ -213,7 +213,33 @@
       }).join("");
     }
 
+    async function markThreadAsSeen(threadId) {
+      if (!threadId) return;
+      const unseen = allMessages.filter(
+        m => m.thread_id === threadId && m.sender_role === "user" && !m.seen_at
+      );
+      if (!unseen.length) return;
+
+      const nowIso = new Date().toISOString();
+      unseen.forEach(m => { m.seen_at = nowIso; });
+
+      await fetch(
+        `${SUPABASE_URL}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(threadId)}&sender_role=eq.user&seen_at=is.null`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({ seen_at: nowIso })
+        }
+      ).catch(() => {});
+    }
+
     function renderActiveThread() {
+      markThreadAsSeen(selectedThreadId);
       const msgs = allMessages.filter(m => m.thread_id === selectedThreadId);
       const userObj = msgs.find(m => m.sender_role === "user");
       $("activeThreadTitle").textContent = userObj ? `Khách: ${userObj.sender_name}` : selectedThreadId;
