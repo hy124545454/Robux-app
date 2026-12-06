@@ -1,3 +1,6 @@
+const rateMap = new Map();
+const COOLDOWN_MS = 4000;
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -11,9 +14,26 @@ export default async function handler(req, res) {
   }
 
   const { threadId, senderName, message } = req.body || {};
-  if (!threadId || !message) {
+  const cleanThread = String(threadId || "").trim();
+  const cleanMsg = String(message || "").trim();
+
+  if (!cleanThread || !cleanMsg) {
     return res.status(400).json({ ok: false, error: "Thiếu dữ liệu" });
   }
+
+  if (cleanMsg.length > 1500) {
+    return res.status(400).json({ ok: false, error: "Tin nhắn quá dài" });
+  }
+
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  const rateKey = `${ip}:${cleanThread}`;
+  const now = Date.now();
+  const lastSent = rateMap.get(rateKey) || 0;
+
+  if (now - lastSent < COOLDOWN_MS) {
+    return res.status(429).json({ ok: false, error: "Gửi quá nhanh, vui lòng chờ vài giây" });
+  }
+  rateMap.set(rateKey, now);
 
   try {
     const discordRes = await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`, {
@@ -25,12 +45,12 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         embeds: [
           {
-            title: `💬 Tin nhắn mới từ ${String(senderName || "Khách")}`,
-            description: String(message).slice(0, 2000),
+            title: `💬 Tin nhắn mới từ ${String(senderName || "Khách").slice(0, 80)}`,
+            description: cleanMsg,
             color: 0xff69b4,
             fields: [
-              { name: "Mã phòng (thread)", value: `\`${String(threadId)}\``, inline: true },
-              { name: "Cách trả lời", value: `Gõ lệnh \`/rep\` chọn thread \`${String(threadId)}\``, inline: false }
+              { name: "Mã phòng (thread)", value: `\`${cleanThread}\``, inline: true },
+              { name: "Cách trả lời", value: `Gõ lệnh \`/rep\` chọn thread \`${cleanThread}\``, inline: false }
             ],
             timestamp: new Date().toISOString()
           }
