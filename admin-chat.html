@@ -141,11 +141,9 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
-
     let allMessages = [];
     let selectedThreadId = null;
+    let verifiedAdminPin = "";
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -157,17 +155,23 @@
       return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
     }
 
+    async function callAdminChatApi(payload) {
+      const res = await fetch("/api/admin-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: verifiedAdminPin, ...payload }),
+        cache: "no-store"
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok && data.ok, status: res.status, data };
+    }
+
     async function fetchAllThreads() {
+      if (!verifiedAdminPin) return;
       try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/support_messages?select=*&order=created_at.asc`,
-          {
-            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-            cache: "no-store"
-          }
-        );
-        if (!res.ok) return;
-        allMessages = await res.json();
+        const { ok, data } = await callAdminChatApi({ action: "list" });
+        if (!ok) return;
+        allMessages = Array.isArray(data.messages) ? data.messages : [];
         renderThreadSidebar();
         if (selectedThreadId) renderActiveThread();
       } catch {}
@@ -222,20 +226,7 @@
 
       const nowIso = new Date().toISOString();
       unseen.forEach(m => { m.seen_at = nowIso; });
-
-      await fetch(
-        `${SUPABASE_URL}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(threadId)}&sender_role=eq.user&seen_at=is.null`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Prefer: "return=minimal"
-          },
-          body: JSON.stringify({ seen_at: nowIso })
-        }
-      ).catch(() => {});
+      await callAdminChatApi({ action: "seen", threadId }).catch(() => {});
     }
 
     function renderActiveThread() {
@@ -271,21 +262,20 @@
       }
 
       try {
-        const res = await fetch("/api/admin-auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pin: pinVal })
-        });
-        const data = await res.json().catch(() => ({}));
+        verifiedAdminPin = pinVal;
+        const { ok, data } = await callAdminChatApi({ action: "list" });
 
-        if (res.ok && data.ok) {
+        if (ok) {
           $("pinGate").style.display = "none";
-          fetchAllThreads();
+          allMessages = Array.isArray(data.messages) ? data.messages : [];
+          renderThreadSidebar();
           setInterval(fetchAllThreads, 3500);
         } else {
+          verifiedAdminPin = "";
           alert(data.error || "Sai mã PIN Admin!");
         }
       } catch {
+        verifiedAdminPin = "";
         alert("Lỗi kết nối máy chủ xác thực!");
       } finally {
         if (submitBtn) {
@@ -319,24 +309,16 @@
 
       $("btnSendReply").disabled = true;
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/support_messages`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Prefer: "return=minimal"
-          },
-          body: JSON.stringify({
-            thread_id: selectedThreadId,
-            sender_role: "admin",
-            sender_name: "Admin Khang Hy",
-            message: text
-          })
+        const { ok, data } = await callAdminChatApi({
+          action: "reply",
+          threadId: selectedThreadId,
+          message: text
         });
-        if (res.ok) {
+        if (ok) {
           $("adminReplyInput").value = "";
           await fetchAllThreads();
+        } else {
+          alert(data.error || "Lỗi gửi phản hồi!");
         }
       } finally {
         $("btnSendReply").disabled = false;
