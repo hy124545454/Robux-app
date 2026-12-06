@@ -252,6 +252,30 @@
       box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.16);
     }
 
+    .pwd-rules {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .pwd-rule-ok { color: var(--accent); font-weight: 700; }
+    .pwd-rule-bad { color: var(--danger); }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
     .rbx-result { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); display: none; }
     .rbx-result.show { display: block; animation: morphCardPop 0.28s var(--morph-ease) both; }
     .rbx-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -385,6 +409,7 @@
       width: 92%; max-width: 410px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 20px; z-index: 100; box-shadow: var(--shadow);
       opacity: 0; transition: transform 0.28s var(--morph-ease), opacity 0.24s var(--morph-ease);
+      max-height: 90vh; overflow-y: auto;
     }
     .overlay-layer.open .modal-box {
       transform: translate(-50%, -50%) scale(1);
@@ -924,8 +949,15 @@
             <input type="password" id="oldPass" class="form-input" placeholder="Nhập mật khẩu cũ..." required />
           </div>
           <div class="form-group">
-            <label class="form-label">Mật khẩu mới (từ 6 ký tự)</label>
-            <input type="password" id="newPass" class="form-input" placeholder="Nhập mật khẩu mới..." minlength="6" required />
+            <label class="form-label">Mật khẩu mới (bắt buộc mạnh)</label>
+            <input type="password" id="newPass" class="form-input" placeholder="VD: Kitty@2026" minlength="8" required />
+            <div class="pwd-rules" id="changePassRules">
+              <div id="cpRuleLen" class="pwd-rule-bad">• Tối thiểu 8 ký tự</div>
+              <div id="cpRuleUpper" class="pwd-rule-bad">• Có ít nhất 1 chữ IN HOA (A–Z)</div>
+              <div id="cpRuleLower" class="pwd-rule-bad">• Có ít nhất 1 chữ thường (a–z)</div>
+              <div id="cpRuleDigit" class="pwd-rule-bad">• Có ít nhất 1 chữ số (0–9)</div>
+              <div id="cpRuleSpecial" class="pwd-rule-bad">• Có ít nhất 1 ký tự đặc biệt (!@#$%^&*...)</div>
+            </div>
           </div>
           <button type="submit" class="btn-primary">Cập Nhật Mật Khẩu</button>
         </form>
@@ -986,6 +1018,10 @@
           <label class="form-label">Mật khẩu</label>
           <input type="password" id="loginPass" class="form-input" placeholder="Nhập mật khẩu..." required />
         </div>
+        <label class="remember-row">
+          <input type="checkbox" id="chkRememberLogin" checked />
+          <span>Ghi nhớ đăng nhập</span>
+        </label>
         <button type="submit" class="btn-primary">Đăng Nhập</button>
       </form>
 
@@ -995,12 +1031,19 @@
           <input type="text" id="regUser" class="form-input" placeholder="VD: khanghy2010" minlength="4" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Mật khẩu (từ 6 ký tự)</label>
-          <input type="password" id="regPass" class="form-input" placeholder="Nhập mật khẩu..." minlength="6" required />
+          <label class="form-label">Mật khẩu mạnh</label>
+          <input type="password" id="regPass" class="form-input" placeholder="VD: Kitty@2026" minlength="8" required />
+          <div class="pwd-rules" id="regPassRules">
+            <div id="regRuleLen" class="pwd-rule-bad">• Tối thiểu 8 ký tự</div>
+            <div id="regRuleUpper" class="pwd-rule-bad">• Có ít nhất 1 chữ IN HOA (A–Z)</div>
+            <div id="regRuleLower" class="pwd-rule-bad">• Có ít nhất 1 chữ thường (a–z)</div>
+            <div id="regRuleDigit" class="pwd-rule-bad">• Có ít nhất 1 chữ số (0–9)</div>
+            <div id="regRuleSpecial" class="pwd-rule-bad">• Có ít nhất 1 ký tự đặc biệt (!@#$%^&*...)</div>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">Xác nhận lại mật khẩu</label>
-          <input type="password" id="regConfirmPass" class="form-input" placeholder="Nhập lại mật khẩu giống ở trên..." minlength="6" required />
+          <input type="password" id="regConfirmPass" class="form-input" placeholder="Nhập lại mật khẩu giống ở trên..." minlength="8" required />
         </div>
         <button type="submit" class="btn-primary">Tạo Tài Khoản</button>
       </form>
@@ -1048,12 +1091,15 @@
     const BANK_ID = "MB";
     const BANK_ACCOUNT = "04566002732468";
     const BANK_OWNER = "TRAN KHANG HY";
+    const REMEMBER_USER_KEY = "khanghyroblox_remembered_user";
+    const REMEMBER_FLAG_KEY = "khanghyroblox_remember_flag";
 
     const state = {
       service: "plus",
       robuxAmount: 100,
       scannedRbx: null,
       currentUser: null,
+      rememberLogin: true,
       qrAmount: 20000,
       giftMode: "offline",
       giftGame: null,
@@ -1071,6 +1117,41 @@
     };
 
     function $(id) { return document.getElementById(id); }
+
+    function checkPasswordStrength(pwd) {
+      const val = String(pwd || "");
+      const hasLen = val.length >= 8;
+      const hasUpper = /[A-Z]/.test(val);
+      const hasLower = /[a-z]/.test(val);
+      const hasDigit = /[0-9]/.test(val);
+      const hasSpecial = /[^A-Za-z0-9]/.test(val);
+      return {
+        hasLen,
+        hasUpper,
+        hasLower,
+        hasDigit,
+        hasSpecial,
+        valid: hasLen && hasUpper && hasLower && hasDigit && hasSpecial
+      };
+    }
+
+    function updatePasswordRulesUI(pwd, prefix) {
+      const st = checkPasswordStrength(pwd);
+      const map = [
+        [`${prefix}RuleLen`, st.hasLen, "• Tối thiểu 8 ký tự"],
+        [`${prefix}RuleUpper`, st.hasUpper, "• Có ít nhất 1 chữ IN HOA (A–Z)"],
+        [`${prefix}RuleLower`, st.hasLower, "• Có ít nhất 1 chữ thường (a–z)"],
+        [`${prefix}RuleDigit`, st.hasDigit, "• Có ít nhất 1 chữ số (0–9)"],
+        [`${prefix}RuleSpecial`, st.hasSpecial, "• Có ít nhất 1 ký tự đặc biệt (!@#$%^&*...)"]
+      ];
+      map.forEach(([id, ok, text]) => {
+        const el = $(id);
+        if (!el) return;
+        el.className = ok ? "pwd-rule-ok" : "pwd-rule-bad";
+        el.textContent = `${ok ? "✓" : "•"} ${text.replace(/^[•✓]\s*/, "")}`;
+      });
+      return st.valid;
+    }
 
     function triggerMorph(el, className = "morph-enter") {
       if (!el) return;
@@ -1703,10 +1784,28 @@
       }
     }
 
-    function setLoggedInUser(user) {
+    function setLoggedInUser(user, remember = state.rememberLogin) {
       state.currentUser = user;
-      if (user) localStorage.setItem("khanghyroblox_session_user", user.username);
-      else localStorage.removeItem("khanghyroblox_session_user");
+      state.rememberLogin = Boolean(remember);
+
+      if (user) {
+        localStorage.setItem("khanghyroblox_session_user", user.username);
+        if (state.rememberLogin) {
+          localStorage.setItem(REMEMBER_FLAG_KEY, "1");
+          localStorage.setItem(REMEMBER_USER_KEY, user.username);
+          if ($("loginUser")) $("loginUser").value = user.username;
+        } else {
+          localStorage.removeItem(REMEMBER_FLAG_KEY);
+          localStorage.removeItem(REMEMBER_USER_KEY);
+        }
+      } else {
+        localStorage.removeItem("khanghyroblox_session_user");
+        const remFlag = localStorage.getItem(REMEMBER_FLAG_KEY) === "1";
+        const remUser = localStorage.getItem(REMEMBER_USER_KEY) || "";
+        if ($("chkRememberLogin")) $("chkRememberLogin").checked = remFlag;
+        if ($("loginUser")) $("loginUser").value = remFlag ? remUser : "";
+      }
+
       $("userDropdown")?.classList.remove("open");
       updateUserUI();
       updateVietQR();
@@ -1841,13 +1940,16 @@
       }
       if ($("formRegister")) {
         $("formRegister").style.display = isLogin ? "none" : "block";
-        if (!isLogin) triggerMorph($("formRegister"), "morph-sub-enter");
+        if (!isLogin) {
+          triggerMorph($("formRegister"), "morph-sub-enter");
+          updatePasswordRulesUI($("regPass")?.value || "", "reg");
+        }
       }
       if ($("authModalTitle")) $("authModalTitle").textContent = isLogin ? "Đăng Nhập Hệ Thống" : "Đăng Ký Tài Khoản Mới";
     }
 
     function handleLogout() {
-      setLoggedInUser(null);
+      setLoggedInUser(null, state.rememberLogin);
       $("drawerOverlay")?.classList.remove("open");
       switchView("home");
       showToast("Đã đăng xuất!");
@@ -1859,13 +1961,21 @@
       fetchLiveMetrics();
       updateVietQR();
 
+      const remFlag = localStorage.getItem(REMEMBER_FLAG_KEY) === "1";
+      const remUser = localStorage.getItem(REMEMBER_USER_KEY) || "";
+      state.rememberLogin = remFlag || !localStorage.getItem(REMEMBER_FLAG_KEY);
+      if ($("chkRememberLogin")) $("chkRememberLogin").checked = state.rememberLogin;
+      if (remFlag && remUser && $("loginUser")) $("loginUser").value = remUser;
+
       const savedUsername = localStorage.getItem("khanghyroblox_session_user");
       if (savedUsername) {
         const found = getUsersStore().find(u => u.username.toLowerCase() === savedUsername.toLowerCase());
-        if (found) setLoggedInUser(found);
+        if (found) setLoggedInUser(found, state.rememberLogin);
       }
       renderRecentRbxList();
       renderOrders();
+      updatePasswordRulesUI($("regPass")?.value || "", "reg");
+      updatePasswordRulesUI($("newPass")?.value || "", "cp");
 
       setInterval(fetchLiveMetrics, 10000);
       setInterval(() => { if (state.currentUser) syncFromCloud(); }, 5000);
@@ -1880,6 +1990,20 @@
         const name = state.scannedRbx?.name || $("rbxUsername")?.value.trim();
         if (!name) return showToast("Vui lòng nhập Username Roblox trước!");
         scanRobloxAccount(name);
+      });
+
+      $("regPass")?.addEventListener("input", e => updatePasswordRulesUI(e.target.value, "reg"));
+      $("newPass")?.addEventListener("input", e => updatePasswordRulesUI(e.target.value, "cp"));
+
+      $("chkRememberLogin")?.addEventListener("change", e => {
+        state.rememberLogin = Boolean(e.target.checked);
+        if (!state.rememberLogin) {
+          localStorage.removeItem(REMEMBER_FLAG_KEY);
+          localStorage.removeItem(REMEMBER_USER_KEY);
+        } else if (state.currentUser?.username) {
+          localStorage.setItem(REMEMBER_FLAG_KEY, "1");
+          localStorage.setItem(REMEMBER_USER_KEY, state.currentUser.username);
+        }
       });
 
       $("btnSearchGiftGame")?.addEventListener("click", searchGiftGame);
@@ -2100,7 +2224,10 @@
         const password = $("regPass").value;
         const confirmPassword = $("regConfirmPass").value;
         if (username.length < 4) return showToast("Tên tài khoản phải từ 4 ký tự!");
-        if (password.length < 6) return showToast("Mật khẩu phải từ 6 ký tự!");
+        if (!checkPasswordStrength(password).valid) {
+          updatePasswordRulesUI(password, "reg");
+          return showToast("❌ Mật khẩu chưa đủ mạnh (cần >= 8 ký tự, chữ HOA, thường, số và ký tự đặc biệt)!");
+        }
         if (password !== confirmPassword) return showToast("❌ Mật khẩu xác nhận không khớp!");
 
         const users = getUsersStore();
@@ -2115,8 +2242,9 @@
         const newUser = { username, passwordHash, balance: 0 };
         users.push(newUser);
         saveUsersStore(users);
-        setLoggedInUser(newUser);
+        setLoggedInUser(newUser, true);
         $("formRegister").reset();
+        updatePasswordRulesUI("", "reg");
         $("authOverlay")?.classList.remove("open");
         showToast("✅ Đăng ký thành công!");
       });
@@ -2125,13 +2253,14 @@
         e.preventDefault();
         const username = $("loginUser").value.trim();
         const password = $("loginPass").value;
+        const remember = Boolean($("chkRememberLogin")?.checked);
         const passwordHash = await sha256(password);
         const found = getUsersStore().find(
           u => u.username.toLowerCase() === username.toLowerCase() && u.passwordHash === passwordHash
         );
         if (!found) return showToast("❌ Sai tên tài khoản hoặc mật khẩu!");
-        setLoggedInUser(found);
-        $("formLogin").reset();
+        setLoggedInUser(found, remember);
+        if ($("loginPass")) $("loginPass").value = "";
         $("authOverlay")?.classList.remove("open");
         showToast(`🎀 Xin chào ${found.username}!`);
       });
@@ -2140,12 +2269,18 @@
         e.preventDefault();
         if (!state.currentUser) return showToast("Vui lòng đăng nhập trước!");
         const oldHash = await sha256($("oldPass").value);
+        const nextPass = $("newPass").value;
+        if (!checkPasswordStrength(nextPass).valid) {
+          updatePasswordRulesUI(nextPass, "cp");
+          return showToast("❌ Mật khẩu mới chưa đủ mạnh (cần >= 8 ký tự, chữ HOA, thường, số và ký tự đặc biệt)!");
+        }
         const users = getUsersStore();
         const idx = users.findIndex(u => u.username === state.currentUser.username);
         if (idx === -1 || users[idx].passwordHash !== oldHash) return showToast("❌ Mật khẩu hiện tại không đúng!");
-        users[idx].passwordHash = await sha256($("newPass").value);
+        users[idx].passwordHash = await sha256(nextPass);
         saveUsersStore(users);
         $("formChangePass").reset();
+        updatePasswordRulesUI("", "cp");
         showToast("✅ Đổi mật khẩu thành công!");
       });
 
