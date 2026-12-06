@@ -89,6 +89,7 @@
       padding: 10px 15px; border-radius: 12px; border: none; background: var(--primary);
       color: #fff; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
   </style>
 </head>
@@ -142,7 +143,6 @@
   <script>
     const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
-    const ADMIN_PIN = "220410";
 
     let allMessages = [];
     let selectedThreadId = null;
@@ -259,14 +259,39 @@
       $("adminMessagesBox").scrollTop = $("adminMessagesBox").scrollHeight;
     }
 
-    $("pinForm").addEventListener("submit", e => {
+    $("pinForm").addEventListener("submit", async e => {
       e.preventDefault();
-      if ($("pinInput").value.trim() === ADMIN_PIN) {
-        $("pinGate").style.display = "none";
-        fetchAllThreads();
-        setInterval(fetchAllThreads, 3500);
-      } else {
-        alert("Sai mã PIN Admin!");
+      const pinVal = $("pinInput").value.trim();
+      if (!pinVal) return;
+
+      const submitBtn = e.target.querySelector("button[type='submit']");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang kiểm tra...";
+      }
+
+      try {
+        const res = await fetch("/api/admin-auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: pinVal })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok) {
+          $("pinGate").style.display = "none";
+          fetchAllThreads();
+          setInterval(fetchAllThreads, 3500);
+        } else {
+          alert(data.error || "Sai mã PIN Admin!");
+        }
+      } catch {
+        alert("Lỗi kết nối máy chủ xác thực!");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Mở Bảng Chat";
+        }
       }
     });
 
