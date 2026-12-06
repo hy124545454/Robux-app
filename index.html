@@ -182,39 +182,76 @@
     }
     .form-input:focus { border-color: var(--primary); }
 
-    .rbx-result { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display: none; }
+    .rbx-result { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); display: none; }
     .rbx-result.show { display: block; }
-    .rbx-header { display: flex; align-items: center; gap: 12px; }
-    .rbx-avatar { width: 58px; height: 58px; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary); object-fit: cover; }
+    .rbx-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .rbx-avatar { width: 58px; height: 58px; border-radius: 14px; background: var(--surface); border: 2px solid var(--primary); object-fit: cover; flex-shrink: 0; }
+    .rbx-check-circle {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(52, 211, 153, 0.2); border: 1px solid var(--accent);
+      color: var(--accent); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; flex-shrink: 0;
+    }
+
+    .rbx-meta-list {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px; font-size: 12px;
+    }
+    .rbx-meta-key { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; color: var(--muted); text-transform: uppercase; }
+    .rbx-meta-val { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 1px; }
+
+    .recent-rbx-wrap {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .recent-rbx-list {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .recent-rbx-chip {
+      padding: 5px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .recent-rbx-chip:hover, .recent-rbx-chip.active {
+      border-color: var(--primary); color: var(--primary-2); background: rgba(255, 105, 180, 0.14);
+    }
 
     .tax-guide-box {
-      margin-top: 12px; padding: 12px; border-radius: 14px;
-      background: rgba(251, 191, 36, 0.1); border: 1px dashed var(--warning);
+      margin-top: 12px; padding: 12px; border-radius: 16px;
+      background: var(--surface-2); border: 1px solid var(--border);
       display: none;
     }
     .tax-guide-box.show { display: block; }
 
-    .gp-detected-card {
-      padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
-      font-size: 12px; line-height: 1.45;
+    .tax-notice-banner {
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
+      background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45);
+      font-size: 12px; line-height: 1.5; color: var(--text);
     }
-    .gp-detected-card.matched {
-      background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent);
+
+    .gp-card-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .gp-item-card {
+      padding: 13px 14px; border-radius: 14px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      cursor: pointer; transition: border-color 0.15s, transform 0.12s, background 0.15s;
     }
-    .gp-detected-card.missing {
-      background: rgba(251, 113, 133, 0.12); border: 1px solid var(--danger);
+    .gp-item-card:active { transform: scale(0.99); }
+    .gp-item-card.active {
+      border-color: var(--primary);
+      background: rgba(255, 105, 180, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 105, 180, 0.22);
     }
-    .gp-chip-list {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    .gp-item-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .gp-pass-pill {
+      display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 8px;
+      background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(192, 132, 252, 0.45);
+      color: var(--text); font-size: 12px; font-weight: 800;
     }
-    .gp-chip {
-      padding: 6px 10px; border-radius: 9px; font-size: 11px; font-weight: 700;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      cursor: pointer;
+    .gp-item-footer {
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px;
     }
-    .gp-chip.active {
-      border-color: var(--accent); background: rgba(16, 185, 129, 0.22); color: var(--accent);
-    }
+    .gp-net-label { color: var(--muted); font-weight: 600; }
+    .gp-vnd-price { font-weight: 800; color: var(--text); font-size: 13px; }
 
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--accent); }
@@ -396,20 +433,15 @@
           <span class="section-dot"></span>
           <span>Nhập Username</span>
         </div>
-        <div class="section-sub">Tự động quét thông tin & danh sách Gamepass của tài khoản</div>
+        <div class="section-sub">Xác minh tài khoản Roblox & quét Gamepass sẵn có</div>
 
         <div class="form-group">
           <label class="form-label">Username Roblox</label>
           <div style="display:flex; gap:8px;">
             <input type="text" id="rbxUsername" class="form-input" placeholder="VD: MiniKangKK2204..." />
             <button class="icon-btn" id="btnScanRbx" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
-              Quét Acc
+              🔍 Tìm
             </button>
-          </div>
-          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-            <button class="icon-btn" style="font-size:11px; padding:4px 8px;" data-quickuser="Builderman">Thử: Builderman</button>
-            <button class="icon-btn" style="font-size:11px; padding:4px 8px;" data-quickuser="Shedletsky">Thử: Shedletsky</button>
-            <button class="icon-btn" style="font-size:11px; padding:4px 8px;" data-quickuser="Linkmon99">Thử: Linkmon99</button>
           </div>
         </div>
 
@@ -417,27 +449,46 @@
 
         <div id="rbxResultBox" class="rbx-result">
           <div class="rbx-header">
-            <img id="rbxAvatar" class="rbx-avatar" src="" alt="Avatar" />
-            <div style="flex:1; min-width:0;">
-              <div style="font-weight:800; font-size:15px;" id="rbxDisplayName">—</div>
-              <div style="font-size:12px; color:var(--muted);" id="rbxHandle">@username</div>
-              <div style="font-size:12px; margin-top:3px;">
-                ID: <strong id="rbxUserId">—</strong>
-                <a id="rbxProfileLink" href="#" target="_blank" style="color:var(--primary); margin-left:6px; text-decoration:none;">Xem Profile ↗</a>
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <img id="rbxAvatar" class="rbx-avatar" src="" alt="Avatar" />
+              <div style="min-width:0;">
+                <div style="font-weight:800; font-size:15px; word-break:break-word;" id="rbxDisplayName">—</div>
+                <div style="font-size:12px; color:var(--muted);" id="rbxHandle">@username</div>
+                <a id="rbxProfileLink" href="#" target="_blank" style="display:inline-block; font-size:11px; color:var(--primary); margin-top:3px; text-decoration:none;">Xem Profile ↗</a>
               </div>
+            </div>
+            <span class="rbx-check-circle" id="rbxStatusIcon">✓</span>
+          </div>
+
+          <div class="rbx-meta-list">
+            <div>
+              <div class="rbx-meta-key">ID ROBLOX</div>
+              <div class="rbx-meta-val" id="rbxUserId">—</div>
+            </div>
+            <div>
+              <div class="rbx-meta-key">TÊN HIỂN THỊ</div>
+              <div class="rbx-meta-val" id="rbxNickname">—</div>
+            </div>
+            <div>
+              <div class="rbx-meta-key">TÌM THẤY GAMEPASS</div>
+              <div class="rbx-meta-val" id="rbxPassCount">0</div>
+            </div>
+            <div style="font-size:11px; color:var(--muted);">
+              Ngày tạo: <strong id="rbxCreated">—</strong> • Followers: <strong id="rbxFollowers">—</strong>
             </div>
           </div>
 
-          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div>Ngày tạo: <strong id="rbxCreated">—</strong></div>
-            <div>Followers: <strong id="rbxFollowers">—</strong></div>
-            <div style="grid-column:1/-1;" id="rbxAgeCheckBadge"></div>
-          </div>
-
-          <label id="confirm16Wrap" style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:12px; cursor:pointer;">
+          <label id="confirm16Wrap" style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; cursor:pointer;">
             <input type="checkbox" id="chkVerify16" style="margin-top:2px;" />
             <span>Tài khoản Roblox từ <strong>16 tuổi trở lên</strong> và đã xác minh tuổi theo quy định của Roblox để nhận Robux Plus.</span>
           </label>
+        </div>
+
+        <div class="recent-rbx-wrap">
+          <div class="rbx-meta-key" id="recentRbxTitle">TÀI KHOẢN GẦN ĐÂY</div>
+          <div id="recentRbxList" class="recent-rbx-list">
+            <span style="font-size:12px; color:var(--muted);">Chưa có tài khoản Roblox nào được lưu.</span>
+          </div>
         </div>
       </div>
 
@@ -448,7 +499,7 @@
         </div>
         <div class="section-sub" id="buyLimitHint">Nhập từ 10 đến 3.718 R$</div>
 
-        <div class="form-group">
+        <div id="plusAmountSection" class="form-group">
           <label class="form-label" id="robuxInputLabel">Số Robux muốn mua</label>
           <input type="number" id="customRobuxInput" class="form-input" value="100" min="10" max="3718" placeholder="Nhập số Robux muốn mua..." />
           <div class="quick-robux-grid">
@@ -461,26 +512,28 @@
           </div>
         </div>
 
+        <!-- KHU VỰC GAMEPASS 120H DẠNG THẺ GIỐNG MẪU -->
         <div id="gamepassSection" class="tax-guide-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <span style="font-size:12px; font-weight:700; color:var(--warning);">⚡ Giá Gamepass gợi ý (gồm 30% thuế):</span>
-            <button type="button" class="icon-btn" id="btnCopyPassPrice" style="font-size:11px; padding:4px 9px; border-color:var(--warning); color:var(--warning);">
-              Copy: <strong id="passPriceBadge">143</strong> R$
-            </button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div>
+              <div style="font-size:14px; font-weight:800;">🎮 Chọn Gamepass</div>
+              <div style="font-size:11px; color:var(--muted);">Bấm vào thẻ Gamepass sẵn có để chọn</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="icon-btn" id="btnRescanPass" style="font-size:11px; padding:6px 9px;">🔄 Quét lại</button>
+              <a href="https://create.roblox.com/dashboard/creations" target="_blank" class="icon-btn" style="font-size:11px; padding:6px 9px; text-decoration:none;">➕ Tạo Pass ↗</a>
+            </div>
           </div>
-          <div style="font-size:12px; color:var(--text); line-height:1.45; margin-bottom:10px;">
-            Để nhận đủ <strong id="netRobuxPreview">100 R$</strong> sau thuế 30%, giá Gamepass tương ứng là <strong style="color:var(--warning); font-size:14px;" id="grossPassPreview">143 R$</strong>.
+
+          <div class="tax-notice-banner">
+            <div>🛡️ Giới hạn mỗi đơn: <strong id="gpLimitText">10 R$ - 10.000 R$</strong>.</div>
+            <div>% Nhận sau thuế <strong>30%</strong> (ví dụ Gamepass 100 R$ nhận 70 R$).</div>
           </div>
 
           <div id="autoGamepassStatus"></div>
 
-          <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <button type="button" class="icon-btn" id="btnRescanPass" style="flex:1; font-size:12px;">🔄 Quét lại Gamepass</button>
-            <a href="https://create.roblox.com/dashboard/creations" target="_blank" class="icon-btn" style="flex:1; font-size:12px; text-decoration:none;">➕ Tạo Pass Roblox ↗</a>
-          </div>
-
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" style="color:var(--text);">Link Gamepass (chọn thẻ ở trên hoặc dán link trực tiếp) *</label>
+          <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+            <label class="form-label">Link Gamepass đã chọn (hoặc dán link trực tiếp) *</label>
             <input type="url" id="gamepassUrlInput" class="form-input" placeholder="VD: https://www.roblox.com/game-pass/123456789/..." />
           </div>
         </div>
@@ -710,9 +763,58 @@
       }
     };
 
-    function calcGamepassPriceWithTax(netRobux) {
-      const clean = Math.max(0, Math.floor(Number(netRobux) || 0));
-      return clean > 0 ? Math.ceil(clean / 0.7) : 0;
+    function getRecentRbxKey() {
+      const scope = state.currentUser?.username
+        ? `user_${String(state.currentUser.username).toLowerCase()}`
+        : "guest";
+      return `khanghyroblox_recent_rbx_${scope}`;
+    }
+
+    function getRecentRbxList() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getRecentRbxKey()) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentRbxName(rbxName) {
+      const clean = String(rbxName || "").trim();
+      if (!clean) return;
+      const current = getRecentRbxList().filter((item) => item.toLowerCase() !== clean.toLowerCase());
+      current.unshift(clean);
+      localStorage.setItem(getRecentRbxKey(), JSON.stringify(current.slice(0, 8)));
+      renderRecentRbxList();
+    }
+
+    function renderRecentRbxList() {
+      const container = document.getElementById("recentRbxList");
+      const titleEl = document.getElementById("recentRbxTitle");
+      if (!container) return;
+
+      if (titleEl) {
+        titleEl.textContent = state.currentUser?.username
+          ? `TÀI KHOẢN GẦN ĐÂY (${state.currentUser.username})`
+          : "TÀI KHOẢN GẦN ĐÂY";
+      }
+
+      const list = getRecentRbxList();
+      if (!list.length) {
+        container.innerHTML = `<span style="font-size:12px; color:var(--muted);">Chưa có tài khoản Roblox nào được lưu.</span>`;
+        return;
+      }
+
+      const activeName = String(state.scannedRbx?.name || "").toLowerCase();
+      container.innerHTML = list.map((name) => {
+        const isAct = activeName === name.toLowerCase();
+        return `<button type="button" class="recent-rbx-chip ${isAct ? "active" : ""}" data-quickuser="${escapeHtml(name)}">👤 ${escapeHtml(name)}</button>`;
+      }).join("");
+    }
+
+    function calcNetRobuxAfterTax(grossPassPrice) {
+      const clean = Math.max(0, Math.floor(Number(grossPassPrice) || 0));
+      return Math.floor(clean * 0.7);
     }
 
     function getActivePricing() {
@@ -721,7 +823,7 @@
           label: "Rate đang chọn (Robux 120h)",
           rate: state.live.rate120h,
           price: state.live.price120h,
-          note: "Gamepass • Cộng 30% thuế Roblox"
+          note: "Gamepass • Trừ 30% thuế Roblox"
         };
       }
       return {
@@ -740,26 +842,25 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderMatchedGamepassUI() {
+    function renderGamepassCards() {
       const statusBox = document.getElementById("autoGamepassStatus");
       const urlInput = document.getElementById("gamepassUrlInput");
       if (!statusBox || state.service !== "120h") return;
 
       if (!state.scannedRbx) {
         statusBox.innerHTML = `
-          <div class="gp-detected-card missing">
-            ⚠️ Hãy nhập Username và bấm <strong>Quét Acc</strong> ở trên để lấy danh sách Gamepass của bạn.
+          <div style="padding:12px; border-radius:12px; background:var(--surface); border:1px solid var(--border); font-size:12px; color:var(--muted);">
+            ⚠️ Nhập Username Roblox và bấm <strong>Tìm</strong> ở trên để quét danh sách Gamepass của bạn.
           </div>
         `;
         return;
       }
 
       const passes = Array.isArray(state.scannedRbx.gamepasses) ? state.scannedRbx.gamepasses : [];
-
       if (!passes.length) {
         statusBox.innerHTML = `
-          <div class="gp-detected-card missing">
-            ❌ Không tìm thấy Gamepass công khai nào trên acc <strong>${escapeHtml(state.scannedRbx.name)}</strong> (hãy chắc chắn Game chứa pass đang bật <strong>Public</strong>) hoặc dán link Gamepass trực tiếp vào ô bên dưới.
+          <div style="padding:12px; border-radius:12px; background:rgba(251, 113, 133, 0.12); border:1px solid var(--danger); font-size:12px; line-height:1.45;">
+            ❌ Không tìm thấy Gamepass công khai nào trên acc <strong>${escapeHtml(state.scannedRbx.name)}</strong>. Hãy đảm bảo Experience chứa pass đang mở <strong>Public</strong> hoặc dán link Gamepass trực tiếp vào ô bên dưới.
           </div>
         `;
         return;
@@ -767,18 +868,34 @@
 
       if (!urlInput.value.trim()) {
         urlInput.value = passes[0].url;
+        const firstNet = passes[0].price !== null ? calcNetRobuxAfterTax(passes[0].price) : state.robuxAmount;
+        if (firstNet > 0) {
+          document.getElementById("customRobuxInput").value = firstNet;
+          state.robuxAmount = firstNet;
+        }
       }
 
+      const pricing = getActivePricing();
       statusBox.innerHTML = `
-        <div class="gp-detected-card matched">
-          ✅ <strong>Tìm thấy ${passes.length} Gamepass trên acc ${escapeHtml(state.scannedRbx.name)}</strong> (bấm chọn 1 pass bên dưới):
-          <div class="gp-chip-list">
-            ${passes.map((gp) => {
-              const isSelected = urlInput.value.trim() === gp.url;
-              const priceLabel = gp.price !== null ? `${gp.price} R$` : "Chưa đặt giá";
-              return `<button type="button" class="gp-chip ${isSelected ? "active" : ""}" data-select-gp-url="${escapeHtml(gp.url)}">🎟️ ${escapeHtml(gp.name)} (${priceLabel})</button>`;
-            }).join("")}
-          </div>
+        <div class="gp-card-list">
+          ${passes.map((gp) => {
+            const isSelected = urlInput.value.trim() === gp.url;
+            const grossRobux = gp.price !== null ? Number(gp.price) : 0;
+            const netRobux = grossRobux > 0 ? calcNetRobuxAfterTax(grossRobux) : Math.max(10, state.robuxAmount);
+            const vndAmount = netRobux * pricing.price;
+            const passBadgeText = grossRobux > 0 ? `${grossRobux.toLocaleString("vi-VN")} R$` : "Chưa đặt giá";
+
+            return `
+              <div class="gp-item-card ${isSelected ? "active" : ""}" data-select-gp-url="${escapeHtml(gp.url)}" data-gp-net="${netRobux}">
+                <div class="gp-item-title">${escapeHtml(gp.name)}</div>
+                <span class="gp-pass-pill">${passBadgeText}</span>
+                <div class="gp-item-footer">
+                  <span class="gp-net-label">Nhận ${netRobux.toLocaleString("vi-VN")} R$</span>
+                  <span class="gp-vnd-price">${formatVND(vndAmount)}</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
         </div>
       `;
     }
@@ -849,15 +966,17 @@
       document.getElementById("statPricePerRbx").textContent = `${Number(pricing.price).toLocaleString("vi-VN")} đ / R$ • ${pricing.note}`;
       document.getElementById("statOrderLimit").textContent = `${minOrder} - ${Number(maxAllowed).toLocaleString("vi-VN")} R$`;
       document.getElementById("buyLimitHint").textContent = `Nhập từ ${minOrder} đến ${Number(maxAllowed).toLocaleString("vi-VN")} R$`;
+      document.getElementById("gpLimitText").textContent = `${minOrder} R$ - ${Number(maxAllowed).toLocaleString("vi-VN")} R$`;
 
       document.getElementById("buyBoxTitle").textContent = is120h
-        ? "Số Robux Thực Nhận (120h)"
+        ? "Gói Gamepass 120h"
         : "Số Robux Cần Mua (Plus)";
       document.getElementById("robuxInputLabel").textContent = is120h
-        ? "Số Robux thực nhận sau thuế 30%"
+        ? "Số Robux thực nhận (120h)"
         : "Số Robux muốn mua";
 
       document.getElementById("confirm16Wrap").style.display = is120h ? "none" : "flex";
+      document.getElementById("plusAmountSection").style.display = is120h ? "none" : "block";
       document.getElementById("gamepassSection").classList.toggle("show", is120h);
 
       const input = document.getElementById("customRobuxInput");
@@ -876,11 +995,7 @@
       document.getElementById("checkoutTotal").textContent = formatVND(total);
 
       if (state.service === "120h") {
-        const passPrice = calcGamepassPriceWithTax(rbx);
-        document.getElementById("netRobuxPreview").textContent = `${rbx.toLocaleString("vi-VN")} R$`;
-        document.getElementById("grossPassPreview").textContent = `${passPrice.toLocaleString("vi-VN")} R$`;
-        document.getElementById("passPriceBadge").textContent = String(passPrice);
-        renderMatchedGamepassUI();
+        renderGamepassCards();
       }
     }
 
@@ -1061,7 +1176,7 @@
           <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>+${formatVND(item.amount)} (VietQR)</strong>
-              <span class="badge ${isDone ? "badge-ok" : "badge-warn"}">${item.status}</span>
+              <span class="badge ${isDone ? "badge-ok" : "badge-warn"}">${escapeHtml(item.status)}</span>
             </div>
             <div style="font-size:11px; color:var(--muted); margin-top:4px;">Nội dung: ${escapeHtml(item.detail)}</div>
           </div>
@@ -1169,6 +1284,7 @@
       document.getElementById("userDropdown").classList.remove("open");
       updateUserUI();
       updateVietQR();
+      renderRecentRbxList();
       renderOrders();
       if (user) syncFromCloud();
     }
@@ -1249,30 +1365,41 @@
           : "0";
 
         const gamepasses = Array.isArray(data.gamepasses) ? data.gamepasses : [];
+        const resolvedName = data.name || username;
 
         state.scannedRbx = {
           id: data.id,
-          name: data.name,
-          displayName: data.displayName || data.name,
+          name: resolvedName,
+          displayName: data.displayName || resolvedName,
           avatarUrl: data.avatarUrl || "",
           isBanned: Boolean(data.isBanned),
           gamepasses
         };
 
+        saveRecentRbxName(resolvedName);
+
         document.getElementById("rbxAvatar").src = state.scannedRbx.avatarUrl;
-        document.getElementById("rbxDisplayName").textContent = state.scannedRbx.displayName;
-        document.getElementById("rbxHandle").textContent = `@${state.scannedRbx.name}`;
+        document.getElementById("rbxDisplayName").textContent = resolvedName;
+        document.getElementById("rbxHandle").textContent = `@${resolvedName}`;
         document.getElementById("rbxUserId").textContent = state.scannedRbx.id;
+        document.getElementById("rbxNickname").textContent = state.scannedRbx.displayName;
+        document.getElementById("rbxPassCount").textContent = String(gamepasses.length);
         document.getElementById("rbxProfileLink").href = `https://www.roblox.com/users/${state.scannedRbx.id}/profile`;
         document.getElementById("rbxCreated").textContent = createdDate
           ? `${createdDate.toLocaleDateString("vi-VN")} (~${yearsOld} năm)`
           : "N/A";
         document.getElementById("rbxFollowers").textContent = Number(data?.followers || 0).toLocaleString("vi-VN");
 
-        const ageBadge = document.getElementById("rbxAgeCheckBadge");
-        ageBadge.innerHTML = state.scannedRbx.isBanned
-          ? `<span class="badge badge-err">⚠️ Tài khoản đang bị khóa (Banned)</span>`
-          : `<span class="badge badge-ok">✓ Hợp lệ • Tìm thấy ${gamepasses.length} Gamepass trên acc</span>`;
+        const iconEl = document.getElementById("rbxStatusIcon");
+        if (state.scannedRbx.isBanned) {
+          iconEl.textContent = "!";
+          iconEl.style.color = "var(--danger)";
+          iconEl.style.borderColor = "var(--danger)";
+        } else {
+          iconEl.textContent = "✓";
+          iconEl.style.color = "var(--accent)";
+          iconEl.style.borderColor = "var(--accent)";
+        }
 
         statusEl.textContent = "";
         resultBox.classList.add("show");
@@ -1295,10 +1422,6 @@
       }
       list.innerHTML = myOrders.map(o => {
         const code = o.orderCode || `KH-${String(o.id).slice(-6)}`;
-        const passPrice = o.service === "120h" ? calcGamepassPriceWithTax(o.robux) : 0;
-        const passInfo = o.service === "120h"
-          ? `<div style="font-size:11px; color:var(--warning); margin-top:3px;">Gamepass gợi ý: <strong>${passPrice} R$</strong> (nhận ${o.robux} R$)</div>`
-          : "";
         return `
           <div style="padding:10px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed var(--border);">
@@ -1310,7 +1433,6 @@
               <span class="badge ${o.status === "Hoàn thành" ? "badge-ok" : "badge-warn"}">${escapeHtml(o.status)}</span>
             </div>
             <div style="font-size:12px; margin-top:4px;">Nhận: <strong>${escapeHtml(o.rbxName)}</strong> (ID: ${escapeHtml(o.rbxId)})</div>
-            ${passInfo}
             <div style="font-size:11px; color:var(--muted); margin-top:2px;">Giá: ${formatVND(o.price)}</div>
           </div>
         `;
@@ -1347,11 +1469,7 @@
 
     document.getElementById("customRobuxInput").addEventListener("input", recalcCheckout);
 
-    document.getElementById("btnCopyPassPrice").addEventListener("click", () => {
-      const passPrice = calcGamepassPriceWithTax(state.robuxAmount);
-      navigator.clipboard?.writeText(String(passPrice));
-      showToast(`📋 Đã copy giá Gamepass gợi ý: ${passPrice} R$`);
-    });
+    document.getElementById("gamepassUrlInput").addEventListener("input", renderGamepassCards);
 
     document.getElementById("btnRescanPass").addEventListener("click", () => {
       const currentName = state.scannedRbx?.name || document.getElementById("rbxUsername").value.trim();
@@ -1409,12 +1527,14 @@
         document.getElementById("userDropdown").classList.remove("open");
       }
 
-      const selectGpBtn = e.target.closest("[data-select-gp-url]");
-      if (selectGpBtn) {
-        const gpUrl = selectGpBtn.getAttribute("data-select-gp-url");
+      const selectGpCard = e.target.closest("[data-select-gp-url]");
+      if (selectGpCard) {
+        const gpUrl = selectGpCard.getAttribute("data-select-gp-url");
+        const gpNet = Number(selectGpCard.getAttribute("data-gp-net")) || state.robuxAmount;
         document.getElementById("gamepassUrlInput").value = gpUrl;
+        document.getElementById("customRobuxInput").value = gpNet;
         recalcCheckout();
-        showToast("✅ Đã chọn Gamepass!");
+        showToast(`✅ Đã chọn Gamepass (Nhận ${gpNet.toLocaleString("vi-VN")} R$)`);
         return;
       }
 
@@ -1511,7 +1631,7 @@
       }
       if (is120h) {
         if (!gamepassUrl) {
-          return showToast("Vui lòng chọn Gamepass hoặc dán Link Gamepass!");
+          return showToast("Vui lòng chọn thẻ Gamepass hoặc dán Link Gamepass!");
         }
         if (!/^https?:\/\/(www\.)?roblox\.com\/(game-pass|catalog)\//i.test(gamepassUrl)) {
           return showToast("❌ Link Gamepass không đúng định dạng roblox.com/game-pass/...");
@@ -1610,6 +1730,7 @@
         const found = getUsersStore().find(u => u.username.toLowerCase() === savedUsername.toLowerCase());
         if (found) setLoggedInUser(found);
       }
+      renderRecentRbxList();
       renderOrders();
     })();
   </script>
