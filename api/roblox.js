@@ -1,3 +1,4 @@
+// api/roblox.js
 export default async function handler(req, res) {
   const username = String(req.query.username || "").trim();
   if (!username) {
@@ -5,12 +6,13 @@ export default async function handler(req, res) {
   }
 
   const headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-    "Accept": "application/json"
+    "User-Agent":
+      process.env.ROBLOX_USER_AGENT ||
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    Accept: "application/json"
   };
 
   try {
-    // 1. Lấy userId từ username
     const userRes = await fetch("https://users.roblox.com/v1/usernames/users", {
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },
@@ -25,13 +27,19 @@ export default async function handler(req, res) {
 
     const userId = user.id;
 
-    // 2. Lấy profile, avatar, followers và danh sách game (cả Public lẫn Private)
     const [detailRes, avatarRes, followersRes, gamesAllRes, gamesPubRes] = await Promise.all([
       fetch(`https://users.roblox.com/v1/users/${userId}`, { headers }),
-      fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=true`, { headers }),
+      fetch(
+        `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=true`,
+        { headers }
+      ),
       fetch(`https://friends.roblox.com/v1/users/${userId}/followers/count`, { headers }),
-      fetch(`https://games.roblox.com/v2/users/${userId}/games?accessFilter=All&limit=50`, { headers }),
-      fetch(`https://games.roblox.com/v2/users/${userId}/games?accessFilter=Public&limit=50`, { headers })
+      fetch(`https://games.roblox.com/v2/users/${userId}/games?accessFilter=All&limit=50`, {
+        headers
+      }),
+      fetch(`https://games.roblox.com/v2/users/${userId}/games?accessFilter=Public&limit=50`, {
+        headers
+      })
     ]);
 
     const [detail, avatarData, followersData, gamesAllData, gamesPubData] = await Promise.all([
@@ -42,7 +50,6 @@ export default async function handler(req, res) {
       gamesPubRes.json().catch(() => ({ data: [] }))
     ]);
 
-    // Gộp danh sách Universe không trùng lặp
     const universeMap = new Map();
     for (const g of [...(gamesAllData?.data || []), ...(gamesPubData?.data || [])]) {
       if (g?.id) universeMap.set(g.id, g);
@@ -52,7 +59,6 @@ export default async function handler(req, res) {
     const gamepasses = [];
     const seenPassIds = new Set();
 
-    // 3. Quét TẤT CẢ Gamepass (không lọc giá) trong từng Universe
     await Promise.all(
       universes.slice(0, 15).map(async (g) => {
         const endpoints = [
@@ -86,7 +92,7 @@ export default async function handler(req, res) {
               });
             }
             if (list.length > 0) break;
-          } catch (e) {}
+          } catch {}
         }
       })
     );
@@ -102,7 +108,7 @@ export default async function handler(req, res) {
       universesCount: universes.length,
       gamepasses
     });
-  } catch (err) {
+  } catch {
     return res.status(500).json({ error: "Failed to fetch Roblox data" });
   }
 }
