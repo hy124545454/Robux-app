@@ -1,28 +1,60 @@
+const failedAttempts = new Map();
+const MAX_FAILS = 5;
+const LOCK_MS = 5 * 60 * 1000; // Khóa 5 phút nếu nhập sai PIN 5 lần
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  const expectedPin = String(process.env.ADMIN_CHAT_PIN || "0").trim();
+  const expectedPin = String(process.env.ADMIN_CHAT_PIN || "").trim();
+  if (!expectedPin) {
+    return res.status(500).json({
+      ok: false,
+      error: "Thiếu ADMIN_CHAT_PIN trên Vercel"
+    });
+  }
+
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown")
+    .split(",")[0]
+    .trim();
+
+  const record = failedAttempts.get(ip);
+  const now = Date.now();
+  if (record && record.lockedUntil && now < record.lockedUntil) {
+    return res.status(429).json({
+      ok: false,
+      error: "Nhập sai PIN quá nhiều lần, thử lại sau ít phút"
+    });
+  }
+
   const { pin, action, threadId, message } = req.body || {};
 
   if (!pin || String(pin).trim() !== expectedPin) {
+    const count = (record?.count || 0) + 1;
+    failedAttempts.set(ip, {
+      count,
+      lockedUntil: count >= MAX_FAILS ? now + LOCK_MS : 0
+    });
     return res.status(401).json({ ok: false, error: "Sai mã PIN Admin" });
   }
+
+  // Nhập đúng PIN -> xóa bộ đếm sai
+  failedAttempts.delete(ip);
 
   if (action === "verify_pin") {
     return res.status(200).json({ ok: true });
   }
 
-  const supabaseUrl = String(
-    process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co"
-  ).trim();
+  const supabaseUrl = String(process.env.SUPABASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
   const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-  if (!serviceKey) {
+  if (!supabaseUrl || !serviceKey) {
     return res.status(500).json({
       ok: false,
-      error: "Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel"
+      error: "Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY trên Vercel"
     });
   }
 
@@ -77,6 +109,14 @@ module.exports = async function handler(req, res) {
           error: "Thiếu threadId hoặc message"
         });
       }
+      if (cleanMsg.length > 2000) {
+        return res.status(400).json({
+          ok: false,
+          error: "Tin nhắn quá dài"
+        });
+      }
+
+      const senderName = String(process.env.ADMIN_DISPLAY_NAME || "Admin").trim();
 
       const sbRes = await fetch(`${supabaseUrl}/rest/v1/support_messages`, {
         method: "POST",
@@ -84,7 +124,7 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify({
           thread_id: cleanThread,
           sender_role: "admin",
-          sender_name: "Admin Khang Hy",
+          sender_name: senderName,
           message: cleanMsg
         })
       });
