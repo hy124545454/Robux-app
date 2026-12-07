@@ -1,47 +1,62 @@
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  const expectedKey = process.env.SEPAY_WEBHOOK_KEY || process.env.BANK_WEBHOOK_KEY;
+  const expectedKey = String(process.env.SEPAY_WEBHOOK_KEY || process.env.BANK_WEBHOOK_KEY || "").trim();
   if (expectedKey) {
     const authHeader = String(req.headers.authorization || "");
     const apiKeyHeader = String(req.headers["x-api-key"] || "");
-    const token = authHeader.replace(/^Bearer\s+/i, "").replace(/^Apikey\s+/i, "").trim() || apiKeyHeader.trim();
+    const token =
+      authHeader.replace(/^(Bearer|Apikey)\s+/i, "").trim() ||
+      apiKeyHeader.trim();
+
     if (token !== expectedKey) {
-      return res.status(401).json({ error: "Unauthorized webhook" });
+      return res.status(401).json({ ok: false, error: "Unauthorized webhook" });
     }
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co";
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = String(
+    process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co"
+  ).trim();
+  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
   if (!serviceKey) {
-    return res.status(500).json({ error: "Missing SUPABASE_SERVICE_ROLE_KEY" });
+    return res.status(500).json({ ok: false, error: "Missing SUPABASE_SERVICE_ROLE_KEY" });
   }
 
   const body = req.body || {};
 
-  // SePay: chỉ xử lý giao dịch tiền vào
   if (body.transferType && String(body.transferType).toLowerCase() !== "in") {
     return res.status(200).json({ ok: true, ignored: "not_incoming" });
   }
 
   const amount = Math.floor(Number(body.transferAmount ?? body.amount ?? 0));
-  const content = String(body.content ?? body.description ?? "");
-  const txRef = String(body.id ?? body.referenceCode ?? `${Date.now()}_${amount}`);
+  const content = String(body.content ?? body.description ?? "").trim();
+  const rawTxId = body.id ?? body.referenceCode ?? body.code;
+  const txRef = rawTxId ? String(rawTxId).trim() : `tx_${Date.now()}_${amount}`;
 
   if (amount < 1000) {
-    return res.status(200).json({ ok: false, reason: "amount_too_small" });
+    return res.status(200).json({ ok: false, reason: "amount_too_small", amount });
   }
 
-  // Tách username từ nội dung CK dạng "NAP <username>" hoặc "<username>"
-  const napMatch = content.match(/\bNAP[\s._-]*([a-zA-Z0-9_]{4,30})\b/i);
-  const fallbackMatch = content.match(/\b([a-zA-Z][a-zA-Z0-9_]{3,29})\b/);
-  const username = (napMatch?.[1] || fallbackMatch?.[1] || "").trim();
+  // Tìm cụm "NAP <username>" trước (hỗ trợ chữ, số, _, -, .)
+  const napMatch = content.match(/\bNAP[\s._:-]*([a-zA-Z0-9_.-]{3,30})\b/i);
+  let username = (napMatch?.[1] || "").trim();
 
+  // Nếu không có chữ NAP, thử tìm token hợp lệ (bỏ qua các từ khóa ngân hàng phổ biến)
   if (!username) {
-    return res.status(200).json({ ok: false, reason: "username_not_found", content });
+    const stopWords = new Set(["NAP", "CHUYEN", "TIEN", "MB", "VCB", "TCB", "ACB", "IBFT", "FT", "QR"]);
+    const tokens = content.match(/[a-zA-Z0-9_]{4,30}/g) || [];
+    username = tokens.find(t => !stopWords.has(t.toUpperCase()) && /[a-zA-Z]/.test(t)) || "";
+  }
+
+  if (!username || username.toUpperCase() === "KHACH") {
+    return res.status(200).json({
+      ok: false,
+      reason: "username_not_found_or_guest",
+      content
+    });
   }
 
   try {
@@ -49,8 +64,8 @@ export default async function handler(req, res) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": serviceKey,
-        "Authorization": `Bearer ${serviceKey}`
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`
       },
       body: JSON.stringify({
         p_username: username,
@@ -61,8 +76,23 @@ export default async function handler(req, res) {
     });
 
     const data = await rpcRes.json().catch(() => ({}));
-    return res.status(rpcRes.ok ? 200 : 500).json(data);
+    if (!rpcRes.ok) {
+      return res.status(500).json({
+        ok: false,
+        reason: "rpc_error",
+        status: rpcRes.status,
+        detail: data
+      });
+    }
+
+    return res.status(200).json({
+      ok: true,
+      username,
+      amount,
+      txRef,
+      result: data
+    });
   } catch (err) {
-    return res.status(500).json({ error: "RPC failed" });
+    return res.status(500).json({ ok: false, error: "RPC failed", message: err.message });
   }
 }
