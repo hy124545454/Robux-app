@@ -1,3 +1,4 @@
+// api/sync-stock.js
 export const config = {
   runtime: "nodejs"
 };
@@ -23,19 +24,17 @@ export default async function handler(req, res) {
   }
 
   const lunarToken = String(process.env.LUNAR_API_TOKEN || "").trim();
-  const lunarEndpoint = String(
-    process.env.LUNAR_STOCK_ENDPOINT || "https://lunarblx.com/api/stock"
-  ).trim();
-  const supabaseUrl = String(
-    process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co"
-  ).trim();
+  const lunarEndpoint = String(process.env.LUNAR_STOCK_ENDPOINT || "").trim();
+  const supabaseUrl = String(process.env.SUPABASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
   const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-  if (!lunarToken) {
-    return res.status(500).json({ error: "Thiếu biến môi trường LUNAR_API_TOKEN trên Vercel." });
-  }
-  if (!serviceKey) {
-    return res.status(500).json({ error: "Thiếu biến môi trường SUPABASE_SERVICE_ROLE_KEY trên Vercel." });
+  if (!lunarToken || !lunarEndpoint || !supabaseUrl || !serviceKey) {
+    return res.status(500).json({
+      error:
+        "Thiếu LUNAR_API_TOKEN, LUNAR_STOCK_ENDPOINT, SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY trên Vercel."
+    });
   }
 
   try {
@@ -43,7 +42,7 @@ export default async function handler(req, res) {
       method: "GET",
       headers: {
         Accept: "application/json",
-        "User-Agent": "Mozilla/5.0 (compatible; KhangHyStockSync/1.0)",
+        "User-Agent": process.env.STOCK_SYNC_USER_AGENT || "StockSync/1.0",
         "x-api-key": lunarToken,
         Authorization: `Bearer ${lunarToken}`
       }
@@ -101,7 +100,6 @@ export default async function handler(req, res) {
       patchPayload.rate_factor = parsedRate;
     }
 
-    // Cập nhật hàng cấu hình đang hoạt động trong store_config (ưu tiên id = 1 hoặc bản ghi đầu tiên)
     const patchRes = await fetch(`${supabaseUrl}/rest/v1/store_config?id=eq.1`, {
       method: "PATCH",
       headers: {
