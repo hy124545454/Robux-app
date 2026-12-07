@@ -660,7 +660,7 @@
       <button type="button" class="icon-btn" id="btnOpenDrawer">☰</button>
       <div class="brand">
         <img id="brandAvatarImg" class="brand-avatar" alt="Avatar Shop" />
-        <span>Khang Hy</span>
+        <span id="brandTitleText">Khang Hy</span>
         <span class="kitty-pill">🎀 Kitty</span>
       </div>
     </div>
@@ -754,7 +754,7 @@
               <div class="stat-icon">🧊</div>
               <div>
                 <div class="stat-label">Tổng Robux trong kho</div>
-                <div class="stat-value" id="statStockPublic">8.364 R$</div>
+                <div class="stat-value" id="statStockPublic">0 R$</div>
                 <div class="stat-sub">Stock public • Tự động cập nhật</div>
               </div>
             </div>
@@ -763,7 +763,7 @@
               <div class="stat-icon">📦</div>
               <div>
                 <div class="stat-label">Robux tối đa mỗi giao dịch</div>
-                <div class="stat-value" id="statMaxInstant">3.718 R$</div>
+                <div class="stat-value" id="statMaxInstant">0 R$</div>
                 <div class="stat-sub">Max instant</div>
               </div>
             </div>
@@ -772,8 +772,8 @@
               <div class="stat-icon">📶</div>
               <div>
                 <div class="stat-label" id="statRateLabel">Rate đang chọn (Robux Plus)</div>
-                <div class="stat-value" id="statRateFactor">7.9</div>
-                <div class="stat-sub" id="statPricePerRbx">262 đ / R$ • Không trừ thuế</div>
+                <div class="stat-value" id="statRateFactor">0</div>
+                <div class="stat-sub" id="statPricePerRbx">0 đ / R$ • Không trừ thuế</div>
               </div>
             </div>
 
@@ -781,7 +781,7 @@
               <div class="stat-icon">🎚️</div>
               <div>
                 <div class="stat-label">Giới hạn mỗi đơn</div>
-                <div class="stat-value" id="statOrderLimit">10 - 3.718 R$</div>
+                <div class="stat-value" id="statOrderLimit">0 - 0 R$</div>
                 <div class="stat-sub">Theo rate hiện tại</div>
               </div>
             </div>
@@ -801,7 +801,7 @@
             <div class="form-group">
               <label class="form-label">Username Roblox</label>
               <div style="display:flex; gap:8px;">
-                <input type="text" id="rbxUsername" class="form-input" placeholder="VD: MiniKangKK2204..." />
+                <input type="text" id="rbxUsername" class="form-input" placeholder="Nhập username Roblox..." />
                 <button type="button" class="icon-btn" id="btnScanRbx" style="background:var(--primary); color:#fff; border:none; white-space:nowrap;">
                   🔍 Tìm
                 </button>
@@ -860,11 +860,11 @@
               <span class="section-dot"></span>
               <span id="buyBoxTitle">Số Robux Cần Mua (Plus)</span>
             </div>
-            <div class="section-sub" id="buyLimitHint">Nhập từ 10 đến 3.718 R$</div>
+            <div class="section-sub" id="buyLimitHint">Nhập số lượng Robux</div>
 
             <div id="plusAmountSection" class="form-group">
               <label class="form-label" id="robuxInputLabel">Số Robux muốn mua</label>
-              <input type="number" id="customRobuxInput" class="form-input" value="100" min="10" max="3718" placeholder="Nhập số Robux muốn mua..." />
+              <input type="number" id="customRobuxInput" class="form-input" value="100" min="10" placeholder="Nhập số Robux muốn mua..." />
               <div class="quick-robux-grid">
                 <button type="button" class="icon-btn" data-quickrbx="100">100 R$</button>
                 <button type="button" class="icon-btn" data-quickrbx="250">250 R$</button>
@@ -903,7 +903,7 @@
             <div style="margin-top:12px; padding:12px; border-radius:14px; background:var(--surface-2); display:flex; justify-content:space-between; align-items:center;">
               <div>
                 <div style="font-size:12px; color:var(--muted);">Tổng thanh toán</div>
-                <div style="font-size:18px; font-weight:800; color:var(--accent);" id="checkoutTotal">26.200đ</div>
+                <div style="font-size:18px; font-weight:800; color:var(--accent);" id="checkoutTotal">0 đ</div>
               </div>
               <button type="button" class="btn-primary" id="btnBuyNow" style="width:auto; padding:12px 22px;">Mua Ngay</button>
             </div>
@@ -934,7 +934,7 @@
                 <li>KHÔNG HỖ TRỢ GIFT GAME CÓ YÊU CẦU ĐIỀU KIỆN UNLOCK TRADE ĐỂ GIFT GAMEPASS VÌ RẤT MẤT THỜI GIAN.</li>
               </ol>
               <div style="padding-top:8px; border-top:1px dashed rgba(251, 191, 36, 0.45); font-size:11.5px; color:var(--muted);">
-                Quý khách hàng phải có ý thức tự giác tìm hiểu về game mà bản thân cần mua gamepass trước khi đưa ra quyết định mua hàng! Tìm hiểu xem game đó có hỗ trợ <strong>Gift Offline/Global</strong> (Gift thông qua tên tài khoản mà không cần online) hay game đó có cơ chế <strong>trade gamepass</strong> (Mua gamepass về kho rồi trade qua hệ thống trade trong game) hay không? Tìm hiểu game đó có yêu cầu gì để unlock trade hay không? Đây là cách để quý khách có được sự trải nghiệm tốt hơn, đôi bên đều có lợi.
+                Quý khách hàng phải có ý thức tự giác tìm hiểu về game mà bản thân cần mua gamepass trước khi đưa ra quyết định mua hàng!
               </div>
             </div>
 
@@ -1106,18 +1106,18 @@
           <div class="bank-detail-box">
             <div class="bank-row">
               <span style="color:var(--muted);">Ngân hàng</span>
-              <strong id="dispBankId">MB</strong>
+              <strong id="dispBankId">—</strong>
             </div>
             <div class="bank-row">
               <span style="color:var(--muted);">Số tài khoản</span>
               <div>
-                <strong id="dispBankAcc">04566002732468</strong>
+                <strong id="dispBankAcc">—</strong>
                 <button type="button" class="icon-btn" style="font-size:11px; padding:3px 7px; margin-left:4px;" id="btnCopyAcc">Copy</button>
               </div>
             </div>
             <div class="bank-row">
               <span style="color:var(--muted);">Chủ tài khoản</span>
-              <strong id="dispBankOwner">TRAN KHANG HY</strong>
+              <strong id="dispBankOwner">—</strong>
             </div>
             <div class="bank-row">
               <span style="color:var(--muted);">Nội dung CK</span>
@@ -1343,7 +1343,7 @@
       <div class="card">
         <div style="font-size:17px; font-weight:800; margin-bottom:4px;">📜 Chính Sách & Điều Khoản Sử Dụng</div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-          Áp dụng cho toàn bộ tài khoản và giao dịch tại <strong>Khang Hy Roblox</strong>.
+          Áp dụng cho toàn bộ tài khoản và giao dịch tại hệ thống.
         </div>
 
         <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
@@ -1351,77 +1351,23 @@
           <p style="color:var(--muted);">
             ● Khách hàng phải kiểm tra chính xác loại dịch vụ, số lượng, tên tài khoản, tên đăng nhập Roblox và các yêu cầu của đơn hàng trước khi đặt.<br/>
             ● Đơn hàng chỉ được tiếp nhận sau khi hệ thống ghi nhận thanh toán thành công.<br/>
-            ● Khách hàng có trách nhiệm cung cấp thông tin chính xác và đầy đủ. Shop không chịu trách nhiệm nếu đơn hàng xảy ra sai sót do thông tin khách hàng cung cấp không đúng.<br/>
-            ● Khách hàng cần theo dõi trạng thái đơn hàng tại phần lịch sử giao dịch trên Shop.
+            ● Khách hàng có trách nhiệm cung cấp thông tin chính xác và đầy đủ.
           </p>
         </div>
 
         <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
           <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 2. CHÍNH SÁCH TÀI KHOẢN CÀY THUÊ</div>
           <p style="color:var(--muted);">
-            ● Khách hàng phải cung cấp chính xác tên đăng nhập, mật khẩu, mã dự phòng và các thông tin xác minh cần thiết để Shop thực hiện dịch vụ.<br/>
-            ● Khách hàng có trách nhiệm phối hợp cung cấp mã dự phòng để Shop có thể đăng nhập và tiến hành dịch vụ.<br/>
-            ● Trong thời gian đơn ở trạng thái <strong style="color:var(--warning);">“Đang Xử Lý”</strong>, khách hàng <strong style="color:var(--danger);">KHÔNG ĐƯỢC TỰ Ý ĐĂNG NHẬP, ĐỔI MẬT KHẨU, ĐỔI EMAIL HOẶC THAY ĐỔI BẢO MẬT</strong>.<br/>
-            ● Nếu khách hàng làm gián đoạn quá trình thực hiện dịch vụ, Shop có quyền <strong style="color:var(--danger);">TẠM DỪNG HOẶC HỦY ĐƠN</strong> theo quy định của từng loại dịch vụ.<br/>
+            ● Trong thời gian đơn ở trạng thái <strong style="color:var(--warning);">“Đang Xử Lý”</strong>, khách hàng <strong style="color:var(--danger);">KHÔNG ĐƯỢC TỰ Ý ĐĂNG NHẬP, ĐỔI MẬT KHẨU HOẶC THAY ĐỔI BẢO MẬT</strong>.<br/>
             <span style="color:var(--accent); font-weight:700;">➜ Ngay khi đơn chuyển sang trạng thái “Hoàn Thành”, khách hàng bắt buộc phải kiểm tra tài khoản và ĐỔI MẬT KHẨU NGAY.</span>
           </p>
         </div>
 
-        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
+        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); font-size:12.5px; line-height:1.6;">
           <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 3. CHÍNH SÁCH THANH TOÁN VÀ HOÀN TIỀN</div>
           <p style="color:var(--muted);">
-            ● Khách hàng phải kiểm tra đúng số tiền, phương thức thanh toán, nội dung giao dịch và thông tin đơn hàng trước khi thanh toán.<br/>
-            ● Đơn hàng đã bắt đầu thực hiện <strong style="color:var(--danger);">KHÔNG ĐƯỢC TỰ Ý HỦY HOẶC YÊU CẦU HOÀN TIỀN</strong>, trừ trường hợp Shop không thể tiếp tục thực hiện dịch vụ do lỗi trực tiếp từ phía Shop.<br/>
-            ● Shop <strong style="color:var(--danger);">KHÔNG HOÀN TIỀN HOẶC BỒI THƯỜNG</strong> nếu khách hàng cung cấp sai Username, sai tài khoản, sai mật khẩu, sai mã dự phòng, sai vật phẩm hoặc sai máy chủ giao dịch.<br/>
-            ● Số dư đã nạp vào Shop <strong style="color:var(--danger);">KHÔNG ĐƯỢC QUY ĐỔI NGƯỢC THÀNH TIỀN MẶT</strong>, trừ trường hợp pháp luật bắt buộc hoặc Shop có thông báo chấp thuận riêng.
-          </p>
-        </div>
-
-        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
-          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 4. CHÍNH SÁCH MUA ROBUX VÀ GAMEPASS</div>
-          <p style="color:var(--muted);">
-            ● Khách hàng bắt buộc phải cung cấp đúng tên đăng nhập Roblox của tài khoản nhận.<br/>
-            ● Khách hàng phải kiểm tra đúng Gamepass, mức giá, số lượng, liên kết sản phẩm và tài khoản nhận trước khi đặt đơn.<br/>
-            ● Shop <strong style="color:var(--danger);">KHÔNG CHỊU TRÁCH NHIỆM</strong> nếu Robux hoặc Gamepass được chuyển nhầm do khách hàng cung cấp sai Username, sai liên kết hoặc sai thông tin sản phẩm.
-          </p>
-        </div>
-
-        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
-          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 5. CHÍNH SÁCH THỜI GIAN XỬ LÝ</div>
-          <p style="color:var(--muted);">
-            ● Thời gian hoàn thành được hiển thị tại từng sản phẩm là thời gian dự kiến.<br/>
-            ● Đơn hàng lớn, đơn cần gom số lượng hoặc đơn phụ thuộc vào tình trạng máy chủ có thể mất nhiều thời gian hơn dự kiến.<br/>
-            ● Thời gian xử lý có thể thay đổi do bảo trì game, lỗi máy chủ, cập nhật trò chơi hoặc các sự kiện nằm ngoài khả năng kiểm soát của Shop.<br/>
-            ● Nếu đơn hàng quá thời gian dự kiến, khách hàng vui lòng liên hệ kênh hỗ trợ chính thức trên <strong>Khang Hy Roblox</strong>.
-          </p>
-        </div>
-
-        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
-          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 6. CHÍNH SÁCH BÀN GIAO VÀ BẢO MẬT</div>
-          <p style="color:var(--muted);">
-            ● Sau khi đơn hoàn thành, khách hàng phải kiểm tra kết quả dịch vụ, đổi mật khẩu và đăng xuất khỏi tất cả phiên đăng nhập cũ.<br/>
-            ● Khách hàng nên kiểm tra lại email, số điện thoại, mã xác thực hai bước và toàn bộ cài đặt bảo mật.<br/>
-            ● Shop sẽ ngừng sử dụng thông tin đăng nhập sau khi bàn giao thành công.<br/>
-            ● Shop không chịu trách nhiệm đối với sự cố phát sinh sau thời điểm bàn giao nếu nguyên nhân không xuất phát từ lỗi trực tiếp hoặc hành vi cố ý của Shop.
-          </p>
-        </div>
-
-        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.6;">
-          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 7. CHÍNH SÁCH HỖ TRỢ VÀ KHIẾU NẠI</div>
-          <p style="color:var(--muted);">
-            ● Khi yêu cầu hỗ trợ, khách hàng phải cung cấp mã đơn hàng, tài khoản liên quan và bằng chứng giao dịch.<br/>
-            ● Khiếu nại phải được gửi qua kênh hỗ trợ chính thức được công bố trên <strong>Khang Hy Roblox</strong>.<br/>
-            ● Shop có quyền từ chối xử lý bằng chứng đã chỉnh sửa, thiếu thông tin hoặc không liên quan đến đơn hàng.<br/>
-            ● Khách hàng cần liên hệ Shop trong thời gian hợp lý kể từ khi phát hiện vấn đề để được kiểm tra và hỗ trợ.
-          </p>
-        </div>
-
-        <div style="padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); font-size:12.5px; line-height:1.6;">
-          <div style="font-weight:800; color:var(--primary-2); margin-bottom:4px;">▶ 8. CẬP NHẬT CHÍNH SÁCH</div>
-          <p style="color:var(--muted);">
-            ● Shop có quyền chỉnh sửa hoặc cập nhật Chính sách dịch vụ để phù hợp với hoạt động thực tế, quy định pháp luật và chính sách của nhà phát hành.<br/>
-            ● Phiên bản mới có hiệu lực từ thời điểm được công bố trên <strong>Khang Hy Roblox</strong>, trừ khi Shop có thông báo khác.<br/>
-            ● Khách hàng có trách nhiệm đọc lại chính sách hiện hành trước khi thực hiện mỗi giao dịch mới.
+            ● Đơn hàng đã bắt đầu thực hiện <strong style="color:var(--danger);">KHÔNG ĐƯỢC TỰ Ý HỦY HOẶC YÊU CẦU HOÀN TIỀN</strong>, trừ khi hệ thống không thể tiếp tục thực hiện.<br/>
+            ● Không hoàn tiền nếu khách hàng cung cấp sai Username, sai tài khoản, sai mật khẩu hoặc sai mã dự phòng.
           </p>
         </div>
       </div>
@@ -1431,7 +1377,7 @@
   <div id="drawerOverlay" class="overlay-layer">
     <aside class="drawer">
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
-        <strong>🎀 Khang Hy Roblox</strong>
+        <strong id="drawerBrandName">🎀 Store</strong>
         <button type="button" class="icon-btn" id="btnCloseDrawer">✕</button>
       </div>
 
@@ -1494,18 +1440,18 @@
       <form id="formRegister" style="display:none;">
         <div class="form-group">
           <label class="form-label">Tên tài khoản (từ 4 ký tự)</label>
-          <input type="text" id="regUser" class="form-input" placeholder="VD: khanghy2010" minlength="4" required />
+          <input type="text" id="regUser" class="form-input" placeholder="Nhập tên tài khoản..." minlength="4" required />
           <div id="regUserStatus" style="font-size:11.5px; margin-top:5px;"></div>
         </div>
         <div class="form-group">
           <label class="form-label">Mã khôi phục bảo mật (dùng khi quên mật khẩu) *</label>
-          <input type="text" id="regRecoveryCode" class="form-input" placeholder="VD: 220410 hoặc tên thú cưng..." minlength="4" required />
+          <input type="text" id="regRecoveryCode" class="form-input" placeholder="Nhập mã khôi phục..." minlength="4" required />
           <div style="font-size:11px; color:var(--warning); margin-top:4px;">⚠️ Hãy ghi nhớ mã này để tự lấy lại mật khẩu nếu quên.</div>
         </div>
         <div class="form-group">
           <label class="form-label">Mật khẩu mạnh</label>
           <div class="pwd-wrap">
-            <input type="password" id="regPass" class="form-input" placeholder="VD: Kitty@2026" minlength="8" required />
+            <input type="password" id="regPass" class="form-input" placeholder="Tối thiểu 8 ký tự, chữ hoa, thường, số, ký tự đặc biệt" minlength="8" required />
             <button type="button" class="pwd-eye-btn" data-toggle-pwd="regPass" aria-label="Hiện/ẩn mật khẩu">👁️</button>
           </div>
           <div class="pwd-rules" id="regPassRules">
@@ -1538,7 +1484,7 @@
         <div class="form-group">
           <label class="form-label">Mật khẩu mới (bắt buộc mạnh) *</label>
           <div class="pwd-wrap">
-            <input type="password" id="forgotNewPass" class="form-input" placeholder="VD: Kitty@2026" minlength="8" required />
+            <input type="password" id="forgotNewPass" class="form-input" placeholder="Tối thiểu 8 ký tự, chữ hoa, thường, số, ký tự đặc biệt" minlength="8" required />
             <button type="button" class="pwd-eye-btn" data-toggle-pwd="forgotNewPass" aria-label="Hiện/ẩn mật khẩu">👁️</button>
           </div>
           <div class="pwd-rules" id="forgotPassRules">
@@ -1590,7 +1536,7 @@
 
     <div id="cskhPrivateMessages" style="height:245px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:10px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px;">
       <div style="padding:8px 10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); max-width:86%;">
-        <div style="font-size:10.5px; font-weight:800; color:var(--primary-2); margin-bottom:2px;">Admin Khang Hy</div>
+        <div style="font-size:10.5px; font-weight:800; color:var(--primary-2); margin-bottom:2px;">Admin</div>
         <div>Chào bạn! Đây là khung chat riêng tư giữa bạn và Admin. Nhắn tin tại đây để trao đổi trực tiếp.</div>
       </div>
     </div>
@@ -1615,22 +1561,33 @@
     </button>
   </nav>
 
-  <div class="footer-discord-wrap">
-    <a href="https://discord.gg/UnZaj4EuNf" target="_blank" rel="noopener" class="footer-discord-btn">
+  <div class="footer-discord-wrap" id="footerDiscordWrap" style="display:none;">
+    <a id="footerDiscordLink" href="#" target="_blank" rel="noopener" class="footer-discord-btn">
       <span>💬</span>
       <span>Liên hệ qua Discord</span>
     </a>
   </div>
 
   <script>
-    const AVATAR_IMG_URL = "./IMG_3693.png";
-    const KITTY_THEME_IMG_URL = "./IMG_3696.png";
-    const SUPABASE_URL = "https://mfpuhxgkysnuzsgzkixp.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc";
+    const APP_CFG = Object.assign({
+      brandName: "Khang Hy",
+      avatarImg: "./IMG_3693.png",
+      wallpaperImg: "./IMG_3696.png",
+      discordInviteUrl: "https://discord.gg/UnZaj4EuNf",
+      supabaseUrl: "https://mfpuhxgkysnuzsgzkixp.supabase.co",
+      supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mcHVoeGdreXNudXpzZ3praXhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzI4NTksImV4cCI6MjExMjA0ODg1OX0.ULPd0ey73W1VES-rh2Risj-H8X0sWbruqz9MeH5cISc",
+      bankId: "MB",
+      bankAccount: "04566002732468",
+      bankOwner: "TRAN KHANG HY",
+      adminUsernames: ["khanghy", "admin"]
+    }, window.__APP_CONFIG__ || {});
 
-    const BANK_ID = "MB";
-    const BANK_ACCOUNT = "04566002732468";
-    const BANK_OWNER = "TRAN KHANG HY";
+    const SUPABASE_URL = String(APP_CFG.supabaseUrl || "").trim().replace(/\/+$/, "");
+    const SUPABASE_ANON_KEY = String(APP_CFG.supabaseAnonKey || "").trim();
+    const BANK_ID = String(APP_CFG.bankId || "").trim();
+    const BANK_ACCOUNT = String(APP_CFG.bankAccount || "").trim();
+    const BANK_OWNER = String(APP_CFG.bankOwner || "").trim();
+
     const REMEMBER_USER_KEY = "khanghyroblox_remembered_user";
     const REMEMBER_FLAG_KEY = "khanghyroblox_remember_flag";
     const BALANCE_HOLD_MS = 30 * 24 * 60 * 60 * 1000;
@@ -1732,17 +1689,21 @@
       giftPasses: [],
       giftSelectedPassId: null,
       live: {
-        stockPublic: 8364,
-        maxInstant: 3718,
-        rateFactor: 7.9,
-        pricePerRobux: 262,
-        rate120h: 6.5,
-        price120h: 210,
+        stockPublic: 0,
+        maxInstant: 0,
+        rateFactor: 0,
+        pricePerRobux: 0,
+        rate120h: 0,
+        price120h: 0,
         minOrder: 10
       }
     };
 
     function $(id) { return document.getElementById(id); }
+
+    function hasSupabase() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
 
     function formatDateTimeVN(input) {
       const d = input ? new Date(input) : new Date();
@@ -2368,7 +2329,7 @@
           `).join("");
         }
       } catch {
-        if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">⚠️ Lỗi kết nối API quét game. Kiểm tra file /api/gamepasses trên Vercel.</span>`;
+        if ($("giftGameStatus")) $("giftGameStatus").innerHTML = `<span style="color:var(--danger);">⚠️ Lỗi kết nối API quét game. Kiểm tra cấu hình trên Vercel.</span>`;
       }
     }
 
@@ -2389,13 +2350,21 @@
 
     function applyImages() {
       const fallbackSvg = getFallbackKittySvg();
+      if ($("brandTitleText")) $("brandTitleText").textContent = APP_CFG.brandName || "Store";
+      if ($("drawerBrandName")) $("drawerBrandName").textContent = `🎀 ${APP_CFG.brandName || "Store"}`;
+
+      if (APP_CFG.discordInviteUrl && $("footerDiscordWrap") && $("footerDiscordLink")) {
+        $("footerDiscordLink").href = APP_CFG.discordInviteUrl;
+        $("footerDiscordWrap").style.display = "block";
+      }
+
       [$("brandAvatarImg"), $("userAvatarImg"), $("bottomCenterAvatar")].forEach(img => {
         if (!img) return;
-        img.src = AVATAR_IMG_URL || fallbackSvg;
+        img.src = APP_CFG.avatarImg || fallbackSvg;
         img.onerror = () => { img.src = fallbackSvg; };
       });
-      if ($("kittyWallpaper") && KITTY_THEME_IMG_URL) {
-        $("kittyWallpaper").style.backgroundImage = `url("${KITTY_THEME_IMG_URL}")`;
+      if ($("kittyWallpaper") && APP_CFG.wallpaperImg) {
+        $("kittyWallpaper").style.backgroundImage = `url("${APP_CFG.wallpaperImg}")`;
       }
       if ($("kittyBgLayer")) {
         const spots = [
@@ -2408,7 +2377,7 @@
         ];
         $("kittyBgLayer").innerHTML = spots.map(pos => {
           const stylePos = Object.entries(pos).filter(([k]) => k !== "delay").map(([k, v]) => `${k}:${v};`).join("");
-          return `<img src="${KITTY_THEME_IMG_URL || fallbackSvg}" onerror="this.src='${fallbackSvg}'" class="kitty-floater" style="${stylePos} animation-delay:${pos.delay};" alt="" />`;
+          return `<img src="${APP_CFG.wallpaperImg || fallbackSvg}" onerror="this.src='${fallbackSvg}'" class="kitty-floater" style="${stylePos} animation-delay:${pos.delay};" alt="" />`;
         }).join("");
       }
     }
@@ -2470,6 +2439,7 @@
     }
 
     async function fetchLiveMetrics() {
+      if (!hasSupabase()) return;
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/store_config?id=eq.1&select=stock_public,max_instant,rate_factor,price_per_robux,rate_120h,price_120h,min_order`,
@@ -2522,6 +2492,10 @@
     }
 
     async function syncSupabase(table, payload) {
+      if (!hasSupabase()) {
+        showToast("⚠️ Chưa cấu hình Supabase trên client!");
+        return false;
+      }
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
           method: "POST",
@@ -2545,7 +2519,7 @@
     }
 
     async function syncFromCloud() {
-      if (!state.currentUser) return;
+      if (!state.currentUser || !hasSupabase()) return;
       const headers = {
         "Content-Type": "application/json",
         apikey: SUPABASE_ANON_KEY,
@@ -2621,12 +2595,16 @@
       const amount = Math.max(10000, Number(state.qrAmount) || 20000);
       const uname = state.currentUser ? state.currentUser.username.toUpperCase() : "KHACH";
       const memo = `NAP ${uname}`;
-      if ($("dispBankId")) $("dispBankId").textContent = BANK_ID;
-      if ($("dispBankAcc")) $("dispBankAcc").textContent = BANK_ACCOUNT;
-      if ($("dispBankOwner")) $("dispBankOwner").textContent = BANK_OWNER;
+      if ($("dispBankId")) $("dispBankId").textContent = BANK_ID || "—";
+      if ($("dispBankAcc")) $("dispBankAcc").textContent = BANK_ACCOUNT || "—";
+      if ($("dispBankOwner")) $("dispBankOwner").textContent = BANK_OWNER || "—";
       if ($("dispTransferMemo")) $("dispTransferMemo").textContent = memo;
       if ($("vietqrImg")) {
-        $("vietqrImg").src = `https://img.vietqr.io/image/${BANK_ID}-${BANK_ACCOUNT}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(BANK_OWNER)}`;
+        if (BANK_ID && BANK_ACCOUNT) {
+          $("vietqrImg").src = `https://img.vietqr.io/image/${encodeURIComponent(BANK_ID)}-${encodeURIComponent(BANK_ACCOUNT)}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(BANK_OWNER)}`;
+        } else {
+          $("vietqrImg").removeAttribute("src");
+        }
       }
     }
 
@@ -2676,6 +2654,8 @@
         return true;
       }
 
+      if (!hasSupabase()) return false;
+
       const headers = {
         "Content-Type": "application/json",
         apikey: SUPABASE_ANON_KEY,
@@ -2722,7 +2702,10 @@
         const bal = dbUser && typeof dbUser.balance === "number" ? dbUser.balance : Number(state.currentUser.balance || 0);
         state.currentUser = { ...(dbUser || state.currentUser), balance: bal };
 
-        const isAdminAcc = ["khanghy", "admin"].includes(state.currentUser.username.toLowerCase());
+        const adminList = Array.isArray(APP_CFG.adminUsernames)
+          ? APP_CFG.adminUsernames.map(s => String(s).toLowerCase())
+          : ["admin"];
+        const isAdminAcc = adminList.includes(state.currentUser.username.toLowerCase());
         if (adminChatBtn) adminChatBtn.style.display = isAdminAcc ? "flex" : "none";
 
         if (headerBtn) headerBtn.style.display = "none";
@@ -3071,7 +3054,6 @@
         });
       });
 
-      /* ================= CHAT RIÊNG TƯ USER <-> ADMIN (RPC + DISCORD /rep) ================= */
       function getSupportThreadId() {
         if (state.currentUser?.username) {
           return `user_${String(state.currentUser.username).trim().toLowerCase()}`;
@@ -3090,7 +3072,7 @@
         const list = Array.isArray(rows) ? rows : [];
         const welcomeHtml = `
           <div style="padding:8px 10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); max-width:86%;">
-            <div style="font-size:10.5px; font-weight:800; color:var(--primary-2); margin-bottom:2px;">Admin Khang Hy</div>
+            <div style="font-size:10.5px; font-weight:800; color:var(--primary-2); margin-bottom:2px;">Admin</div>
             <div>Chào bạn! Đây là khung chat riêng tư giữa bạn và Admin. Nhắn tin tại đây để trao đổi trực tiếp.</div>
           </div>
         `;
@@ -3119,7 +3101,7 @@
           return `
             <div style="padding:8px 10px; border-radius:12px; max-width:86%; align-self:${isAdmin ? "flex-start" : "flex-end"}; background:${isAdmin ? "var(--surface)" : "rgba(255,105,180,0.22)"}; border:1px solid ${isAdmin ? "var(--border)" : "var(--primary)"};">
               <div style="font-size:10.5px; font-weight:800; color:${isAdmin ? "var(--primary-2)" : "var(--accent)"}; margin-bottom:2px;">
-                ${escapeHtml(m.sender_name || (isAdmin ? "Admin Khang Hy" : "Bạn"))} • ${escapeHtml(formatDateTimeVN(m.created_at))}
+                ${escapeHtml(m.sender_name || (isAdmin ? "Admin" : "Bạn"))} • ${escapeHtml(formatDateTimeVN(m.created_at))}
               </div>
               <div style="word-break:break-word;">${escapeHtml(m.message)}</div>
               ${statusLine}
@@ -3130,6 +3112,7 @@
       }
 
       async function loadSupportMessages() {
+        if (!hasSupabase()) return;
         const threadId = getSupportThreadId();
         try {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_support_thread`, {
@@ -3160,6 +3143,7 @@
 
       $("formCskhPrivateChat")?.addEventListener("submit", async e => {
         e.preventDefault();
+        if (!hasSupabase()) return showToast("⚠️ Chưa cấu hình Supabase!");
         const inp = $("cskhPrivateInput");
         const btn = $("btnSendPrivateMsg");
         const text = String(inp?.value || "").trim();
@@ -3194,7 +3178,7 @@
           inp.value = "";
           await loadSupportMessages();
 
-            fetch("/api/discord-notify", {
+          fetch("/api/discord-notify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -3491,6 +3475,7 @@
         btn.textContent = "Đang xử lý...";
 
         try {
+          if (!hasSupabase()) return showToast("⚠️ Chưa cấu hình Supabase!");
           const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_robux_order`, {
             method: "POST",
             headers: {
@@ -3592,6 +3577,7 @@
         updateVietQR();
       });
       $("btnCopyAcc")?.addEventListener("click", () => {
+        if (!BANK_ACCOUNT) return;
         navigator.clipboard?.writeText(BANK_ACCOUNT);
         showToast(`📋 Đã copy STK: ${BANK_ACCOUNT}`);
       });
@@ -3774,6 +3760,7 @@
         buyBtn.disabled = true;
         buyBtn.textContent = "Đang xử lý...";
         try {
+          if (!hasSupabase()) return showToast("⚠️ Chưa cấu hình Supabase!");
           const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_robux_order`, {
             method: "POST",
             headers: {
