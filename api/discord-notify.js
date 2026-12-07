@@ -1,19 +1,24 @@
 const rateMap = new Map();
 const COOLDOWN_MS = 4000;
 
-const ALLOWED_ORIGINS = [
-  "https://khang-hy-robux-app-delta.vercel.app",
-  "http://localhost:3000",
-  "http://127.0.0.1:5500"
-];
+function getAllowedOrigins() {
+  const fromEnv = String(process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return fromEnv.length
+    ? fromEnv
+    : ["http://localhost:3000", "http://127.0.0.1:5500"];
+}
 
 function isAllowedRequest(req) {
   const origin = String(req.headers.origin || "").trim();
   const referer = String(req.headers.referer || "").trim();
+  const allowed = getAllowedOrigins();
 
-  if (!origin && !referer) return true; // Cho phép gọi server-to-server nếu có
-  if (ALLOWED_ORIGINS.includes(origin)) return true;
-  if (ALLOWED_ORIGINS.some((base) => referer.startsWith(base))) return true;
+  if (!origin && !referer) return true;
+  if (allowed.includes(origin)) return true;
+  if (allowed.some((base) => referer.startsWith(base))) return true;
   return false;
 }
 
@@ -28,8 +33,6 @@ module.exports = async function handler(req, res) {
 
   const token = String(process.env.DISCORD_BOT_TOKEN || "").trim();
   const body = req.body || {};
-
-  // Phân biệt loại thông báo: có threadId là chat CSKH, ngược lại là báo đơn hàng
   const isChat = body.type === "chat" || Boolean(body.threadId);
 
   const channelId = isChat
@@ -40,7 +43,6 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ ok: false, error: "Thiếu biến môi trường Discord" });
   }
 
-  // ===== LUỒNG 1: THÔNG BÁO CHAT CSKH =====
   if (isChat) {
     const cleanThread = String(body.threadId || "").trim();
     const cleanMsg = String(body.message || "").trim();
@@ -98,7 +100,6 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // ===== LUỒNG 2: THÔNG BÁO ĐƠN HÀNG MỚI =====
   const { orderCode, buyer, service, rbxName, rbxId, robux, price, detail, giftOnlineInfo } = body;
 
   if (!orderCode || Number(price || 0) <= 0) {
