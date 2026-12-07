@@ -3,7 +3,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  const expectedPin = String(process.env.ADMIN_CHAT_PIN || "220410").trim();
+  const expectedPin = String(process.env.ADMIN_CHAT_PIN || "0").trim();
   const { pin, action, threadId, message } = req.body || {};
 
   if (!pin || String(pin).trim() !== expectedPin) {
