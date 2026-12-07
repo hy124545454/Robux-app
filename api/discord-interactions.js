@@ -43,9 +43,9 @@ async function sendCompletedNotification(orderCode, rpcData, fallbackEmbed) {
   const price = Number(rpcData?.price || 0);
 
   const fieldsList = Array.isArray(fallbackEmbed?.fields) ? fallbackEmbed.fields : [];
-  const svcRaw = fieldsList.find((f) => f.name === "Dịch vụ")?.value || "ROBUX";
+  const svcRaw = fieldsList.find(f => f.name === "Dịch vụ")?.value || "ROBUX";
   const svcClean = String(svcRaw).replace(/`/g, "").toUpperCase();
-  const rbxRaw = fieldsList.find((f) => f.name === "Tài khoản nhận")?.value || "—";
+  const rbxRaw = fieldsList.find(f => f.name === "Tài khoản nhận")?.value || "—";
 
   const embedPayload = {
     embeds: [
@@ -59,7 +59,7 @@ async function sendCompletedNotification(orderCode, rpcData, fallbackEmbed) {
         ].join("\n"),
         color: 0xff69b4,
         footer: {
-          text: String(process.env.STORE_BRAND_NAME || "Store").trim()
+          text: "Khang Hy Roblox Store"
         },
         timestamp: new Date().toISOString()
       }
@@ -77,17 +77,14 @@ async function sendCompletedNotification(orderCode, rpcData, fallbackEmbed) {
 
   if (!completedChannelId || !botToken) return;
 
-  await fetch(
-    `https://discord.com/api/v10/channels/${encodeURIComponent(completedChannelId)}/messages`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bot ${botToken}`
-      },
-      body: JSON.stringify(embedPayload)
-    }
-  ).catch(() => {});
+  await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(completedChannelId)}/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bot ${botToken}`
+    },
+    body: JSON.stringify(embedPayload)
+  }).catch(() => {});
 }
 
 export default async function handler(req, res) {
@@ -115,6 +112,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ type: 1 });
   }
 
+  // =========================================================
+  // XỬ LÝ SLASH COMMAND /rep (TRẢ LỜI KHÁCH HÀNG TRÊN WEB)
+  // =========================================================
   if (interaction.type === 2 && interaction.data?.name === "rep") {
     const adminDiscordId = String(process.env.DISCORD_ADMIN_USER_ID || "").trim();
     const callerId = String(interaction.member?.user?.id || interaction.user?.id || "").trim();
@@ -130,8 +130,8 @@ export default async function handler(req, res) {
     }
 
     const options = Array.isArray(interaction.data.options) ? interaction.data.options : [];
-    const threadId = String(options.find((o) => o.name === "thread")?.value || "").trim();
-    const replyText = String(options.find((o) => o.name === "noidung")?.value || "").trim();
+    const threadId = String(options.find(o => o.name === "thread")?.value || "").trim();
+    const replyText = String(options.find(o => o.name === "noidung")?.value || "").trim();
 
     if (!threadId || !replyText) {
       return res.status(200).json({
@@ -143,16 +143,14 @@ export default async function handler(req, res) {
       });
     }
 
-    const supabaseUrl = String(process.env.SUPABASE_URL || "")
-      .trim()
-      .replace(/\/+$/, "");
+    const supabaseUrl = String(process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co").trim();
     const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-    if (!supabaseUrl || !serviceKey) {
+    if (!serviceKey) {
       return res.status(200).json({
         type: 4,
         data: {
-          content: "❌ Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY trên Vercel.",
+          content: "❌ Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel.",
           flags: 64
         }
       });
@@ -160,8 +158,8 @@ export default async function handler(req, res) {
 
     try {
       const nowIso = new Date().toISOString();
-      const senderName = String(process.env.ADMIN_DISPLAY_NAME || "Admin").trim();
 
+      // 1. Lưu tin nhắn của Admin vào bảng support_messages
       const insertRes = await fetch(`${supabaseUrl}/rest/v1/support_messages`, {
         method: "POST",
         headers: {
@@ -173,7 +171,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           thread_id: threadId,
           sender_role: "admin",
-          sender_name: senderName,
+          sender_name: "Admin Khang Hy",
           message: replyText
         })
       });
@@ -189,10 +187,9 @@ export default async function handler(req, res) {
         });
       }
 
+      // 2. Tự động cập nhật trạng thái "Đã xem" (seen_at) cho tin nhắn của khách
       await fetch(
-        `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(
-          threadId
-        )}&sender_role=eq.user&seen_at=is.null`,
+        `${supabaseUrl}/rest/v1/support_messages?thread_id=eq.${encodeURIComponent(threadId)}&sender_role=eq.user&seen_at=is.null`,
         {
           method: "PATCH",
           headers: {
@@ -222,6 +219,9 @@ export default async function handler(req, res) {
     }
   }
 
+  // =========================================================
+  // XỬ LÝ NÚT BẤM DUYỆT ĐƠN HÀNG (GIỮ NGUYÊN)
+  // =========================================================
   if (interaction.type === 3) {
     const customId = String(interaction.data?.custom_id || "");
     const parts = customId.split(":");
@@ -247,15 +247,13 @@ export default async function handler(req, res) {
       });
     }
 
-    const supabaseUrl = String(process.env.SUPABASE_URL || "")
-      .trim()
-      .replace(/\/+$/, "");
+    const supabaseUrl = String(process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co").trim();
     const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-    if (!supabaseUrl || !serviceKey) {
+    if (!serviceKey) {
       return res.status(200).json({
         type: 4,
-        data: { content: "❌ Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY trên Vercel.", flags: 64 }
+        data: { content: "❌ Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel.", flags: 64 }
       });
     }
 
