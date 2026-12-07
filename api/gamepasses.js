@@ -1,3 +1,4 @@
+// api/gamepasses.js
 function extractPlaceId(input) {
   const str = String(input || "").trim();
   if (/^\d{5,20}$/.test(str)) return str;
@@ -5,9 +6,11 @@ function extractPlaceId(input) {
   return m ? m[1] : null;
 }
 
+const UA = { "User-Agent": process.env.ROBLOX_USER_AGENT || "Mozilla/5.0" };
+
 async function placeIdToUniverseId(placeId) {
   const r = await fetch(`https://apis.roblox.com/universes/v1/places/${placeId}/universe`, {
-    headers: { "User-Agent": "Mozilla/5.0" }
+    headers: UA
   });
   if (!r.ok) return null;
   const d = await r.json().catch(() => ({}));
@@ -19,17 +22,19 @@ async function fetchUniverseDetails(universeIds) {
   const idsParam = universeIds.join(",");
   const [gRes, tRes] = await Promise.all([
     fetch(`https://games.roblox.com/v1/games?universeIds=${idsParam}`),
-    fetch(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${idsParam}&size=150x150&format=Png&isCircular=false`)
+    fetch(
+      `https://thumbnails.roblox.com/v1/games/icons?universeIds=${idsParam}&size=150x150&format=Png&isCircular=false`
+    )
   ]);
   const gData = gRes.ok ? await gRes.json().catch(() => ({ data: [] })) : { data: [] };
   const tData = tRes.ok ? await tRes.json().catch(() => ({ data: [] })) : { data: [] };
 
   const thumbMap = new Map();
-  for (const item of (tData.data || [])) {
+  for (const item of tData.data || []) {
     if (item.targetId && item.imageUrl) thumbMap.set(String(item.targetId), item.imageUrl);
   }
 
-  return (gData.data || []).map(g => ({
+  return (gData.data || []).map((g) => ({
     universeId: g.id,
     placeId: g.rootPlaceId,
     name: g.name,
@@ -40,8 +45,10 @@ async function fetchUniverseDetails(universeIds) {
 
 async function searchGamesByName(query) {
   try {
-    const url = `https://apis.roblox.com/search-api/omni-search?searchQuery=${encodeURIComponent(query)}&pageType=games&sessionId=${Date.now()}`;
-    const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+    const url = `https://apis.roblox.com/search-api/omni-search?searchQuery=${encodeURIComponent(
+      query
+    )}&pageType=games&sessionId=${Date.now()}`;
+    const r = await fetch(url, { headers: UA });
     if (r.ok) {
       const d = await r.json().catch(() => ({}));
       const universeIds = [];
@@ -67,10 +74,12 @@ async function searchGamesByName(query) {
   } catch {}
 
   try {
-    const r2 = await fetch(`https://games.roblox.com/v1/games/list?keyword=${encodeURIComponent(query)}&maxRows=10`);
+    const r2 = await fetch(
+      `https://games.roblox.com/v1/games/list?keyword=${encodeURIComponent(query)}&maxRows=10`
+    );
     if (r2.ok) {
       const d2 = await r2.json().catch(() => ({}));
-      const uids = (d2.games || []).map(g => g.universeId).filter(Boolean);
+      const uids = (d2.games || []).map((g) => g.universeId).filter(Boolean);
       if (uids.length) return fetchUniverseDetails(uids);
     }
   } catch {}
@@ -82,12 +91,13 @@ async function fetchGamepassesByUniverse(universeId) {
   const passes = [];
   const seenIds = new Set();
 
-  // Nguồn 1: API mới apis.roblox.com/game-passes/v1
   try {
     let pageToken = "";
     for (let page = 0; page < 4; page++) {
-      const u1 = `https://apis.roblox.com/game-passes/v1/universes/${universeId}/game-passes?passView=Full&pageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
-      const r1 = await fetch(u1, { headers: { "User-Agent": "Mozilla/5.0" } });
+      const u1 = `https://apis.roblox.com/game-passes/v1/universes/${universeId}/game-passes?passView=Full&pageSize=100${
+        pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""
+      }`;
+      const r1 = await fetch(u1, { headers: UA });
       if (!r1.ok) break;
       const d1 = await r1.json().catch(() => ({}));
       const list1 = d1.gamePasses || d1.data || [];
@@ -107,16 +117,17 @@ async function fetchGamepassesByUniverse(universeId) {
     }
   } catch {}
 
-  // Nguồn 2: API games.roblox.com/v1
   if (!passes.length) {
     try {
       let cursor = "";
       for (let page = 0; page < 4; page++) {
-        const u2 = `https://games.roblox.com/v1/games/${universeId}/game-passes?limit=100&sortOrder=Asc${cursor ? `&pageCursor=${encodeURIComponent(cursor)}` : ""}`;
-        const r2 = await fetch(u2, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const u2 = `https://games.roblox.com/v1/games/${universeId}/game-passes?limit=100&sortOrder=Asc${
+          cursor ? `&pageCursor=${encodeURIComponent(cursor)}` : ""
+        }`;
+        const r2 = await fetch(u2, { headers: UA });
         if (!r2.ok) break;
         const d2 = await r2.json().catch(() => ({}));
-        for (const p of (d2.data || [])) {
+        for (const p of d2.data || []) {
           const pid = Number(p.id);
           if (!pid || seenIds.has(pid)) continue;
           seenIds.add(pid);
@@ -133,17 +144,18 @@ async function fetchGamepassesByUniverse(universeId) {
     } catch {}
   }
 
-  // Nguồn 3: Catalog Search theo Creator
   if (!passes.length) {
     try {
       const gInfo = await fetchUniverseDetails([universeId]);
       const creatorName = gInfo[0]?.creatorName;
       if (creatorName) {
-        const u3 = `https://catalog.roblox.com/v1/search/items/details?Category=34&CreatorName=${encodeURIComponent(creatorName)}&Limit=30`;
-        const r3 = await fetch(u3, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const u3 = `https://catalog.roblox.com/v1/search/items/details?Category=34&CreatorName=${encodeURIComponent(
+          creatorName
+        )}&Limit=30`;
+        const r3 = await fetch(u3, { headers: UA });
         if (r3.ok) {
           const d3 = await r3.json().catch(() => ({}));
-          for (const item of (d3.data || [])) {
+          for (const item of d3.data || []) {
             const pid = Number(item.id);
             if (!pid || seenIds.has(pid)) continue;
             seenIds.add(pid);
@@ -159,18 +171,19 @@ async function fetchGamepassesByUniverse(universeId) {
     } catch {}
   }
 
-  // Lấy ảnh thumbnail từng Gamepass
-  const passIds = passes.map(p => p.id).filter(Boolean);
+  const passIds = passes.map((p) => p.id).filter(Boolean);
   const iconMap = new Map();
   if (passIds.length) {
     try {
       const iRes = await fetch(
-        `https://thumbnails.roblox.com/v1/game-passes?gamePassIds=${passIds.slice(0, 50).join(",")}&size=150x150&format=Png&isCircular=false`,
-        { headers: { "User-Agent": "Mozilla/5.0" } }
+        `https://thumbnails.roblox.com/v1/game-passes?gamePassIds=${passIds
+          .slice(0, 50)
+          .join(",")}&size=150x150&format=Png&isCircular=false`,
+        { headers: UA }
       );
       if (iRes.ok) {
         const iData = await iRes.json().catch(() => ({ data: [] }));
-        for (const item of (iData.data || [])) {
+        for (const item of iData.data || []) {
           if (item.targetId && item.imageUrl) {
             iconMap.set(Number(item.targetId), item.imageUrl);
           }
@@ -179,7 +192,7 @@ async function fetchGamepassesByUniverse(universeId) {
     } catch {}
   }
 
-  return passes.map(p => ({
+  return passes.map((p) => ({
     ...p,
     iconUrl: iconMap.get(Number(p.id)) || ""
   }));
@@ -231,7 +244,7 @@ export default async function handler(req, res) {
       mode: "search",
       games
     });
-  } catch (err) {
+  } catch {
     return res.status(500).json({ error: "Failed to scan Roblox gamepasses" });
   }
 }
