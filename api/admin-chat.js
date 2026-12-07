@@ -1,6 +1,6 @@
 const failedAttempts = new Map();
 const MAX_FAILS = 5;
-const LOCK_MS = 5 * 60 * 1000; // Khóa 5 phút nếu nhập sai PIN 5 lần
+const LOCK_MS = 5 * 60 * 1000;
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
@@ -39,7 +39,6 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Sai mã PIN Admin" });
   }
 
-  // Nhập đúng PIN -> xóa bộ đếm sai
   failedAttempts.delete(ip);
 
   if (action === "verify_pin") {
