@@ -1,3 +1,4 @@
+// api/reset-password.js
 export const config = {
   runtime: "nodejs"
 };
@@ -16,19 +17,23 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: "Vui lòng nhập đầy đủ thông tin!" });
   }
 
-  const supabaseUrl = String(
-    process.env.SUPABASE_URL || "https://mfpuhxgkysnuzsgzkixp.supabase.co"
-  ).trim();
+  const supabaseUrl = String(process.env.SUPABASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
   const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-  if (!serviceKey) {
-    return res.status(500).json({ ok: false, error: "Thiếu SUPABASE_SERVICE_ROLE_KEY trên Vercel." });
+  if (!supabaseUrl || !serviceKey) {
+    return res.status(500).json({
+      ok: false,
+      error: "Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY trên Vercel."
+    });
   }
 
   try {
-    // 1. Tìm user theo tên tài khoản
     const findRes = await fetch(
-      `${supabaseUrl}/rest/v1/users?username=ilike.${encodeURIComponent(cleanUser)}&select=id,username,recovery_hash&limit=1`,
+      `${supabaseUrl}/rest/v1/users?username=ilike.${encodeURIComponent(
+        cleanUser
+      )}&select=id,username,recovery_hash&limit=1`,
       {
         headers: {
           apikey: serviceKey,
@@ -54,7 +59,6 @@ export default async function handler(req, res) {
       return res.status(403).json({ ok: false, error: "Mã khôi phục không chính xác!" });
     }
 
-    // 2. Cập nhật mật khẩu mới
     const patchRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${userRow.id}`, {
       method: "PATCH",
       headers: {
